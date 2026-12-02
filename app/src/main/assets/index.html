@@ -638,6 +638,70 @@
         .gp-dot.amber { background: #F59E0B; }
         @media (max-width: 360px) { .gp-sky { grid-template-columns: 1fr; } .gp-sky-plot { max-width: 200px; margin: 0 auto; } }
 
+        /* Карточки на главном экране (очередь, Импульс) */
+        .home-cards { display: grid; gap: 10px; margin-bottom: 12px; }
+        .home-cards .hc { margin: 0; padding: 14px 16px; }
+        .hc-row { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; cursor: pointer; }
+        .hc-row b { display: block; font-size: 15px; color: var(--gp-text); }
+        .hc-row small b { display: inline; font-size: inherit; color: var(--gp-accent); }
+        .hc-row small { display: block; font-size: 13px; color: var(--gp-muted); margin-top: 2px; line-height: 1.35; }
+        .hc-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--gp-primary-soft); color: var(--gp-primary); font-weight: 800; font-size: 17px; }
+        .hc-ico.imp { background: #FFF7ED; color: var(--gp-accent); }
+        /* Очередь */
+        .q-list { display: grid; gap: 6px; }
+        .q-row { display: grid; grid-template-columns: 32px 1fr auto; gap: 2px 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--gp-border); }
+        .q-row.me { border-color: var(--gp-primary); box-shadow: 0 0 0 1px var(--gp-primary) inset; }
+        .q-row.paused { opacity: .75; }
+        .q-num { grid-row: span 2; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--gp-surface); font-weight: 800; color: var(--gp-text); }
+        .q-name { font-weight: 700; color: var(--gp-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .q-sub { grid-column: 2; font-size: 12px; color: var(--gp-subtle); }
+        .q-admin { grid-row: 1 / span 2; grid-column: 3; display: flex; gap: 2px; }
+        .q-admin .gp-textbtn { min-height: 40px; padding: 0 8px; font-size: 13px; }
+        .q-me { display: grid; gap: 2px; padding: 14px 16px; border-radius: 14px; background: var(--gp-primary-soft); }
+        .q-me b { font-size: 20px; color: var(--gp-text); }
+        .q-me span { font-size: 13px; color: var(--gp-muted); }
+        .q-me.paused { background: var(--gp-warn-soft); }
+        .q-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .gp-btn.q-ghost { background: var(--gp-surface); color: var(--gp-text); border: 1px solid var(--gp-border); }
+        /* Импульс */
+        .imp-bar { height: 8px; border-radius: 4px; background: var(--gp-surface); overflow: hidden; margin-top: 10px; border: 1px solid var(--gp-border); }
+        .imp-bar i { display: block; height: 100%; background: linear-gradient(90deg, #F59E0B, #EA580C); border-radius: 4px; transition: width 400ms cubic-bezier(0.23, 1, 0.32, 1); }
+        .imp-quick { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+        .imp-summary { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; background: #FFF7ED; border: 1px solid #FED7AA; }
+        .imp-norm { text-align: center; padding-right: 12px; border-right: 1px solid #FED7AA; }
+        .imp-norm span { display: block; font-size: 11px; color: var(--gp-muted); }
+        .imp-norm b { display: block; font-size: 32px; font-weight: 900; color: var(--gp-accent); line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .imp-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        .imp-day { margin: 0; padding: 6px 0; min-height: 48px; border-radius: 10px; background: var(--gp-surface); color: var(--gp-text); border: 1px solid var(--gp-border); font-weight: 800; font-size: 15px; display: grid; line-height: 1.1; transition: background-color 150ms ease-out, color 150ms ease-out; }
+        .imp-day small { font-size: 10px; font-weight: 600; color: var(--gp-subtle); }
+        .imp-day.on { background: var(--gp-primary); color: #fff; border-color: var(--gp-primary); }
+        .imp-day.on small { color: #DBEAFE; }
+        .imp-chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+        .imp-waves { display: grid; gap: 6px; }
+        .imp-wave { display: grid; grid-template-columns: 40px 1fr 16px 1fr 36px; gap: 6px; align-items: center; padding: 6px; border-radius: 12px; border: 1px solid var(--gp-border); background: #fff; }
+        .imp-wave.goal { border-color: var(--gp-accent); background: #FFF7ED; }
+        .imp-wave .gp-input { height: 40px; padding: 0 8px !important; text-align: center; }
+        .imp-goal { margin: 0; width: 40px; height: 40px; padding: 0; border-radius: 10px; background: transparent; color: var(--gp-accent); font-size: 20px; }
+        .imp-arrow { text-align: center; color: var(--gp-subtle); }
+        /* Полигоны */
+        .pg-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .gp-btn.pg-tool { background: var(--gp-surface); color: var(--gp-text); border: 1px solid var(--gp-border); font-size: 14px; height: 44px; }
+        .pg-vertex { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid #EA580C; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+        .pr-line { display: inline-block; width: 18px; height: 0; border-top: 3px solid #059669; margin-right: 5px; vertical-align: 3px; }
+        .pr-line.dashed { border-top: 3px dashed #EA580C; }
+        .gp-zone.active { border-color: var(--gp-primary); }
+        /* Настройки */
+        .st-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--gp-border); cursor: pointer; }
+        .st-row b { display: block; font-size: 15px; color: var(--gp-text); }
+        .st-row small { display: block; font-size: 12px; color: var(--gp-subtle); margin-top: 3px; line-height: 1.4; }
+        .st-switch { appearance: none; -webkit-appearance: none; width: 52px !important; height: 32px; margin: 0 !important; padding: 0 !important; border-radius: 16px !important; background: #CBD5E1 !important; border: none !important; position: relative; cursor: pointer; transition: background-color 200ms ease-out; }
+        .st-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+        .st-switch:checked { background: var(--gp-primary) !important; }
+        .st-switch:checked::after { transform: translateX(20px); }
+        html[data-theme="dark"] .q-row, html[data-theme="dark"] .imp-wave { background: #111A2E; }
+        html[data-theme="dark"] .imp-summary, html[data-theme="dark"] .imp-wave.goal { background: #2A1A0E; border-color: #4A2A12; }
+        html[data-theme="dark"] .hc-ico.imp { background: #2A1A0E; }
+
         /* Поля и отчёт ИИ-разбора */
         .gp-input { margin: 0 !important; height: 48px; border: 1.5px solid var(--gp-border) !important; border-radius: 12px !important; background: var(--gp-surface); font-size: 16px !important; color: var(--gp-text); padding: 0 14px !important; transition: border-color 150ms ease-out; }
         .gp-input:focus { outline: none; border-color: var(--gp-primary) !important; background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
@@ -853,6 +917,11 @@
         <button id="tabAnalytics" class="tab inactive" onclick="switchTab('analytics')" style="display:none;">Аналитика 🤖</button>
         <button id="tabMyGeo" class="tab inactive" onclick="switchTab('myGeo')" style="display:none;">Мои сбои 📍</button>
         <button id="tabGeoTop" class="tab inactive" onclick="switchTab('geoTop')" style="display:none;">Топ сбоев 🏆</button>
+        <button id="tabQueue" class="tab inactive" onclick="switchTab('queue')" style="display:none;">Очередь</button>
+        <button id="tabImpulse" class="tab inactive" onclick="switchTab('impulse')" style="display:none;">Импульс</button>
+        <button id="tabSettings" class="tab inactive" onclick="switchTab('settings')" style="display:none;">Настройки</button>
+        <button id="tabPolygon" class="tab inactive" onclick="switchTab('polygon')" style="display:none;">Полигон</button>
+        <button id="tabPolyRequests" class="tab inactive" onclick="switchTab('polyRequests')" style="display:none;">Админы полигонов</button>
     </div>
 
     <!-- Нижняя панель: главные разделы под большим пальцем, остальное — в «Ещё» -->
@@ -1067,6 +1136,90 @@
         </div>
     </div>
 
+    <!-- ИМПУЛЬС (Гео+) -->
+    <div id="impulseTab" style="display: none;">
+        <section class="card gp-card" aria-labelledby="impTitle">
+            <header class="gp-head">
+                <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
+                <div class="gp-head-text"><h3 id="impTitle">Импульс</h3><p>Цель, волны и норма на день</p></div>
+                <span class="gp-pill">Гео+</span>
+            </header>
+            <div id="impulseBody"></div>
+        </section>
+    </div>
+
+    <!-- ЖИВАЯ ОЧЕРЕДЬ -->
+    <div id="queueTab" style="display: none;">
+        <section class="card gp-card" aria-labelledby="qTitle">
+            <header class="gp-head">
+                <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+                <div class="gp-head-text"><h3 id="qTitle">Живая очередь</h3><p id="qSubtitle">С 09:00 до 21:00 · свой полигон</p></div>
+            </header>
+            <div id="queueAccess"></div>
+            <div id="queueMine"></div>
+            <div class="gp-sub" style="margin-top: 16px;">Очередь полигона</div>
+            <div id="queueList" class="q-list"></div>
+            <div id="queuePausedBox"></div>
+        </section>
+    </div>
+
+    <!-- ГРАНИЦЫ ПОЛИГОНА (админ полигона / главный админ) -->
+    <div id="polygonTab" style="display: none;">
+        <section class="card gp-card" aria-labelledby="pgTitle">
+            <header class="gp-head">
+                <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6l7-3 7 4-1 10-8 4-6-5z"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="7" r="1.6"/><circle cx="18" cy="17" r="1.6"/></svg></span>
+                <div class="gp-head-text"><h3 id="pgTitle">Границы полигона</h3><p id="pgSubtitle">Нажимайте на карту, чтобы ставить точки; точки можно перетаскивать</p></div>
+            </header>
+            <div id="pgControls"></div>
+            <div class="gp-map-box" style="height: 380px; margin-top: 12px;"><div id="polyMap" class="gp-map"></div></div>
+            <div class="pg-tools">
+                <button class="gp-btn pg-tool" onclick="polyUndo()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Отменить точку</button>
+                <button class="gp-btn pg-tool" onclick="polyClearDraft()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Очистить</button>
+            </div>
+            <div id="pgStatus" class="gp-help" style="margin-top: 8px;"></div>
+            <div id="pgActions"></div>
+        </section>
+    </div>
+
+    <!-- ЗАЯВКИ АДМИНОВ ПОЛИГОНОВ (главный админ) -->
+    <div id="polyRequestsTab" style="display: none;">
+        <section class="card gp-card" aria-labelledby="prTitle">
+            <header class="gp-head">
+                <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="m16 11 2 2 4-4"/></svg></span>
+                <div class="gp-head-text"><h3 id="prTitle">Админы полигонов</h3><p>Заявки на изменение границ</p></div>
+            </header>
+            <div id="prList" style="display: grid; gap: 8px;"></div>
+            <div id="prReview" style="display: none;">
+                <div class="gp-sub" id="prReviewTitle" style="margin-top: 16px;"></div>
+                <div class="gp-map-box" style="height: 360px;"><div id="prMap" class="gp-map"></div>
+                    <div class="gp-legend" aria-hidden="true"><span><i class="pr-line solid"></i>Сейчас</span><span><i class="pr-line dashed"></i>Предложено</span></div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <button class="gp-btn" style="background: var(--gp-danger);" onclick="reviewPolyRequest(false)">Отклонить</button>
+                    <button class="gp-btn" style="background: #059669;" onclick="reviewPolyRequest(true)">Одобрить</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- НАСТРОЙКИ -->
+    <div id="settingsTab" style="display: none;">
+        <section class="card gp-card" aria-labelledby="stTitle">
+            <header class="gp-head">
+                <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>
+                <div class="gp-head-text"><h3 id="stTitle">Настройки</h3><p>Только для этого телефона</p></div>
+            </header>
+            <label class="st-row" for="stReminders">
+                <span><b>Напоминания приложения</b><small>Отчёт за смену, «Импульс» в 20:00. Уведомления очереди и гео не отключаются.</small></span>
+                <input type="checkbox" id="stReminders" class="st-switch" onchange="setAppReminders(this.checked)">
+            </label>
+            <div class="st-row" style="cursor: default;">
+                <span><b>Доступ к уведомлениям</b><small id="stAccessText">Нужен для живой очереди: X5 Planer видит только уведомление «На вас назначен новый заказ» из «X5 Курьер».</small></span>
+                <button class="gp-textbtn" style="color: var(--gp-primary);" onclick="openNotifAccess()">Открыть</button>
+            </div>
+        </section>
+    </div>
+
     <div id="analyticsTab" style="display: none;">
         <div style="display: grid; grid-template-columns: 1fr; gap: 20px;">
             <div id="geoAiPanelSlot"></div>
@@ -1232,8 +1385,8 @@
     function checkDayEndAutoExit() {
         if (!currentUser.firstName) return; // ещё не вошли — роль неизвестна
         if (isOnShift && isAfterDayEnd()) {
-            endShift(true);
-            showToast('🏁 20:10 — рабочий день окончен, вы вышли с линии', 'blue');
+            endShift(true, true); // гео выключаем, а в очереди курьер остаётся до 21:00
+            showToast(inQueue ? '🏁 20:10 — гео больше не отслеживается, в очереди вы до 21:00' : '🏁 20:10 — рабочий день окончен, вы вышли с линии', 'blue');
         }
     }
     setInterval(checkDayEndAutoExit, 30000);
@@ -1241,7 +1394,12 @@
 
     function startShift(skipShiftQuestion) {
         if (isShiftBlocked()) { onBlockedShiftTap(); return; }
-        if (isAfterDayEnd()) { showToast('Рабочий день закончился в 20:10 — «Я на линии» снова можно включить после полуночи', 'blue'); return; }
+        if (isAfterDayEnd()) {
+            // После 20:10 гео не отслеживается, но очередь работает до 21:00
+            if (queueOpenNow()) { joinQueue(); showToast('После 20:10 гео не отслеживается — вы в очереди до 21:00', 'blue'); }
+            else showToast('Рабочий день закончился — «Я на линии» снова можно включить утром', 'blue');
+            return;
+        }
         if (!navigator.geolocation) { showToast("GPS недоступен на этом устройстве"); return; }
         // Смены на сегодня нет — спрашиваем, на смене ли человек; «Да» записывает его во внеплановые
         if (!skipShiftQuestion && !hasShiftToday()) { askOnShiftToday(); return; }
@@ -1254,10 +1412,12 @@
         if (window.AndroidApp && window.AndroidApp.startShiftTracking) {
             window.AndroidApp.startShiftTracking();
         }
+        joinQueue(true); // та же кнопка ставит в живую очередь полигона (с 09:00 до 21:00)
     }
 
-    function endShift(silent) {
+    function endShift(silent, keepQueue) {
         isOnShift = false;
+        if (!keepQueue) leaveQueue();
         if (shiftWatchInterval) { clearInterval(shiftWatchInterval); shiftWatchInterval = null; }
         updateShiftButtonsUI();
         if (!silent) showToast("Вы вышли с линии.", "blue");
@@ -1269,7 +1429,7 @@
     function checkGeoPosition() {
         navigator.geolocation.getCurrentPosition(
             pos => {
-                let inZone = isPointInPolygon(pos.coords.latitude, pos.coords.longitude, workZonePolygon);
+                let inZone = isPointInPolygon(pos.coords.latitude, pos.coords.longitude, currentZone());
                 if (!inZone) {
                    showToast("Вы находитесь вне зоны доставки и т.п", "red");
                 }
@@ -1748,7 +1908,7 @@
     let rainyDays = [];
     let profitableDays = {};
     const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
-    const APP_VERSION = 21
+    const APP_VERSION = 22
     ; // Обновлена версия для вызова модалки
         function saveOfflineCache(key, data) {
         try {
@@ -2220,6 +2380,8 @@
             if (isAdmin) loadEmployees();
             if (role === 'superadmin') renderBlockUserSelect();
             updateGeoPlusFromUsers();
+            renderImpulseCard();
+            syncImpulseNative();
             resolveFifthShiftQueue();
         });
 
@@ -2256,6 +2418,13 @@
         // «Мои сбои» — у всех, включая админов: только свои сбои и опубликованный топ
         document.getElementById('tabMyGeo').style.display = 'block';
         document.getElementById('tabGeoTop').style.display = 'block'; // «Топ сбоев» — у всех, публикуют только админы
+        ['tabQueue', 'tabImpulse', 'tabSettings'].forEach(id => document.getElementById(id).style.display = 'block');
+        document.getElementById('tabPolygon').style.display = isAdmin ? 'block' : 'none';
+        document.getElementById('tabPolyRequests').style.display = role === 'superadmin' ? 'block' : 'none';
+        listenPolygonMeta(role);
+        queueListenerDay = null; queueData = {}; inQueue = false;
+        listenQueue();
+        impDraft = null;
         updateBottomNav(currentTabName);
         let md = document.getElementById('myGeoDate');
         if (md && !md.value) md.value = getTodayDateStr();
@@ -2263,7 +2432,7 @@
             publishedGeoTop = snap.val();
             renderPublishedGeoTop();
         });
-        if (role === 'superadmin') { listenAllShiftBlocks(); listenGeoPlusKeys(); }
+        if (role === 'superadmin') { listenAllShiftBlocks(); listenGeoPlusKeys(); listenPolyRequests(); }
         // Гео+: у админов всегда, у остальных — по ключу (статус приходит вместе со списком сотрудников)
         onGeoPlusChanged();
     }
@@ -2277,7 +2446,10 @@
         } else if (lastSeenVersion < APP_VERSION) {
             let cl = document.getElementById('changelogContent');
             cl.innerHTML = `<ul>
-                <li><b>🔄 Гео+, проверка:</b> Пока гео не вернулось — перезапуски. Вернулось — одна перепроверка через 10 секунд: вы на месте — дальше раз в минуту, снова улетело — опять перезапуски.</li>
+                <li><b>👥 Живая очередь:</b> «Я на линии» ставит вас в очередь полигона. Пришёл заказ в «X5 Курьер» — вы уходите в конец, а когда станете вторым, придёт «Вы следующий!». Работает с 09:00 до 21:00. Нужно разрешить доступ к уведомлениям («Ещё» → «Настройки»).</li>
+                <li><b>⚡ Импульс (Гео+):</b> Задайте период, рабочие дни и волны — приложение посчитает норму заказов на каждый день и напомнит в 20:00 внести результат.</li>
+                <li><b>🗺 Границы полигонов:</b> Админы рисуют границы своего полигона на карте, главный администратор их утверждает. Гео проверяется по границам вашего полигона.</li>
+                <li><b>⚙️ Настройки:</b> Можно выключить напоминания приложения.</li>
             </ul>`;
             // Здесь только изменения ЭТОЙ версии — старые пункты удаляем при каждом выпуске
             document.getElementById('changelogModal').style.display = 'flex';
@@ -2596,7 +2768,8 @@
     }
 
     function switchTab(tab) {
-        let tabs = ['personalTab', 'generalTab', 'vacationsTab', 'votingTab', 'employeesTab', 'reportsTab', 'analyticsTab', 'aiAdminTab', 'myGeoTab', 'geoTopTab'];
+        let tabs = ['personalTab', 'generalTab', 'vacationsTab', 'votingTab', 'employeesTab', 'reportsTab', 'analyticsTab', 'aiAdminTab', 'myGeoTab', 'geoTopTab',
+                    'impulseTab', 'queueTab', 'polygonTab', 'polyRequestsTab', 'settingsTab'];
         if (document.getElementById('supportAdminTab')) tabs.push('supportAdminTab');
         if (document.getElementById('superadminDashboardTab')) tabs.push('superadminDashboardTab');
         tabs.forEach(t => { if(document.getElementById(t)) document.getElementById(t).style.display = 'none'; });
@@ -2616,6 +2789,11 @@
             renderAllVacations();
         }
         if (tab === 'myGeo') { loadMyGeoIncidents(); renderGeoPlusStatus(); startSkyLoop(); }
+        if (tab === 'impulse') renderImpulse();
+        if (tab === 'queue') { renderQueue(); renderQueueAccess(); }
+        if (tab === 'settings') renderSettings();
+        if (tab === 'polygon') openPolygonEditor();
+        if (tab === 'polyRequests') renderPolyRequests();
         else stopSkyLoop();
         updateBottomNav(tab);
         closeMoreSheet();
@@ -2629,17 +2807,22 @@
     const BOTTOM_TABS = ['personal', 'general', 'myGeo', 'geoTop'];
     const MORE_SECTIONS = [
         { title: 'Для всех', items: [
+            ['queue', 'tabQueue', 'Очередь', '<path d="M4 6h16M4 12h16M4 18h10"/>'],
+            ['impulse', 'tabImpulse', 'Импульс', '<path d="M3 12h4l3-8 4 16 3-8h4"/>'],
             ['vacations', 'tabVacations', 'Отпуски', '<path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/>'],
-            ['voting', 'tabVoting', 'Голосование', '<path d="M4 20h16M6 20V10l6-6 6 6v10"/><path d="m9 13 2 2 4-4"/>']
+            ['voting', 'tabVoting', 'Голосование', '<path d="M4 20h16M6 20V10l6-6 6 6v10"/><path d="m9 13 2 2 4-4"/>'],
+            ['settings', 'tabSettings', 'Настройки', '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>']
         ]},
         { title: 'Администратору', items: [
             ['employees', 'tabEmployees', 'Сотрудники', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'],
             ['reports', 'tabReports', 'Отчёты', '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4M9 10h6M9 14h6M9 18h3"/>'],
-            ['analytics', 'tabAnalytics', 'Аналитика', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']
+            ['analytics', 'tabAnalytics', 'Аналитика', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+            ['polygon', 'tabPolygon', 'Полигон', '<path d="M5 6l7-3 7 4-1 10-8 4-6-5z"/>']
         ]},
         { title: 'Главному админу', items: [
             ['superadminDashboard', 'tabSuperadminDashboard', 'Сеть', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'],
-            ['supportAdmin', 'tabSupportAdmin', 'Тикеты', '<path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9.5h8M8 12.5h5"/>']
+            ['supportAdmin', 'tabSupportAdmin', 'Тикеты', '<path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9.5h8M8 12.5h5"/>'],
+            ['polyRequests', 'tabPolyRequests', 'Админы полигонов', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="m16 11 2 2 4-4"/>']
         ]}
     ];
     let currentTabName = 'personal';
@@ -3933,6 +4116,8 @@ function submitReport(isNoComment) {
     }
 
     function onGeoPlusChanged() {
+        renderImpulseCard();
+        syncImpulseNative();
         if (window.AndroidApp && window.AndroidApp.setGeoPlus) {
             try { window.AndroidApp.setGeoPlus(geoPlusUntil > Date.now() ? geoPlusUntil : 0); } catch (e) {}
         }
@@ -4393,8 +4578,9 @@ function submitReport(isNoComment) {
     }
 
     function geoMapCenter() {
-        let lat = workZonePolygon.reduce((s, p) => s + p.lat, 0) / workZonePolygon.length;
-        let lng = workZonePolygon.reduce((s, p) => s + p.lng, 0) / workZonePolygon.length;
+        let zone = currentZone();
+        let lat = zone.reduce((s, p) => s + p.lat, 0) / zone.length;
+        let lng = zone.reduce((s, p) => s + p.lng, 0) / zone.length;
         return { lat, lng };
     }
 
@@ -4469,10 +4655,10 @@ function submitReport(isNoComment) {
         if (!geoMap) return;
         clearGeoLayers(geoMapLayers);
         let fmt = ts => new Date(ts).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-        let zonePath = workZonePolygon.map(p => [p.lat, p.lng]);
+        let zonePath = currentZone().map(p => [p.lat, p.lng]);
 
         if (geoMapEngine === 'google') {
-            geoMapLayers.push(new google.maps.Polygon({ map: geoMap, paths: workZonePolygon, strokeColor: '#2563eb', strokeOpacity: .6, strokeWeight: 2, fillColor: '#2563eb', fillOpacity: .05, clickable: false }));
+            geoMapLayers.push(new google.maps.Polygon({ map: geoMap, paths: currentZone(), strokeColor: '#2563eb', strokeOpacity: .6, strokeWeight: 2, fillColor: '#2563eb', fillOpacity: .05, clickable: false }));
             let info = new google.maps.InfoWindow();
             geoZones.forEach((z, i) => {
                 geoMapLayers.push(new google.maps.Circle({ map: geoMap, center: { lat: z.lat, lng: z.lng }, radius: z.r, strokeColor: '#ef4444', strokeWeight: 1.5, fillColor: '#ef4444', fillOpacity: .18, clickable: false }));
@@ -5220,6 +5406,584 @@ function submitReport(isNoComment) {
             render();
         });
     })();
+
+    // =====================================================================
+    // ПОЛИГОНЫ: границы на карте, заявки на изменение, своя зона для проверки гео
+    // polygons_meta/<ключ> = { name, border: [[lat,lng],…], updatedAt, by, deleted }
+    // polygon_border_requests/<ключ> = { polygon, border, by, at }
+    // =====================================================================
+    let polygonsMeta = {};
+    let myPolyBorder = null;
+    function polyKey(p) { return String(p || '').replace(/[.#$\[\]\/]/g, '_'); }
+
+    // Зона для проверки «в зоне / вне зоны» — только граница СВОЕГО полигона; пока её нет — старая зона
+    function currentZone() {
+        return myPolyBorder ? myPolyBorder.map(([lat, lng]) => ({ lat, lng })) : workZonePolygon;
+    }
+    function applyMyPolyBorder(border) {
+        myPolyBorder = Array.isArray(border) && border.length >= 3 ? border : null;
+        if (window.AndroidApp && window.AndroidApp.setWorkZone) {
+            try { window.AndroidApp.setWorkZone(myPolyBorder ? JSON.stringify(myPolyBorder) : ''); } catch (e) {}
+        }
+        if (typeof renderGeoMapLayers === 'function') renderGeoMapLayers();
+    }
+    function listenPolygonMeta(role) {
+        if (role === 'superadmin') {
+            attachListener('polygons_meta', 'value', snap => {
+                polygonsMeta = snap.val() || {};
+                mergePolygonList();
+                applyMyPolyBorder((polygonsMeta[polyKey(currentUser.polygon)] || {}).border);
+                if (currentTabName === 'polygon') renderPolygonControls();
+            });
+        } else {
+            // Остальные читают только свой полигон — чужие границы им не нужны
+            attachListener('polygons_meta/' + polyKey(currentUser.polygon), 'value', snap => {
+                let m = snap.val();
+                polygonsMeta = m ? { [polyKey(currentUser.polygon)]: m } : {};
+                applyMyPolyBorder(m && m.border);
+            });
+        }
+    }
+    function activePolygonNames() {
+        let names = POLYGONS.slice();
+        Object.values(polygonsMeta).forEach(m => { if (m && m.name && !names.includes(m.name)) names.push(m.name); });
+        return names.filter(n => !(polygonsMeta[polyKey(n)] || {}).deleted);
+    }
+    function mergePolygonList() {
+        Object.values(polygonsMeta).forEach(m => { if (m && m.name && !m.deleted && !POLYGONS.includes(m.name)) POLYGONS.push(m.name); });
+    }
+    // Список полигонов на экране входа — с новыми полигонами из базы и без удалённых
+    window.addEventListener('load', () => {
+        db.ref('polygons_meta').once('value').then(snap => {
+            let meta = snap.val() || {};
+            let sel = document.getElementById('polygonSelect');
+            Object.values(meta).forEach(m => {
+                if (!m || !m.name) return;
+                let opt = [...sel.options].find(o => o.value === m.name);
+                if (m.deleted) { if (opt) opt.remove(); return; }
+                if (!opt) { let o = document.createElement('option'); o.value = m.name; o.textContent = m.name; sel.appendChild(o); }
+            });
+        }).catch(() => {});
+    });
+
+    // --- геометрия ---
+    function ptInPoly(pt, poly) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+            let [yi, xi] = poly[i], [yj, xj] = poly[j];
+            if (((xi > pt[1]) !== (xj > pt[1])) && (pt[0] < (yj - yi) * (pt[1] - xi) / (xj - xi) + yi)) inside = !inside;
+        }
+        return inside;
+    }
+    function segCross(a, b, c, d) {
+        let o = (p, q, r) => { let v = (q[1] - p[1]) * (r[0] - q[0]) - (q[0] - p[0]) * (r[1] - q[1]); return Math.abs(v) < 1e-14 ? 0 : (v > 0 ? 1 : 2); };
+        return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b);
+    }
+    function polySelfCross(p) {
+        let n = p.length;
+        for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+            if (i === 0 && j === n - 1) continue;
+            if (segCross(p[i], p[(i + 1) % n], p[j], p[(j + 1) % n])) return true;
+        }
+        return false;
+    }
+    function polysOverlap(a, b) {
+        for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) {
+            if (segCross(a[i], a[(i + 1) % a.length], b[j], b[(j + 1) % b.length])) return true;
+        }
+        return ptInPoly(a[0], b) || ptInPoly(b[0], a);
+    }
+
+    // --- редактор границ ---
+    let polyMap = null, polyLayers = [], polyDraft = [], polyEditTarget = null;
+
+    function openPolygonEditor() {
+        if (!isAdmin) return;
+        polyEditTarget = polyEditTarget || currentUser.polygon;
+        renderPolygonControls();
+        loadLeaflet().then(() => {
+            if (!polyMap) {
+                polyMap = L.map('polyMap', { zoomControl: true });
+                polyMap.attributionControl.setPrefix('<svg class="gp-flag" viewBox="0 0 9 6" aria-hidden="true"><rect width="9" height="2" fill="#fff"/><rect y="2" width="9" height="2" fill="#0039A6"/><rect y="4" width="9" height="2" fill="#D52B1E"/></svg> Leaflet');
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(polyMap);
+                polyMap.on('click', e => { polyDraft.push([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]); renderPolyEditor(false); });
+            }
+            setTimeout(() => polyMap.invalidateSize(), 60);
+            loadPolyTarget();
+        }).catch(() => { document.getElementById('pgStatus').textContent = 'Карта не загрузилась — нужен интернет.'; });
+    }
+
+    function renderPolygonControls() {
+        let box = document.getElementById('pgControls');
+        if (!box) return;
+        if (currentUser.role === 'superadmin') {
+            let opts = activePolygonNames().map(n => `<option value="${escapeHtml(n)}"${n === polyEditTarget ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('');
+            box.innerHTML = `
+                <div class="gp-field" style="margin-top:0;"><label for="pgSelect">Полигон</label>
+                    <select id="pgSelect" class="gp-input" onchange="polyEditTarget=this.value; loadPolyTarget();">${opts}</select></div>
+                <div style="display:grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px;">
+                    <input type="text" id="pgNewName" class="gp-input" placeholder="Название нового полигона" maxlength="80">
+                    <button class="gp-btn" style="margin:0; width:auto;" onclick="createPolygon()">Создать</button>
+                </div>`;
+        } else {
+            box.innerHTML = `<div class="gp-status" style="margin-bottom:0;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l7-3 7 4-1 10-8 4-6-5z"/></svg>${escapeHtml(currentUser.polygon)}</div>`;
+        }
+    }
+
+    function loadPolyTarget() {
+        let m = polygonsMeta[polyKey(polyEditTarget)] || {};
+        polyDraft = Array.isArray(m.border) ? m.border.map(p => [p[0], p[1]]) : [];
+        renderPolyEditor(true);
+    }
+
+    function polyIcon() { return L.divIcon({ className: '', html: '<div class="pg-vertex"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }); }
+
+    function renderPolyEditor(fit) {
+        if (!polyMap) return;
+        polyLayers.forEach(l => l.remove()); polyLayers = [];
+        let m = polygonsMeta[polyKey(polyEditTarget)] || {};
+        let approved = Array.isArray(m.border) && m.border.length >= 3 ? m.border : null;
+        if (approved) polyLayers.push(L.polygon(approved, { color: '#059669', weight: 3, fillOpacity: .08, interactive: false }).addTo(polyMap));
+        if (polyDraft.length >= 2) polyLayers.push(L.polygon(polyDraft, { color: '#EA580C', weight: 3, dashArray: '8 6', fillOpacity: .1, interactive: false }).addTo(polyMap));
+        polyDraft.forEach((p, i) => {
+            let mk = L.marker(p, { draggable: true, icon: polyIcon() }).addTo(polyMap);
+            mk.on('drag', e => { let ll = e.target.getLatLng(); polyDraft[i] = [+ll.lat.toFixed(6), +ll.lng.toFixed(6)]; });
+            mk.on('dragend', () => renderPolyEditor(false));
+            polyLayers.push(mk);
+        });
+        if (fit) {
+            let pts = polyDraft.length >= 2 ? polyDraft : (approved || currentZone().map(p => [p.lat, p.lng]));
+            if (pts.length) polyMap.fitBounds(pts, { padding: [30, 30], maxZoom: 16 });
+        }
+        let st = document.getElementById('pgStatus');
+        st.textContent = polyDraft.length < 3 ? `Точек: ${polyDraft.length} — нужно минимум 3` : `Точек: ${polyDraft.length}. Зелёный — утверждённые границы, оранжевый пунктир — ваш вариант.`;
+        let act = document.getElementById('pgActions');
+        let isSuper = currentUser.role === 'superadmin';
+        let label = isSuper ? 'Сохранить границы' : (approved ? 'Отправить на проверку' : 'Сохранить границы');
+        act.innerHTML = `<button class="gp-btn" onclick="savePolygonBorder()">${label}</button>`
+            + (isSuper && polyEditTarget ? `<button class="gp-textbtn" style="width:100%; margin-top:8px;" onclick="deletePolygon()">Удалить полигон</button>` : '');
+    }
+
+    function polyUndo() { polyDraft.pop(); renderPolyEditor(false); }
+    function polyClearDraft() { if (polyDraft.length && !confirm('Убрать все точки?')) return; polyDraft = []; renderPolyEditor(false); }
+
+    async function savePolygonBorder() {
+        if (polyDraft.length < 3) { showToast('Поставьте минимум 3 точки', 'red'); return; }
+        if (polySelfCross(polyDraft)) { showToast('Стороны полигона пересекаются — переставьте точки', 'red'); return; }
+        let key = polyKey(polyEditTarget);
+        let all = {};
+        try { all = (await db.ref('polygons_meta').once('value')).val() || {}; } catch (e) { showToast('Нет связи — не удалось проверить соседние полигоны', 'red'); return; }
+        let clash = Object.entries(all).find(([k, m]) => k !== key && m && !m.deleted && Array.isArray(m.border) && m.border.length >= 3 && polysOverlap(polyDraft, m.border));
+        if (clash) { showToast(`Границы пересекаются с полигоном «${clash[1].name || clash[0]}»`, 'red'); return; }
+        let me = `${currentUser.firstName} ${currentUser.lastName}`;
+        let current = all[key] || {};
+        let direct = currentUser.role === 'superadmin' || !(Array.isArray(current.border) && current.border.length >= 3);
+        try {
+            if (direct) {
+                await db.ref('polygons_meta/' + key).update({ name: polyEditTarget, border: polyDraft, updatedAt: Date.now(), by: me, deleted: null });
+                showToast('Границы полигона сохранены', 'green');
+            } else {
+                await db.ref('polygon_border_requests/' + key).set({ polygon: polyEditTarget, border: polyDraft, by: me, at: Date.now() });
+                showToast('Отправлено на проверку главному администратору', 'green');
+            }
+        } catch (e) { showToast('Не удалось сохранить: ' + e.message, 'red'); }
+    }
+
+    function createPolygon() {
+        let name = document.getElementById('pgNewName').value.trim();
+        if (name.length < 3) { showToast('Введите название полигона', 'red'); return; }
+        if (activePolygonNames().includes(name)) { showToast('Такой полигон уже есть', 'red'); return; }
+        db.ref('polygons_meta/' + polyKey(name)).set({ name, createdAt: Date.now(), by: `${currentUser.firstName} ${currentUser.lastName}` })
+            .then(() => { polyEditTarget = name; showToast('Полигон создан — расставьте точки границ', 'green'); setTimeout(() => { renderPolygonControls(); loadPolyTarget(); }, 300); })
+            .catch(e => showToast('Не удалось создать: ' + e.message, 'red'));
+    }
+
+    function deletePolygon() {
+        if (!confirm(`Удалить полигон «${polyEditTarget}»? Он пропадёт из списков; данные сотрудников останутся.`)) return;
+        db.ref('polygons_meta/' + polyKey(polyEditTarget)).set({ name: polyEditTarget, deleted: true, at: Date.now() })
+            .then(() => { showToast('Полигон удалён', 'green'); polyEditTarget = currentUser.polygon; renderPolygonControls(); loadPolyTarget(); });
+    }
+
+    // --- заявки (главный админ) ---
+    let polyRequests = {}, polyReqKey = null, prMap = null, prLayers = [], polyReqInit = false;
+    function listenPolyRequests() {
+        attachListener('polygon_border_requests', 'value', snap => {
+            let prev = Object.keys(polyRequests).length;
+            polyRequests = snap.val() || {};
+            let n = Object.keys(polyRequests).length;
+            if (polyReqInit && n > prev) showToast('Новая заявка на изменение границ полигона — «Ещё» → «Админы полигонов»', 'blue');
+            polyReqInit = true;
+            let btn = document.getElementById('tabPolyRequests');
+            if (btn) btn.textContent = n ? `Админы полигонов (${n})` : 'Админы полигонов';
+            if (currentTabName === 'polyRequests') renderPolyRequests();
+        });
+    }
+    function renderPolyRequests() {
+        let box = document.getElementById('prList');
+        if (!box) return;
+        let rows = Object.entries(polyRequests).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+        if (!rows.length) { box.innerHTML = '<div class="gp-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Заявок нет.</span></div>'; document.getElementById('prReview').style.display = 'none'; return; }
+        box.innerHTML = rows.map(([k, r]) => `
+            <button class="gp-zone${k === polyReqKey ? ' active' : ''}" onclick="openPolyReview(${escapeHtml(JSON.stringify(k))})">
+                <span class="gp-zone-num" style="background: var(--gp-warn-soft); color: var(--gp-warn);">!</span>
+                <span class="gp-zone-title">${escapeHtml(r.polygon || k)}</span>
+                <span class="gp-zone-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+                <span class="gp-zone-meta">${escapeHtml(r.by || '')} · ${formatBlockTime(r.at)}</span>
+            </button>`).join('');
+    }
+    function openPolyReview(key) {
+        polyReqKey = key;
+        let r = polyRequests[key];
+        if (!r) return;
+        document.getElementById('prReview').style.display = 'block';
+        document.getElementById('prReviewTitle').textContent = 'Заявка: ' + (r.polygon || key);
+        renderPolyRequests();
+        loadLeaflet().then(() => {
+            if (!prMap) {
+                prMap = L.map('prMap', { zoomControl: true });
+                prMap.attributionControl.setPrefix('<svg class="gp-flag" viewBox="0 0 9 6" aria-hidden="true"><rect width="9" height="2" fill="#fff"/><rect y="2" width="9" height="2" fill="#0039A6"/><rect y="4" width="9" height="2" fill="#D52B1E"/></svg> Leaflet');
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(prMap);
+            }
+            setTimeout(() => prMap.invalidateSize(), 60);
+            prLayers.forEach(l => l.remove()); prLayers = [];
+            let cur = (polygonsMeta[key] || {}).border;
+            let pts = [];
+            if (Array.isArray(cur) && cur.length >= 3) { prLayers.push(L.polygon(cur, { color: '#059669', weight: 3, fillOpacity: .1 }).addTo(prMap)); pts.push(...cur); }
+            prLayers.push(L.polygon(r.border, { color: '#EA580C', weight: 3, dashArray: '8 6', fillOpacity: .08 }).addTo(prMap));
+            r.border.forEach(p => prLayers.push(L.circleMarker(p, { radius: 5, color: '#EA580C', fillColor: '#fff', fillOpacity: 1, weight: 2 }).addTo(prMap)));
+            pts.push(...r.border);
+            prMap.fitBounds(pts, { padding: [30, 30] });
+            document.getElementById('prReview').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }
+    async function reviewPolyRequest(ok) {
+        let r = polyRequests[polyReqKey];
+        if (!r) return;
+        try {
+            if (ok) {
+                await db.ref('polygons_meta/' + polyReqKey).update({ name: r.polygon, border: r.border, updatedAt: Date.now(), by: r.by + ' (одобрено)' });
+            }
+            await db.ref('polygon_border_requests/' + polyReqKey).remove();
+            showToast(ok ? 'Новые границы применены для всех курьеров полигона' : 'Заявка отклонена, границы прежние', 'green');
+            polyReqKey = null;
+            document.getElementById('prReview').style.display = 'none';
+        } catch (e) { showToast('Не удалось: ' + e.message, 'red'); }
+    }
+
+    // =====================================================================
+    // ЖИВАЯ ОЧЕРЕДЬ: polygons/<полигон>/queue/<день>/<userKey> = { name, status, joinedAt, queueTs, lastOrderAt, orders }
+    // Первый в списке — дольше всех без заказа. Работает с 09:00 до 21:00, на каждый день своя ветка.
+    // =====================================================================
+    const QUEUE_OPEN_MIN = 9 * 60, QUEUE_CLOSE_MIN = 21 * 60;
+    var queueData = {}, inQueue = false, queueListenerDay = null, lastQueuePos = -1;
+    function queueOpenNow() { let m = moscowMinuteOfDay(Date.now()); return m >= QUEUE_OPEN_MIN && m < QUEUE_CLOSE_MIN; }
+    function queuePath() { return getPolyPath(currentUser.polygon, `queue/${getTodayDateStr()}`); }
+    function myQueueEntry() { return queueData[myUserKey()] || null; }
+
+    function listenQueue() {
+        if (!currentUser.polygon) return;
+        let day = getTodayDateStr();
+        if (queueListenerDay === day) return;
+        queueListenerDay = day;
+        attachListener(queuePath(), 'value', snap => {
+            if (queueListenerDay !== day) return;
+            queueData = snap.val() || {};
+            inQueue = !!myQueueEntry();
+            syncQueueNative();
+            renderQueue();
+            renderQueueCard();
+        });
+    }
+    // Каждую минуту: новый день → новая ветка; 21:00 → очередь закрыта
+    setInterval(() => {
+        if (!currentUser.firstName) return;
+        if (queueListenerDay && queueListenerDay !== getTodayDateStr()) { queueListenerDay = null; queueData = {}; inQueue = false; listenQueue(); }
+        syncQueueNative(); renderQueueCard();
+        if (currentTabName === 'queue') renderQueue();
+    }, 60000);
+
+    function syncQueueNative() {
+        if (!(window.AndroidApp && window.AndroidApp.setQueueState)) return;
+        let me = myQueueEntry();
+        let active = !!me && me.status === 'active' && queueOpenNow();
+        try { window.AndroidApp.setQueueState(active, queuePath(), myUserKey(), `${currentUser.firstName} ${currentUser.lastName}`, getTodayDateStr()); } catch (e) {}
+    }
+
+    function sortedQueue() {
+        return Object.entries(queueData).filter(([k, v]) => !k.startsWith('_') && v && v.status === 'active')
+            .map(([k, v]) => Object.assign({ key: k }, v)).sort((a, b) => (a.queueTs || 0) - (b.queueTs || 0));
+    }
+
+    function joinQueue(silent) {
+        if (!queueOpenNow()) { if (!silent) showToast('Очередь работает с 09:00 до 21:00', 'blue'); return; }
+        listenQueue();
+        let TS = firebase.database.ServerValue.TIMESTAMP;
+        let me = myQueueEntry();
+        let upd = { name: `${currentUser.firstName} ${currentUser.lastName}`, status: 'active', queueTs: TS, pausedBy: null };
+        if (!me) upd.joinedAt = TS;
+        db.ref(`${queuePath()}/${myUserKey()}`).update(upd).catch(() => {});
+    }
+    function leaveQueue() {
+        if (!myQueueEntry()) return;
+        db.ref(`${queuePath()}/${myUserKey()}`).remove().catch(() => {});
+    }
+    function setQueueStatus(key, status, byAdmin) {
+        let upd = status === 'active'
+            ? { status: 'active', queueTs: firebase.database.ServerValue.TIMESTAMP, pausedBy: null } // вернулся — встаёт в конец
+            : { status: 'paused', pausedBy: byAdmin ? `${currentUser.firstName} ${currentUser.lastName}` : null };
+        db.ref(`${queuePath()}/${key}`).update(upd).catch(e => showToast('Не удалось: ' + e.message, 'red'));
+    }
+    function removeFromQueue(key) {
+        if (!confirm('Снять курьера с линии в очереди?')) return;
+        db.ref(`${queuePath()}/${key}`).remove();
+    }
+
+    function queueTime(ts) { return ts ? new Date(ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : ''; }
+
+    function renderQueue() {
+        let list = document.getElementById('queueList');
+        if (!list) return;
+        let mineBox = document.getElementById('queueMine');
+        let pausedBox = document.getElementById('queuePausedBox');
+        let me = myUserKey();
+        let started = !!(queueData._meta && queueData._meta.started);
+        let open = queueOpenNow();
+        let q = open ? sortedQueue() : []; // в 21:00 список очищается
+        let pos = q.findIndex(e => e.key === me) + 1;
+        if (pos === 2 && lastQueuePos > 2) showToast('Вы следующий! Ваша очередь следующая', 'green');
+        lastQueuePos = pos || -1;
+        document.getElementById('qSubtitle').textContent = queueOpenNow()
+            ? (started ? 'Идёт по времени последнего заказа' : 'Ожидает первого утреннего заказа') : 'Очередь закрыта · работает с 09:00 до 21:00';
+        let mine = myQueueEntry();
+        if (!queueOpenNow()) mineBox.innerHTML = '<div class="gp-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Очередь работает с 09:00 до 21:00. В 21:00 список очищается.</span></div>';
+        else if (!mine) mineBox.innerHTML = `<div class="gp-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Нажмите «Я на линии» — и вы в очереди своего полигона.</span></div>
+            ${isAfterDayEnd() ? '<button class="gp-btn" onclick="joinQueue()">Встать в очередь</button>' : ''}`;
+        else if (mine.status === 'paused') mineBox.innerHTML = `<div class="q-me paused"><b>Вы на паузе</b><span>${mine.pausedBy ? 'Поставил: ' + escapeHtml(mine.pausedBy) : 'В очереди вас не видно'}</span></div>
+            <div class="q-btns"><button class="gp-btn" onclick="setQueueStatus(myUserKey(), 'active')">Вернуться в очередь</button><button class="gp-btn q-ghost" onclick="leaveQueue()">Выйти</button></div>`;
+        else mineBox.innerHTML = `<div class="q-me"><b>${pos ? `Вы ${pos}-й` : 'Вы в очереди'}</b><span>${pos > 1 ? 'Перед вами: ' + escapeHtml(q[pos - 2].name || '') : (pos === 1 ? 'Следующий заказ — ваш' : '')}</span></div>
+            <div class="q-btns"><button class="gp-btn q-ghost" onclick="setQueueStatus(myUserKey(), 'paused')">Пауза</button><button class="gp-btn q-ghost" onclick="leaveQueue()">Выйти из очереди</button></div>`;
+        let admin = isAdmin;
+        list.innerHTML = q.length ? q.map((e, i) => `
+            <div class="q-row${e.key === me ? ' me' : ''}">
+                <span class="q-num">${i + 1}</span>
+                <span class="q-name">${escapeHtml(e.name || e.key.replace(/_/g, ' '))}${e.key === me ? ' (вы)' : ''}</span>
+                <span class="q-sub">${!started ? 'Ожидает старта' : (e.lastOrderAt ? 'заказ в ' + queueTime(e.lastOrderAt) : 'ещё без заказов')}${e.orders ? ' · ' + e.orders + ' ' + geoPlural(e.orders, 'заказ', 'заказа', 'заказов') : ''}</span>
+                ${admin && e.key !== me ? `<span class="q-admin"><button class="gp-textbtn" style="color: var(--gp-warn);" onclick="setQueueStatus(${escapeHtml(JSON.stringify(e.key))}, 'paused', true)">Пауза</button><button class="gp-textbtn" onclick="removeFromQueue(${escapeHtml(JSON.stringify(e.key))})">Снять</button></span>` : ''}
+            </div>`).join('') : '<div class="gp-help">В очереди пока никого.</div>';
+        let paused = open ? Object.entries(queueData).filter(([k, v]) => !k.startsWith('_') && v && v.status === 'paused') : [];
+        pausedBox.innerHTML = paused.length ? `<div class="gp-sub">На паузе</div><div class="q-list">${paused.map(([k, v]) => `
+            <div class="q-row paused"><span class="q-num">⏸</span><span class="q-name">${escapeHtml(v.name || k)}</span><span class="q-sub">${v.pausedBy ? 'поставил ' + escapeHtml(v.pausedBy) : 'сам'}</span>
+            ${admin ? `<span class="q-admin"><button class="gp-textbtn" style="color: var(--gp-success);" onclick="setQueueStatus(${escapeHtml(JSON.stringify(k))}, 'active', true)">Вернуть</button><button class="gp-textbtn" onclick="removeFromQueue(${escapeHtml(JSON.stringify(k))})">Снять</button></span>` : ''}</div>`).join('')}</div>` : '';
+    }
+
+    function renderQueueAccess() {
+        let box = document.getElementById('queueAccess');
+        if (!box) return;
+        if (!(window.AndroidApp && window.AndroidApp.isNotificationAccessGranted)) { box.innerHTML = ''; return; }
+        let ok = false;
+        try { ok = window.AndroidApp.isNotificationAccessGranted(); } catch (e) {}
+        box.innerHTML = ok ? '' : `<div class="gp-expired" style="margin: 0 0 12px; display:grid; gap: 8px;">
+            <span>Чтобы очередь двигалась сама, разрешите X5 Planer видеть уведомления. Читается только «На вас назначен новый заказ» из «X5 Курьер».</span>
+            <button class="gp-btn" style="margin:0;" onclick="openNotifAccess()">Разрешить доступ</button></div>`;
+    }
+    function openNotifAccess() { try { window.AndroidApp.openNotificationAccessSettings(); } catch (e) { showToast('Доступно только в приложении', 'blue'); } }
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && currentTabName === 'queue') renderQueueAccess();
+        if (document.visibilityState === 'visible' && currentTabName === 'settings') renderSettings();
+    });
+
+    // Карточка очереди на главном экране
+    function renderQueueCard() {
+        let host = ensureHomeCards();
+        if (!host) return;
+        let box = document.getElementById('queueCard');
+        let mine = myQueueEntry();
+        if (!mine || !queueOpenNow()) { box.style.display = 'none'; return; }
+        let q = sortedQueue();
+        let pos = q.findIndex(e => e.key === myUserKey()) + 1;
+        box.style.display = '';
+        box.innerHTML = mine.status === 'paused'
+            ? `<div class="hc-row"><span class="hc-ico">⏸</span><span><b>Очередь: вы на паузе</b><small>Нажмите, чтобы вернуться</small></span><button class="gp-textbtn" style="color: var(--gp-primary);" onclick="setQueueStatus(myUserKey(), 'active')">Вернуться</button></div>`
+            : `<div class="hc-row" onclick="switchTab('queue')"><span class="hc-ico">${pos || '·'}</span><span><b>Очередь: ${pos ? `вы ${pos}-й из ${q.length}` : 'вы в очереди'}</b><small>${pos > 1 ? 'Перед вами ' + escapeHtml(q[pos - 2].name || '') : (pos === 1 ? 'Следующий заказ — ваш' : '')}</small></span>
+               <button class="gp-textbtn" style="color: var(--gp-warn);" onclick="event.stopPropagation(); setQueueStatus(myUserKey(), 'paused')">Пауза</button></div>`;
+    }
+
+    // Место под карточки «Очередь» и «Импульс» вверху вкладки «Заявки»
+    function ensureHomeCards() {
+        let tab = document.getElementById('personalTab');
+        if (!tab) return null;
+        let host = document.getElementById('homeCards');
+        if (!host) {
+            tab.insertAdjacentHTML('afterbegin', '<div id="homeCards" class="gp-card home-cards"><div id="queueCard" class="card hc" style="display:none;"></div><div id="impulseCard" class="card hc" style="display:none;"></div></div>');
+            host = document.getElementById('homeCards');
+        }
+        return host;
+    }
+
+    // =====================================================================
+    // ИМПУЛЬС (Гео+): users_schedules/<userKey>/impulse = { from, to, workDays[], waves[{orders,pay}], goal, done, updatedAt, updatedDate }
+    // =====================================================================
+    const IMPULSE_TEMPLATE = [[125, 1100], [210, 2800], [255, 4800], [330, 8750], [410, 13600], [490, 25000]];
+    let impDraft = null;
+    function myImpulse() { return ((globalUsersData || {})[myUserKey()] || {}).impulse || null; }
+    function rub(n) { return (n || 0).toLocaleString('ru-RU') + ' ₽'; }
+    function datesBetween(a, b) {
+        let out = [], d = a;
+        for (let i = 0; i < 70 && d <= b; i++) { out.push(d); d = geoAddDays(d, 1); }
+        return out;
+    }
+    function impulseCalc(imp) {
+        if (!imp || !imp.waves || !imp.waves.length) return null;
+        let waves = imp.waves.slice().sort((a, b) => a.orders - b.orders);
+        let goalW = imp.waves[imp.goal] || waves[waves.length - 1];
+        let done = +imp.done || 0;
+        let today = getTodayDateStr();
+        let updatedToday = imp.updatedDate === today;
+        // Отчитался сегодня — норма уже на завтра; не отчитался — сегодня тоже считается
+        let daysLeft = (imp.workDays || []).filter(d => d > today || (d === today && !updatedToday)).length;
+        let left = Math.max(0, goalW.orders - done);
+        let reached = waves.filter(w => w.orders <= done).pop() || null;
+        let next = waves.find(w => w.orders > done) || null;
+        return { goal: goalW, done, left, daysLeft, norm: daysLeft ? Math.ceil(left / daysLeft) : null, reached, next, waves,
+                 pct: Math.min(100, Math.round(done / goalW.orders * 100)), updatedToday, finished: today > imp.to };
+    }
+
+    function renderImpulseCard() {
+        if (!ensureHomeCards()) return;
+        let box = document.getElementById('impulseCard');
+        let imp = myImpulse(), c = impulseCalc(imp);
+        let today = getTodayDateStr();
+        if (!hasGeoPlus() || !c || today < imp.from || today > imp.to) { box.style.display = 'none'; return; }
+        box.style.display = '';
+        let normText = c.left === 0 ? 'Цель достигнута 🎉' : (c.norm ? `Норма ${c.updatedToday ? 'на завтра' : 'на сегодня'}: <b>${c.norm}</b>` : 'Рабочих дней не осталось');
+        box.innerHTML = `
+            <div class="hc-row" onclick="switchTab('impulse')"><span class="hc-ico imp">⚡</span>
+                <span><b>Импульс · цель ${c.goal.orders} → ${rub(c.goal.pay)}</b><small>${normText} · сделано ${c.done} · осталось ${c.left} · дней ${c.daysLeft}</small></span></div>
+            <div class="imp-bar"><i style="width:${c.pct}%"></i></div>
+            <div class="imp-quick">
+                <input type="number" inputmode="numeric" min="0" id="impQuickDone" class="gp-input" placeholder="Всего заказов за период" value="">
+                <button class="gp-btn" style="margin:0; width:auto;" onclick="saveImpulseDone(document.getElementById('impQuickDone').value)">Внести</button>
+            </div>
+            ${c.updatedToday ? '' : '<div class="gp-help" style="margin-top:6px;">Сегодня ещё не вносили</div>'}`;
+    }
+
+    function syncImpulseNative() {
+        let imp = myImpulse();
+        if (!(window.AndroidApp && window.AndroidApp.setImpulseReminder)) return;
+        try { window.AndroidApp.setImpulseReminder(hasGeoPlus() && imp ? imp.from : '', imp ? imp.to : '', imp ? (imp.updatedDate || '') : ''); } catch (e) {}
+    }
+
+    function saveImpulseDone(val) {
+        let n = parseInt(val, 10);
+        if (!(n >= 0)) { showToast('Введите общее количество заказов за период', 'red'); return; }
+        db.ref(`users_schedules/${myUserKey()}/impulse`).update({ done: n, updatedAt: Date.now(), updatedDate: getTodayDateStr() })
+            .then(() => showToast('Прогресс сохранён', 'green'))
+            .catch(e => showToast('Не удалось сохранить: ' + e.message, 'red'));
+    }
+
+    function renderImpulse() {
+        let body = document.getElementById('impulseBody');
+        if (!body) return;
+        if (!hasGeoPlus()) {
+            body.innerHTML = `<div class="gp-paywall-hero"><div class="gp-paywall-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg></div>
+                <h4>Импульс — в Гео+</h4><p>Конструктор волн, личная цель и норма на каждый день. Ключ Гео+ вводится во вкладке «Мои сбои».</p></div>
+                <button class="gp-btn" onclick="switchTab('myGeo')">Ввести ключ</button>`;
+            return;
+        }
+        let saved = myImpulse();
+        if (!impDraft) {
+            let today = getTodayDateStr();
+            impDraft = saved ? JSON.parse(JSON.stringify(saved)) : { from: today, to: geoAddDays(today, 14), workDays: [], waves: IMPULSE_TEMPLATE.map(([o, p]) => ({ orders: o, pay: p })), goal: 3, done: 0 };
+            impDraft.workDays = impDraft.workDays || [];
+        }
+        let c = impulseCalc(saved);
+        let days = datesBetween(impDraft.from, impDraft.to);
+        let wd = d => ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][new Date(d + 'T12:00:00').getDay()];
+        body.innerHTML = `
+            ${c ? `<div class="imp-summary">
+                <div class="imp-norm"><span>${c.left === 0 ? 'Цель достигнута' : (c.updatedToday ? 'Норма на завтра' : 'Норма на сегодня')}</span><b>${c.left === 0 ? '🎉' : (c.norm ?? '—')}</b></div>
+                <div class="gp-sky-nums" style="margin:0;"><div><b>${c.done}</b><span>сделано</span></div><div><b>${c.left}</b><span>до цели</span></div><div><b>${c.daysLeft}</b><span>раб. дней</span></div></div>
+                <div class="imp-bar" style="grid-column: 1 / -1;"><i style="width:${c.pct}%"></i></div>
+                <div class="gp-help" style="grid-column: 1 / -1;">Сейчас: ${c.reached ? `${c.reached.orders} → ${rub(c.reached.pay)}` : 'ни одной волны'}${c.next ? ` · до ${c.next.orders} ещё ${c.next.orders - c.done}` : ''}</div>
+            </div>` : ''}
+            <div class="gp-sub">Сделано всего за период</div>
+            <div class="imp-quick"><input type="number" inputmode="numeric" min="0" id="impDone" class="gp-input" value="${saved ? (saved.done || 0) : ''}" placeholder="Например, 142">
+                <button class="gp-btn" style="margin:0; width:auto;" onclick="saveImpulseDone(document.getElementById('impDone').value)">Сохранить</button></div>
+            ${saved && saved.updatedAt ? `<div class="gp-help" style="margin-top:4px;">Обновлено ${formatBlockTime(saved.updatedAt)}</div>` : ''}
+
+            <div class="gp-sub">Период</div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <label class="gp-field" style="margin:0;"><span class="gp-help">С</span><input type="date" class="gp-input" value="${impDraft.from}" onchange="impDraft.from=this.value; if(impDraft.to<impDraft.from) impDraft.to=impDraft.from; renderImpulse()"></label>
+                <label class="gp-field" style="margin:0;"><span class="gp-help">По</span><input type="date" class="gp-input" value="${impDraft.to}" onchange="impDraft.to=this.value; renderImpulse()"></label>
+            </div>
+            <div class="gp-sub">Рабочие дни · отмечено ${impDraft.workDays.filter(d => d >= impDraft.from && d <= impDraft.to).length}</div>
+            <div class="imp-days">${days.map(d => `<button type="button" class="imp-day${impDraft.workDays.includes(d) ? ' on' : ''}" aria-pressed="${impDraft.workDays.includes(d)}" onclick="toggleImpDay('${d}')"><small>${wd(d)}</small>${+d.slice(8)}</button>`).join('')}</div>
+            <div class="imp-chips"><button class="gp-textbtn" style="color: var(--gp-primary);" onclick="impFillDays('all')">Все дни</button><button class="gp-textbtn" style="color: var(--gp-primary);" onclick="impFillDays('schedule')">Из моего графика</button><button class="gp-textbtn" onclick="impFillDays('none')">Очистить</button></div>
+
+            <div class="gp-sub">Волны · нажмите на свою цель</div>
+            <div class="imp-waves">${impDraft.waves.map((w, i) => `
+                <div class="imp-wave${impDraft.goal === i ? ' goal' : ''}">
+                    <button type="button" class="imp-goal" aria-pressed="${impDraft.goal === i}" onclick="impDraft.goal=${i}; renderImpulse()" aria-label="Сделать целью">${impDraft.goal === i ? '★' : '☆'}</button>
+                    <input type="number" inputmode="numeric" class="gp-input" value="${w.orders}" onchange="impDraft.waves[${i}].orders=+this.value" aria-label="Заказов">
+                    <span class="imp-arrow">→</span>
+                    <input type="number" inputmode="numeric" class="gp-input" value="${w.pay}" onchange="impDraft.waves[${i}].pay=+this.value" aria-label="Выплата, ₽">
+                    <button type="button" class="gp-textbtn" onclick="impDraft.waves.splice(${i},1); if(impDraft.goal>=impDraft.waves.length) impDraft.goal=Math.max(0,impDraft.waves.length-1); renderImpulse()" aria-label="Удалить волну">✕</button>
+                </div>`).join('')}</div>
+            <div class="imp-chips"><button class="gp-textbtn" style="color: var(--gp-primary);" onclick="impDraft.waves.push({orders:0,pay:0}); renderImpulse()">+ Волна</button><button class="gp-textbtn" style="color: var(--gp-primary);" onclick="impDraft.waves=IMPULSE_TEMPLATE.map(([o,p])=>({orders:o,pay:p})); impDraft.goal=3; renderImpulse()">Шаблон</button></div>
+            <div class="gp-help">Выплата за волну заменяет предыдущую, не складывается.</div>
+            <button class="gp-btn" onclick="saveImpulseSettings()">Сохранить настройки</button>`;
+    }
+    function toggleImpDay(d) {
+        let i = impDraft.workDays.indexOf(d);
+        if (i >= 0) impDraft.workDays.splice(i, 1); else impDraft.workDays.push(d);
+        renderImpulse();
+    }
+    function impFillDays(mode) {
+        let days = datesBetween(impDraft.from, impDraft.to);
+        if (mode === 'all') impDraft.workDays = days;
+        else if (mode === 'none') impDraft.workDays = [];
+        else {
+            let me = myUserKey();
+            let mine = days.filter(d => (globalSchedule.approved && (globalSchedule.approved[d] || []).includes(me)) ||
+                                        (globalSchedule.unplanned && (globalSchedule.unplanned[d] || []).includes(me)) ||
+                                        (currentUser.selectedDates || []).includes(d));
+            impDraft.workDays = mine;
+            if (!mine.length) showToast('В графике на эти даты смен не нашлось', 'blue');
+        }
+        renderImpulse();
+    }
+    function saveImpulseSettings() {
+        let waves = impDraft.waves.filter(w => w.orders > 0);
+        if (!waves.length) { showToast('Добавьте хотя бы одну волну', 'red'); return; }
+        if (impDraft.to < impDraft.from) { showToast('Дата окончания раньше начала', 'red'); return; }
+        let goal = Math.min(impDraft.goal, waves.length - 1);
+        let workDays = impDraft.workDays.filter(d => d >= impDraft.from && d <= impDraft.to).sort();
+        if (!workDays.length) { showToast('Отметьте рабочие дни', 'red'); return; }
+        db.ref(`users_schedules/${myUserKey()}/impulse`).update({ from: impDraft.from, to: impDraft.to, workDays, waves, goal })
+            .then(() => { impDraft = null; showToast('Импульс сохранён', 'green'); })
+            .catch(e => showToast('Не удалось сохранить: ' + e.message, 'red'));
+    }
+
+    // =====================================================================
+    // НАСТРОЙКИ
+    // =====================================================================
+    function renderSettings() {
+        let sw = document.getElementById('stReminders');
+        if (!sw) return;
+        let on = true;
+        try { on = window.AndroidApp && window.AndroidApp.getAppRemindersEnabled ? window.AndroidApp.getAppRemindersEnabled() : localStorage.getItem('appReminders') !== 'off'; } catch (e) {}
+        sw.checked = on;
+        let txt = document.getElementById('stAccessText');
+        if (window.AndroidApp && window.AndroidApp.isNotificationAccessGranted) {
+            let ok = false;
+            try { ok = window.AndroidApp.isNotificationAccessGranted(); } catch (e) {}
+            txt.textContent = ok ? 'Включён — очередь двигается сама.' : 'Выключен — без него очередь не узнает о ваших заказах.';
+        }
+    }
+    function setAppReminders(on) {
+        try { if (window.AndroidApp && window.AndroidApp.setAppRemindersEnabled) window.AndroidApp.setAppRemindersEnabled(on); else localStorage.setItem('appReminders', on ? 'on' : 'off'); } catch (e) {}
+        showToast(on ? 'Напоминания включены' : 'Напоминания выключены', 'green');
+    }
 
     // ---------- ИИ-РАЗБОР СБОЕВ ЗА НЕДЕЛЮ (только главный админ) ----------
     // Настройки (адрес API, ключ, модель) хранятся ТОЛЬКО в этом телефоне — в Firebase ключ не попадает.

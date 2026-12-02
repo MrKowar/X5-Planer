@@ -26,7 +26,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         String shiftDate = MainActivity.getMoscowDateStr(hour == 0 ? -1 : 0);
 
         // Показываем уведомление только если в этот день у пользователя смена и отчет еще не отправлен
-        if (hasShiftOn(prefs, shiftDate) && !sentDate.equals(shiftDate)) {
+        if (MainActivity.appRemindersEnabled(context) && hasShiftOn(prefs, shiftDate) && !sentDate.equals(shiftDate)) {
             NotificationCompat.Builder builder = new NotificationCompat.Builder(context, MainActivity.CHANNEL_ID)
                     .setSmallIcon(android.R.drawable.ic_dialog_info) // Стандартная системная иконка
                     .setContentTitle("X5 Planer")

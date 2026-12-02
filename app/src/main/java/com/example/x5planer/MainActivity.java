@@ -801,6 +801,67 @@ public class MainActivity extends AppCompatActivity {
                     .apply();
         }
 
+        // ---------- Живая очередь ----------
+        // Встал на линию / вышел / пауза — служба очереди (доступ к уведомлениям) слушает свой полигон
+        @android.webkit.JavascriptInterface
+        public void setQueueState(boolean active, String queuePath, String userKey, String userName, String day) {
+            getSharedPreferences(QueueListenerService.PREFS, MODE_PRIVATE).edit()
+                    .putBoolean("active", active)
+                    .putString("queue_path", queuePath == null ? "" : queuePath)
+                    .putString("user_key", userKey == null ? "" : userKey)
+                    .putString("user_name", userName == null ? "" : userName)
+                    .putString("day", day == null ? "" : day)
+                    .apply();
+            QueueListenerService svc = QueueListenerService.instance;
+            if (svc != null) svc.ensureListening();
+        }
+
+        @android.webkit.JavascriptInterface
+        public boolean isNotificationAccessGranted() {
+            String flat = android.provider.Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
+            return flat != null && flat.contains(getPackageName());
+        }
+
+        @android.webkit.JavascriptInterface
+        public void openNotificationAccessSettings() {
+            try {
+                startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
+            } catch (Exception e) {
+                startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));
+            }
+        }
+
+        // ---------- Импульс: напоминание в 20:00 ----------
+        @android.webkit.JavascriptInterface
+        public void setImpulseReminder(String from, String to, String updatedDate) {
+            getSharedPreferences(ImpulseReminderReceiver.PREFS, MODE_PRIVATE).edit()
+                    .putString("from", from == null ? "" : from)
+                    .putString("to", to == null ? "" : to)
+                    .putString("updated_date", updatedDate == null ? "" : updatedDate)
+                    .apply();
+            if (from == null || from.isEmpty()) ImpulseReminderReceiver.cancel(MainActivity.this);
+            else ImpulseReminderReceiver.schedule(MainActivity.this);
+        }
+
+        // ---------- Настройки: все напоминания приложения ----------
+        @android.webkit.JavascriptInterface
+        public void setAppRemindersEnabled(boolean enabled) {
+            getSharedPreferences("AppSettings", MODE_PRIVATE).edit().putBoolean("reminders_enabled", enabled).apply();
+        }
+
+        @android.webkit.JavascriptInterface
+        public boolean getAppRemindersEnabled() {
+            return appRemindersEnabled(MainActivity.this);
+        }
+
+        // ---------- Граница своего полигона для проверки «в зоне» ----------
+        // JSON [[lat,lng],…]; пусто — служба проверяет по старой зоне
+        @android.webkit.JavascriptInterface
+        public void setWorkZone(String zoneJson) {
+            getSharedPreferences(GeoTrackingService.INCIDENT_PREFS, MODE_PRIVATE).edit()
+                    .putString("work_zone", zoneJson == null ? "" : zoneJson).apply();
+        }
+
         // Гео+: спутники и погрешность для карты сигнала в приложении
         @android.webkit.JavascriptInterface
         public void startGnssPreview() {
@@ -866,6 +927,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // ---------- НАПОМИНАНИЯ (AlarmManager) ----------
+
+    // Общий переключатель в «Настройках»: выключает все системные напоминания приложения
+    public static boolean appRemindersEnabled(Context ctx) {
+        return ctx.getSharedPreferences("AppSettings", MODE_PRIVATE).getBoolean("reminders_enabled", true);
+    }
 
     private static final int[] REMINDER_HOURS = {20, 21, 22, 23, 0};
     public static final String CHANNEL_ID = "shift_reminders";

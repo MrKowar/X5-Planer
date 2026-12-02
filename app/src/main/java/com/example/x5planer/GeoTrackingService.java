@@ -413,8 +413,33 @@ public class GeoTrackingService extends Service {
         }
     }
 
+    // Зона — граница СВОЕГО полигона (нарисована админом); пока её нет — старая зона.
+    // Чужие полигоны служба не знает и не читает.
+    private String zoneSrc = null;
+    private double[][] zoneCache = null;
+    private double[][] workZone() {
+        String src = getSharedPreferences(INCIDENT_PREFS, MODE_PRIVATE).getString("work_zone", "");
+        if (src.equals(zoneSrc) && zoneCache != null) return zoneCache;
+        zoneSrc = src;
+        zoneCache = WORK_ZONE_POLYGON;
+        try {
+            if (!src.isEmpty()) {
+                org.json.JSONArray arr = new org.json.JSONArray(src);
+                if (arr.length() >= 3) {
+                    double[][] z = new double[arr.length()][2];
+                    for (int i = 0; i < arr.length(); i++) {
+                        z[i][0] = arr.getJSONArray(i).getDouble(0);
+                        z[i][1] = arr.getJSONArray(i).getDouble(1);
+                    }
+                    zoneCache = z;
+                }
+            }
+        } catch (Exception ignored) {}
+        return zoneCache;
+    }
+
     private boolean isInZone(Location location) {
-        return isPointInPolygon(location.getLatitude(), location.getLongitude(), WORK_ZONE_POLYGON);
+        return isPointInPolygon(location.getLatitude(), location.getLongitude(), workZone());
     }
 
     // Цикл раз в 10 с, пока курьер вне зоны: 10 переключений (выкл/вкл) за 2,7 с, последнее —
