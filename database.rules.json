@@ -4,6 +4,7 @@
     ".write": false,
 
     "update": { ".read": true, ".write": "auth != null && root.child('sa_uids').child(auth.uid).exists()" },
+    "update_test": { ".read": "auth != null", ".write": "auth != null && root.child('sa_uids').child(auth.uid).exists()" },
     "update_errors": { ".read": "auth != null && root.child('sa_uids').child(auth.uid).exists()", ".write": "auth != null" },
 
     "sa_uids": { "$uid": { ".read": "auth != null && auth.uid == $uid" } },

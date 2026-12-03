@@ -1811,7 +1811,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
     let rainyDays = [];
     let profitableDays = {};
     const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
-    const APP_VERSION = 23
+    const APP_VERSION = 24
     ; // Обновлена версия для вызова модалки
         function saveOfflineCache(key, data) {
         try {
@@ -2348,7 +2348,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
             publishedGeoTop = snap.val();
             renderPublishedGeoTop();
         });
-        if (role === 'superadmin') { listenAllShiftBlocks(); listenGeoPlusKeys(); listenPolyRequests(); listenAdminUids(); }
+        if (role === 'superadmin') { listenAllShiftBlocks(); listenGeoPlusKeys(); listenPolyRequests(); listenAdminUids(); listenTestRelease(); }
         // Подписки: у главного админа всё и всегда, у остальных — по ключу (статус приходит вместе со списком сотрудников)
         onGeoPlusChanged();
         onLoginSecurity();
@@ -2363,10 +2363,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         } else if (lastSeenVersion < APP_VERSION) {
             let cl = document.getElementById('changelogContent');
             cl.innerHTML = `<ul>
-                <li><b>💳 Подписка:</b> без подписки работает только планирование смены. «Обычная» открывает «Я на линии», сбои и Импульс, «Гео+» — всё, включая живую очередь. Цены и как оплатить — «Ещё» → «Подписка».</li>
-                <li><b>👥 Очередь:</b> кнопка «Выпал заказ», а кто на линии — сам встаёт в очередь. Пока очередь в тестировании.</li>
-                <li><b>⭐ Что добавить?</b> Голосуйте, какое обновление сделать следующим.</li>
-                <li><b>🔐 Защита:</b> вход и данные защищены лучше.</li>
+                <li><b>🗺 Границы полигонов:</b> можно заходить на соседние полигоны — они видны на карте серым пунктиром.</li>
             </ul>`;
             // Здесь только изменения ЭТОЙ версии — старые пункты удаляем при каждом выпуске
             document.getElementById('changelogModal').style.display = 'flex';
@@ -5442,12 +5439,13 @@ function submitReport(isNoComment) {
         if (typeof renderGeoMapLayers === 'function') renderGeoMapLayers();
     }
     function listenPolygonMeta(role) {
-        if (role === 'superadmin') {
+        // Админам тоже нужны все полигоны — чтобы видеть соседей на карте при рисовании границ
+        if (role === 'superadmin' || role === 'admin') {
             attachListener('polygons_meta', 'value', snap => {
                 polygonsMeta = snap.val() || {};
                 mergePolygonList();
                 applyMyPolyBorder((polygonsMeta[polyKey(currentUser.polygon)] || {}).border);
-                if (currentTabName === 'polygon') renderPolygonControls();
+                if (currentTabName === 'polygon') { renderPolygonControls(); renderPolyEditor(false); }
             });
         } else {
             // Остальные читают только свой полигон — чужие границы им не нужны
@@ -5557,6 +5555,12 @@ function submitReport(isNoComment) {
         polyLayers.forEach(l => l.remove()); polyLayers = [];
         let m = polygonsMeta[polyKey(polyEditTarget)] || {};
         let approved = Array.isArray(m.border) && m.border.length >= 3 ? m.border : null;
+        // Соседние полигоны — серым, чтобы было видно, где они проходят
+        Object.entries(polygonsMeta || {}).forEach(([k, n]) => {
+            if (k === polyKey(polyEditTarget) || !n || n.deleted || !Array.isArray(n.border) || n.border.length < 3) return;
+            polyLayers.push(L.polygon(n.border, { color: '#64748B', weight: 2, dashArray: '3 5', fillOpacity: .04, interactive: false })
+                .bindTooltip(n.name || k, { permanent: false }).addTo(polyMap));
+        });
         if (approved) polyLayers.push(L.polygon(approved, { color: '#059669', weight: 3, fillOpacity: .08, interactive: false }).addTo(polyMap));
         if (polyDraft.length >= 2) polyLayers.push(L.polygon(polyDraft, { color: '#EA580C', weight: 3, dashArray: '8 6', fillOpacity: .1, interactive: false }).addTo(polyMap));
         polyDraft.forEach((p, i) => {
@@ -5570,7 +5574,7 @@ function submitReport(isNoComment) {
             if (pts.length) polyMap.fitBounds(pts, { padding: [30, 30], maxZoom: 16 });
         }
         let st = document.getElementById('pgStatus');
-        st.textContent = polyDraft.length < 3 ? `Точек: ${polyDraft.length} — нужно минимум 3` : `Точек: ${polyDraft.length}. Зелёный — утверждённые границы, оранжевый пунктир — ваш вариант.`;
+        st.textContent = polyDraft.length < 3 ? `Точек: ${polyDraft.length} — нужно минимум 3` : `Точек: ${polyDraft.length}. Зелёный — утверждённые границы, оранжевый пунктир — ваш вариант, серые — соседние полигоны (на них заходить можно).`;
         let act = document.getElementById('pgActions');
         let isSuper = currentUser.role === 'superadmin';
         let label = isSuper ? 'Сохранить границы' : (approved ? 'Отправить на проверку' : 'Сохранить границы');
@@ -5585,10 +5589,11 @@ function submitReport(isNoComment) {
         if (polyDraft.length < 3) { showToast('Поставьте минимум 3 точки', 'red'); return; }
         if (polySelfCross(polyDraft)) { showToast('Стороны полигона пересекаются — переставьте точки', 'red'); return; }
         let key = polyKey(polyEditTarget);
-        let all = {};
-        try { all = (await db.ref('polygons_meta').once('value')).val() || {}; } catch (e) { showToast('Нет связи — не удалось проверить соседние полигоны', 'red'); return; }
-        let clash = Object.entries(all).find(([k, m]) => k !== key && m && !m.deleted && Array.isArray(m.border) && m.border.length >= 3 && polysOverlap(polyDraft, m.border));
-        if (clash) { showToast(`Границы пересекаются с полигоном «${clash[1].name || clash[0]}»`, 'red'); return; }
+        // Границы могут заходить на соседние полигоны — каждый курьер проверяется только по границам своего полигона,
+        // поэтому общий кусок улиц у двух полигонов ничего не ломает. Соседей только показываем на карте.
+        let all = polygonsMeta || {};
+        let clash = Object.entries(all).filter(([k, m]) => k !== key && m && !m.deleted && Array.isArray(m.border) && m.border.length >= 3 && polysOverlap(polyDraft, m.border));
+        if (clash.length) showToast(`Заходит на «${clash.map(([k, m]) => m.name || k).join('», «')}» — так можно`, 'blue');
         let me = `${currentUser.firstName} ${currentUser.lastName}`;
         let current = all[key] || {};
         let direct = currentUser.role === 'superadmin' || !(Array.isArray(current.border) && current.border.length >= 3);
@@ -5852,6 +5857,41 @@ function submitReport(isNoComment) {
         if (on && !confirm('Открыть живую очередь всем курьерам с Гео+?')) { document.getElementById('qtPublic').checked = false; return; }
         db.ref('app_config/queuePublic').set(!!on).then(() => showToast(on ? 'Очередь открыта всем с Гео+' : 'Очередь снова только для тестеров', 'green'))
             .catch(e => showToast('Не удалось: ' + e.message, 'red'));
+    }
+
+    // =====================================================================
+    // ВЫПУСК В ДВА ЭТАПА: новая сборка сначала лежит в update_test — её получает только главный админ.
+    // Проверил — жмёт «Протестировано — выпустить всем», и она копируется в update (оттуда обновляются все).
+    // =====================================================================
+    let relUpdate = null, relTest = null;
+    function listenTestRelease() {
+        attachListener('update', 'value', s => { relUpdate = s.val() || {}; renderTestReleaseCard(); });
+        attachListener('update_test', 'value', s => { relTest = s.val(); renderTestReleaseCard(); });
+    }
+    function renderTestReleaseCard() {
+        let host = ensureHomeCards();
+        if (!host) return;
+        let box = document.getElementById('testReleaseCard');
+        if (!box) { host.insertAdjacentHTML('afterbegin', '<div id="testReleaseCard" class="card hc" style="display:none;"></div>'); box = document.getElementById('testReleaseCard'); }
+        let t = relTest, r = relUpdate || {};
+        if (!isSuperadminUser() || !t || !t.versionCode || !t.apkUrl || t.versionCode <= (r.versionCode || 0)) { box.style.display = 'none'; return; }
+        let mine = 0;
+        try { mine = parseInt(window.AndroidApp ? window.AndroidApp.getAppVersion() : APP_VERSION, 10) || 0; } catch (e) {}
+        box.style.display = '';
+        box.innerHTML = mine >= t.versionCode
+            ? `<div class="hc-row"><span class="hc-ico">🧪</span><span><b>Тестовая версия ${t.versionCode} у вас</b><small>Остальные пока на ${r.versionCode || '—'}. Всё работает — выпускайте.</small></span></div>
+               <button class="gp-btn" style="margin-top:10px;" onclick="approveTestRelease()">Протестировано — выпустить всем</button>`
+            : `<div class="hc-row"><span class="hc-ico">🧪</span><span><b>Ждёт тестовая версия ${t.versionCode}</b><small>Установите её через окно обновления, проверьте — и здесь появится кнопка «Выпустить всем».</small></span></div>`;
+    }
+    function approveTestRelease() {
+        let t = relTest;
+        if (!t || !t.versionCode) return;
+        if (!confirm(`Выпустить версию ${t.versionCode} всем сотрудникам?`)) return;
+        db.ref('update').update({ versionCode: t.versionCode, apkUrl: t.apkUrl, apkSha256: t.apkSha256 || null,
+                                  releasedAt: firebase.database.ServerValue.TIMESTAMP, releasedBy: `${currentUser.firstName} ${currentUser.lastName}` })
+            .then(() => db.ref('update_test').update({ approvedAt: firebase.database.ServerValue.TIMESTAMP }))
+            .then(() => showToast(`Версия ${t.versionCode} выпущена — сотрудники увидят обновление`, 'green'))
+            .catch(e => showToast('Не удалось выпустить: ' + e.message, 'red'));
     }
 
     // =====================================================================

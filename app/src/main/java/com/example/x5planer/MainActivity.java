@@ -191,6 +191,7 @@ public class MainActivity extends AppCompatActivity {
         if (updateListenerRef != null && updateListener != null) {
             updateListenerRef.removeEventListener(updateListener);
         }
+        if (testListenerRef != null && testListener != null) testListenerRef.removeEventListener(testListener);
         if (currentRef != null && currentRef.get() == this) currentRef = null;
         super.onDestroy();
     }
@@ -203,43 +204,76 @@ public class MainActivity extends AppCompatActivity {
         return (a != null && !a.isFinishing() && !a.isDestroyed()) ? a : null;
     }
 
+    // Выпуск в два этапа: новая сборка сначала кладётся в узел "update_test" — её видит только главный админ.
+    // Он нажимает в приложении «Протестировано — выпустить всем», и данные копируются в "update" — тогда обновляются все.
+    private DataSnapshot lastRelease = null, lastTest = null;
+    private DatabaseReference testListenerRef = null;
+    private ValueEventListener testListener = null;
+
+    static boolean isSuperadminSession(android.content.Context ctx) {
+        String s = ctx.getSharedPreferences("AppSession", MODE_PRIVATE).getString("userData", "");
+        String[] p = s.split("\\|");
+        return p.length == 4 && "superadmin".equals(p[3]);
+    }
+
     private void checkForUpdates() {
         DatabaseReference updateRef = FirebaseDatabase.getInstance().getReference("update");
         updateListenerRef = updateRef;
         // Слушаем постоянно: если обновление выложено, пока приложение открыто, окно появится сразу
         updateListener = updateRef.addValueEventListener(new ValueEventListener() {
             @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (snapshot.exists()) {
-                    Long remoteVersionCode = snapshot.child("versionCode").getValue(Long.class);
-                    String apkUrl = snapshot.child("apkUrl").getValue(String.class);
-                    String apkSha256 = snapshot.child("apkSha256").getValue(String.class);
-                    Boolean force = snapshot.child("force").getValue(Boolean.class);
-
-                    if (remoteVersionCode != null && apkUrl != null) {
-                        if (!apkUrl.startsWith("https://")) {
-                            android.util.Log.e("X5PLANER_UPDATE", "Отклонён небезопасный URL обновления: " + apkUrl);
-                            return;
-                        }
-                        int currentVersionCode = getCurrentVersionCode();
-
-                        if (remoteVersionCode > currentVersionCode) {
-                            pendingVersionCode = remoteVersionCode;
-                            pendingApkUrl = apkUrl;
-                            pendingApkSha256 = apkSha256;
-                            pendingUpdateForced = force == null || force;
-                            pendingUpdateMessage = snapshot.child("message").getValue(String.class);
-                            showUpdateDialog(apkUrl, apkSha256);
-                        }
-                    }
-                }
-            }
-
+            public void onDataChange(@NonNull DataSnapshot snapshot) { lastRelease = snapshot; evaluateUpdates(); }
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
                 // Игнорируем ошибки сети при проверке обновлений
             }
         });
+        syncTestUpdateListener();
+    }
+
+    // Тестовые сборки слушает только главный админ
+    void syncTestUpdateListener() {
+        boolean want = isSuperadminSession(this);
+        if (want && testListener == null) {
+            testListenerRef = FirebaseDatabase.getInstance().getReference("update_test");
+            testListener = testListenerRef.addValueEventListener(new ValueEventListener() {
+                @Override public void onDataChange(@NonNull DataSnapshot snapshot) { lastTest = snapshot; evaluateUpdates(); }
+                @Override public void onCancelled(@NonNull DatabaseError error) {}
+            });
+        } else if (!want && testListener != null) {
+            testListenerRef.removeEventListener(testListener);
+            testListener = null; testListenerRef = null; lastTest = null;
+        }
+    }
+
+    private void evaluateUpdates() {
+        DataSnapshot best = null;
+        long bestCode = 0;
+        for (DataSnapshot snapshot : new DataSnapshot[]{ lastRelease, isSuperadminSession(this) ? lastTest : null }) {
+            if (snapshot == null || !snapshot.exists()) continue;
+            Long code = snapshot.child("versionCode").getValue(Long.class);
+            if (code != null && code > bestCode) { bestCode = code; best = snapshot; }
+        }
+        if (best == null) return;
+        String apkUrl = best.child("apkUrl").getValue(String.class);
+        String apkSha256 = best.child("apkSha256").getValue(String.class);
+        Boolean force = best.child("force").getValue(Boolean.class);
+        if (apkUrl == null) return;
+        if (!apkUrl.startsWith("https://")) {
+            android.util.Log.e("X5PLANER_UPDATE", "Отклонён небезопасный URL обновления: " + apkUrl);
+            return;
+        }
+        if (bestCode > getCurrentVersionCode()) {
+            if (bestCode == pendingVersionCode && updateInProgress) return;
+            pendingVersionCode = bestCode;
+            pendingApkUrl = apkUrl;
+            pendingApkSha256 = apkSha256;
+            pendingUpdateForced = force == null || force;
+            String msg = best.child("message").getValue(String.class);
+            if (best == lastTest) msg = "Тестовая версия " + bestCode + " — только для главного администратора. Проверьте её и нажмите в приложении «Протестировано — выпустить всем».";
+            pendingUpdateMessage = msg;
+            showUpdateDialog(apkUrl, apkSha256);
+        }
     }
 
     // Скачанный и проверенный APK — при повторной попытке ставим сразу, без новой загрузки
@@ -418,8 +452,10 @@ public class MainActivity extends AppCompatActivity {
             // Одно окно за раз: не перебиваем загрузку, установку или уже открытую карточку
             if (updateInProgress || installerLaunched) return;
             if (updateSheet != null && updateSheet.isShowing()) return;
-            renderUpdateSheet("🚀", "Доступно обновление",
-                    "Новая версия X5 Planer готова.\nНажмите «Обновить» — приложение всё сделает само.",
+            boolean test = pendingUpdateMessage != null && pendingUpdateMessage.startsWith("Тестовая");
+            renderUpdateSheet("🚀", test ? "Тестовая версия" : "Доступно обновление",
+                    test ? "Новая версия " + pendingVersionCode + " пока только у вас.\nУстановите, проверьте и нажмите в приложении «Протестировано — выпустить всем»."
+                         : "Новая версия X5 Planer готова.\nНажмите «Обновить» — приложение всё сделает само.",
                     -1, "Обновить", this::startUpdate, false);
         });
     }
@@ -741,6 +777,7 @@ public class MainActivity extends AppCompatActivity {
             SharedPreferences prefs = getSharedPreferences("AppSession", MODE_PRIVATE);
             String sessionData = fName + "|" + lName + "|" + polygon + "|" + role;
             prefs.edit().putString("userData", sessionData).apply();
+            runOnUiThread(MainActivity.this::syncTestUpdateListener);
         }
 
         // Читает сессию при запуске приложения, чтобы не логиниться заново
@@ -755,6 +792,7 @@ public class MainActivity extends AppCompatActivity {
         public void clearSession() {
             SharedPreferences prefs = getSharedPreferences("AppSession", MODE_PRIVATE);
             prefs.edit().clear().apply();
+            runOnUiThread(MainActivity.this::syncTestUpdateListener);
         }
         // Кладёт запись в нативную очередь синхронизации и планирует WorkManager
         @android.webkit.JavascriptInterface
