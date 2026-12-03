@@ -17,13 +17,18 @@ android {
         applicationId = "com.example.x5planer"
         minSdk = 26
         targetSdk = 36
-        versionCode = 22
-        versionName = "22.0"
+        versionCode = 23
+        versionName = "23.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        // Курьерам раздаётся debug-сборка — поэтому сжатие и запутывание кода R8 включены и в ней
+        debug {
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
         release {
             optimization {
                 enable = false
@@ -46,6 +51,8 @@ dependencies {
     androidTestImplementation(libs.ext.junit)
     implementation("androidx.work:work-runtime:2.9.1")
     implementation("com.google.firebase:firebase-database:20.3.0")
+    // Вход в Firebase (анонимный пропуск телефона) — по нему правила базы решают, кому что можно
+    implementation("com.google.firebase:firebase-auth:22.3.1")
     // Местоположение через сервисы Google — как в Google Картах
     implementation("com.google.android.gms:play-services-location:21.3.0")
 }

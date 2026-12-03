@@ -35,6 +35,7 @@ public class SyncWorker extends Worker {
             JSONArray queue = new JSONArray(raw);
             if (queue.length() == 0) return Result.success();
 
+            SecurityGuard.ensureSignedInBlocking();
             JSONArray remaining = new JSONArray();
             boolean anyFailed = false;
 

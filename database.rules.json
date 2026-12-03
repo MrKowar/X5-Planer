@@ -1,0 +1,82 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "update": { ".read": true, ".write": "auth != null && root.child('sa_uids').child(auth.uid).exists()" },
+    "update_errors": { ".read": "auth != null && root.child('sa_uids').child(auth.uid).exists()", ".write": "auth != null" },
+
+    "sa_uids": { "$uid": { ".read": "auth != null && auth.uid == $uid" } },
+    "sa_requests": { ".read": "auth != null && root.child('sa_uids').child(auth.uid).exists()", "$uid": { ".write": "auth != null && auth.uid == $uid" } },
+    "admin_uids": { ".read": "auth != null", ".write": "auth != null && root.child('sa_uids').child(auth.uid).exists()" },
+
+    "app_config": { ".read": "auth != null", ".write": "auth != null && root.child('sa_uids').child(auth.uid).exists()" },
+    "support_config": { ".read": "auth != null", ".write": "auth != null && root.child('sa_uids').child(auth.uid).exists()" },
+    "maps_config": { ".read": "auth != null", ".write": "auth != null && root.child('sa_uids').child(auth.uid).exists()" },
+
+    "update_poll": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('sa_uids').child(auth.uid).exists()",
+      "votes": {
+        "$u": {
+          ".write": "auth != null && !data.exists() && root.child('users_schedules').child($u).child('authUid').val() == auth.uid && root.child('update_poll').child('options').child(newData.val()).exists() && root.child('update_poll').child('closed').val() != true"
+        }
+      }
+    },
+    "update_poll_history": { ".read": "auth != null", ".write": "auth != null && root.child('sa_uids').child(auth.uid).exists()" },
+
+    "geo_plus_keys": {
+      ".read": "auth != null && root.child('sa_uids').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('sa_uids').child(auth.uid).exists()",
+      "$k": {
+        ".read": "auth != null",
+        ".write": "auth != null && data.exists() && !data.child('usedBy').exists() && data.child('revoked').val() != true && newData.child('days').val() == data.child('days').val() && newData.child('tier').val() == data.child('tier').val() && newData.child('created').val() == data.child('created').val() && newData.child('revoked').val() == data.child('revoked').val() && newData.child('usedBy').isString() && root.child('users_schedules').child(newData.child('usedBy').val()).child('authUid').val() == auth.uid && (newData.child('until').val() <= now + data.child('days').val() * 86400000 + 600000 || (data.child('tier').val() == 'main' && newData.child('until').val() <= root.child('users_schedules').child(newData.child('usedBy').val()).child('subMain').child('until').val() + data.child('days').val() * 86400000 + 600000) || (data.child('tier').val() != 'main' && newData.child('until').val() <= root.child('users_schedules').child(newData.child('usedBy').val()).child('geoPlus').child('until').val() + data.child('days').val() * 86400000 + 600000))"
+      }
+    },
+
+    "users_schedules": {
+      ".read": "auth != null",
+      ".indexOn": ["polygon"],
+      "$u": {
+        ".write": "auth != null && (root.child('sa_uids').child(auth.uid).exists() || root.child('admin_uids').child(auth.uid).exists() || !data.child('authUid').exists() || data.child('authUid').val() == auth.uid)",
+        "authUid": {
+          ".validate": "!data.exists() || newData.val() == data.val() || root.child('sa_uids').child(auth.uid).exists() || root.child('admin_uids').child(auth.uid).exists()"
+        },
+        "role": {
+          ".write": "auth != null && newData.val() != 'superadmin' && data.val() != 'superadmin'",
+          ".validate": "newData.val() != 'superadmin' || data.val() == 'superadmin' || root.child('sa_uids').child(auth.uid).exists()"
+        },
+        "geoPlus": {
+          ".validate": "root.child('sa_uids').child(auth.uid).exists() || (newData.child('key').isString() && root.child('geo_plus_keys').child(newData.child('key').val()).child('usedBy').val() == $u && root.child('geo_plus_keys').child(newData.child('key').val()).child('tier').val() != 'main' && root.child('geo_plus_keys').child(newData.child('key').val()).child('revoked').val() != true && newData.child('until').val() == root.child('geo_plus_keys').child(newData.child('key').val()).child('until').val())"
+        },
+        "subMain": {
+          ".validate": "root.child('sa_uids').child(auth.uid).exists() || (newData.child('key').isString() && root.child('geo_plus_keys').child(newData.child('key').val()).child('usedBy').val() == $u && root.child('geo_plus_keys').child(newData.child('key').val()).child('tier').val() == 'main' && root.child('geo_plus_keys').child(newData.child('key').val()).child('revoked').val() != true && newData.child('until').val() == root.child('geo_plus_keys').child(newData.child('key').val()).child('until').val())"
+        }
+      }
+    },
+
+    "polygons": {
+      ".read": "auth != null",
+      "$p": {
+        "shift_blocks": { ".write": "auth != null && (root.child('sa_uids').child(auth.uid).exists() || root.child('admin_uids').child(auth.uid).exists())" },
+        "geo_tops": { ".write": "auth != null && (root.child('sa_uids').child(auth.uid).exists() || root.child('admin_uids').child(auth.uid).exists())" },
+        "$other": { ".write": "auth != null" }
+      }
+    },
+    "polygons_meta": { ".read": "auth != null", ".write": "auth != null && (root.child('sa_uids').child(auth.uid).exists() || root.child('admin_uids').child(auth.uid).exists())" },
+    "polygon_border_requests": { ".read": "auth != null", ".write": "auth != null" },
+
+    "daily_reports": { ".read": "auth != null", ".write": "auth != null" },
+    "late_submissions": { ".read": "auth != null", ".write": "auth != null" },
+    "profitable_days": { ".read": "auth != null", ".write": "auth != null" },
+    "support_tickets": { ".read": "auth != null", ".write": "auth != null" },
+    "vacation_offers": { ".read": "auth != null", ".write": "auth != null" },
+    "polygon_votes": { ".read": "auth != null", ".write": "auth != null" },
+    "fifth_shift_history": { ".read": "auth != null", ".write": "auth != null" },
+    "fifth_shift_queue_index": { ".read": "auth != null", ".write": "auth != null" },
+    "metadata": { ".read": "auth != null", ".write": "auth != null" },
+    "unlimited_weeks": { ".read": "auth != null", ".write": "auth != null" },
+    "notifications": { ".read": "auth != null", ".write": "auth != null" },
+    "slot_limits": { ".read": "auth != null", ".write": "auth != null" }
+  }
+}

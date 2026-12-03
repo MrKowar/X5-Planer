@@ -55,6 +55,8 @@ public class QueueListenerService extends NotificationListenerService {
     private String listeningPath = null;
     private int lastPosition = -1;
     private long lastOrderTs = 0;
+    private long myLastOrderAt = 0;   // когда в базе последний раз отмечен мой заказ (в т.ч. кнопкой «Выпал заказ»)
+    private long serverOffset = 0;
 
     @Override
     public void onListenerConnected() {
@@ -89,6 +91,8 @@ public class QueueListenerService extends NotificationListenerService {
         long now = System.currentTimeMillis();
         // Одно и то же уведомление система может прислать несколько раз (обновления) — считаем один заказ
         if (now - lastOrderTs < 45000) return;
+        // Курьер уже нажал «Выпал заказ» в приложении — второй раз этот же заказ не считаем
+        if (myLastOrderAt > 0 && (now + serverOffset) - myLastOrderAt < 45000) return;
         if (!isQueueActive(this) || !isQueueOpen(now)) return;
         lastOrderTs = now;
         onNewOrder();
@@ -104,6 +108,7 @@ public class QueueListenerService extends NotificationListenerService {
         upd.put(me + "/orders", ServerValue.increment(1));
         upd.put("_meta/started", true);
         // Без сети Firebase сам дошлёт запись, когда связь появится
+        SecurityGuard.ensureSignedIn();
         FirebaseDatabase.getInstance().getReference(path).updateChildren(upd);
         // В кэше переносим себя в конец — для подсказки «Вы после …» без сети
         try {
@@ -145,6 +150,11 @@ public class QueueListenerService extends NotificationListenerService {
         detach();
         listeningPath = path;
         lastPosition = -1;
+        SecurityGuard.ensureSignedIn();
+        FirebaseDatabase.getInstance().getReference(".info/serverTimeOffset").addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override public void onDataChange(@NonNull DataSnapshot s) { Long o = s.getValue(Long.class); serverOffset = o == null ? 0 : o; }
+            @Override public void onCancelled(@NonNull DatabaseError error) {}
+        });
         queueRef = FirebaseDatabase.getInstance().getReference(path);
         queueListener = new ValueEventListener() {
             @Override public void onDataChange(@NonNull DataSnapshot snap) { onQueue(snap); }
@@ -189,6 +199,7 @@ public class QueueListenerService extends NotificationListenerService {
             Long ts = c.child("queueTs").getValue(Long.class);
             String name = c.child("name").getValue(String.class);
             list.add(new Entry(c.getKey(), name == null ? c.getKey().replace('_', ' ') : name, ts == null ? Long.MAX_VALUE : ts));
+            if (c.getKey().equals(me)) { Long lo = c.child("lastOrderAt").getValue(Long.class); myLastOrderAt = lo == null ? 0 : lo; }
         }
         list.sort((a, b) -> Long.compare(a.ts, b.ts));
         JSONArray order = new JSONArray(), names = new JSONArray();

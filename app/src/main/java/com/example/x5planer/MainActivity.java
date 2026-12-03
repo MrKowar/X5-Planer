@@ -66,14 +66,24 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         currentRef = new java.lang.ref.WeakReference<>(this);
 
-        // 1. Инициализация Firebase
+        // 0. Защита: APK пересобран чужим ключом (например, вырезали проверку подписки) — не запускаемся
+        if (!SecurityGuard.isGenuine(this)) {
+            Toast.makeText(this, "Эта копия X5 Planer изменена. Установите приложение заново.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+
+        // 1. Инициализация Firebase и вход (анонимный пропуск телефона для правил базы)
         FirebaseApp.initializeApp(this);
+        SecurityGuard.ensureSignedIn();
 
         // 2. Проверка обновлений при запуске
         checkForUpdates();
         requestLocationPermissionIfNeeded();
         requestBatteryOptimizationExemption();
         // 3. Создаем WebView программно на весь экран
+        // Отладка WebView через компьютер выключена всегда — чтобы нельзя было подменить код страницы на лету
+        WebView.setWebContentsDebuggingEnabled(false);
         WebView webView = new WebView(this);
 
         // --- ВОТ ЭТОГО БЛОКА НЕ ХВАТАЛО ---

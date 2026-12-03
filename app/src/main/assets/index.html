@@ -390,84 +390,74 @@
   filter: drop-shadow(0 0 23px var(--animation-color));
 }
 
-/* === Блокировка «Я на линии»: цепь, замок, ключ === */
-/* Цепь — из отдельных звеньев (кольцо / ребро), обвивает кнопку крест-накрест и уходит за края.
-   Анимируются только transform и opacity. Блокировка — редкое событие, поэтому здесь можно чуть больше «характера». */
+/* === УНИВЕРСАЛЬНАЯ БЛОКИРОВКА: матовая плашка поверх раздела или кнопки (lockFeature) === */
+#mainScreen { overflow-x: clip; }
+.lf-host { position: relative !important; }
+.lf-host.lf-tab { min-height: 340px; }
+.lf-host > :not(.lf-overlay) { pointer-events: none; user-select: none; }
+.lf-overlay { position: absolute; inset: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: center; padding: 16px;
+    border-radius: 16px; background: rgba(248, 250, 252, .62); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+    animation: lfIn 220ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.lf-overlay.lf-compact { align-items: center; padding: 6px; border-radius: 22px; }
+.lf-card { position: sticky; top: 22vh; max-width: 340px; width: 100%; box-sizing: border-box; padding: 18px 18px 16px; border-radius: 18px; text-align: center;
+    background: rgba(255,255,255,.96); border: 1px solid #E2E8F0; box-shadow: 0 10px 30px rgba(15, 23, 42, .14);
+    color: #0F172A; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.lf-compact .lf-card { position: static; padding: 10px 12px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; text-align: left; align-items: center; max-width: 360px; }
+.lf-ico { width: 44px; height: 44px; margin: 0 auto 8px; border-radius: 14px; display: grid; place-items: center; background: #EFF6FF; color: #2563EB; }
+.lf-compact .lf-ico { width: 36px; height: 36px; margin: 0; grid-row: span 2; border-radius: 12px; }
+.lf-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lf-overlay.lf-test .lf-ico { background: #FFF7ED; color: #EA580C; }
+.lf-overlay.lf-block .lf-ico { background: #FEF2F2; color: #DC2626; }
+.lf-title { font-weight: 800; font-size: 16px; line-height: 1.3; }
+.lf-text { font-size: 13px; color: #475569; margin-top: 4px; line-height: 1.4; }
+.lf-compact .lf-title { font-size: 14px; }
+.lf-compact .lf-text { margin-top: 0; font-size: 12px; }
+.lf-badge { display: inline-block; margin-bottom: 6px; padding: 3px 9px; border-radius: 999px; background: #FFEDD5; color: #9A3412; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.lf-btn { margin-top: 12px; width: 100%; min-height: 46px; border: 0; border-radius: 12px; background: #2563EB; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 120ms ease-out; }
+.lf-compact .lf-btn { grid-column: 1 / -1; margin-top: 8px; min-height: 40px; }
+.lf-btn:active { transform: scale(.97); }
+.lf-overlay.lf-block .lf-btn { background: #DC2626; }
+@keyframes lfIn { from { opacity: 0; } }
+html[data-theme="dark"] .lf-overlay { background: rgba(2, 6, 23, .55); }
+html[data-theme="dark"] .lf-card { background: rgba(15, 23, 42, .85); border-color: rgba(148, 163, 184, .25); color: #F1F5F9; }
+html[data-theme="dark"] .lf-text { color: #CBD5E1; }
 .shift-lock-wrap { position: relative; width: fit-content; margin: 0 auto; }
-.shift-lock-wrap .btn-neon { transition: opacity 300ms ease-out, filter 300ms ease-out; }
-.shift-lock-wrap.locked .btn-neon { opacity: .4; filter: grayscale(1); }
-.shift-lock-layer { --lock-ease: cubic-bezier(0.23, 1, 0.32, 1); --lock-inout: cubic-bezier(0.77, 0, 0.175, 1);
-    display: none; position: absolute; left: 50%; top: 50%; width: min(320px, calc(100vw - 80px)); aspect-ratio: 320 / 110; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; }
-#mainScreen { overflow-x: clip; } /* петли цепи за краями кнопки не должны давать горизонтальную прокрутку */
-.shift-lock-wrap.locked .shift-lock-layer { display: block; }
-.lock-chain { width: 100%; height: 100%; overflow: visible; }
-.chain-back { opacity: .55; }
-.lk { transform-box: fill-box; transform-origin: center; }
-.lk-ring { fill: none; stroke: url(#lkSteel); stroke-width: 2.4; }
-.lk-ring-hi { fill: none; stroke: #fff; stroke-opacity: .7; stroke-width: .9; stroke-dasharray: 5 40; stroke-linecap: round; }
-.lk-edge { fill: url(#lkSteelEdge); stroke: #3f4a56; stroke-width: .5; }
+.shift-lock-stage { position: relative; }
+.shift-lock-wrap.locked .shift-lock-stage { min-width: min(340px, calc(100vw - 48px)); min-height: 112px; }
+@media (prefers-reduced-motion: reduce) { .lf-overlay { animation: none; } }
 
-.lock-pad { position: absolute; left: 50%; top: 50%; width: 52px; height: 62px; margin: -34px 0 0 -26px; overflow: visible; filter: drop-shadow(0 4px 5px rgba(0,0,0,.35)); }
-.lock-shackle-g, .lock-body-g, .lock-key-in { transform-box: fill-box; }
-.lock-shackle-g { transform-origin: 100% 100%; }
-.lock-body-g { transform-origin: 50% 100%; }
-.lock-key-in { transform-origin: 0% 50%; opacity: 0; }
-.lock-glint { opacity: 0; transform-box: fill-box; transform-origin: center; }
-.lock-halo { opacity: 0; transition: opacity 150ms ease-out; }
-.lock-pad.key-near .lock-halo { opacity: 1; }
+/* Подписка: переключатель тарифов, цены, список возможностей */
+.sub-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--gp-bg, #F1F5F9); margin: 4px 0 14px; }
+.sub-seg button { min-height: 44px; border: 0; border-radius: 11px; background: transparent; font-size: 15px; font-weight: 700; color: var(--gp-muted, #475569); cursor: pointer; }
+.sub-seg button[aria-selected="true"] { background: #fff; color: var(--gp-primary, #2563EB); box-shadow: 0 1px 4px rgba(15,23,42,.12); }
+.sub-price { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 10px; }
+.sub-price b { font-size: 34px; line-height: 1; color: var(--gp-text, #0F172A); }
+.sub-price span { color: var(--gp-muted, #475569); font-size: 14px; }
+.sub-state { padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+.sub-state.on { background: #ECFDF5; color: #047857; }
+.sub-state.off { background: #F8FAFC; color: #475569; border: 1px solid var(--gp-border, #E2E8F0); }
+.sub-list { list-style: none; padding: 0; margin: 0 0 6px; display: grid; gap: 8px; }
+.sub-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.35; }
+.sub-list li i { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; background: #EFF6FF; color: #2563EB; font-style: normal; font-size: 13px; font-weight: 800; }
+.sub-list li.dev { opacity: .75; }
+.sub-list li small { display: block; color: var(--gp-muted, #64748B); font-size: 12px; }
+.sub-dev { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #FFEDD5; color: #9A3412; font-size: 11px; font-weight: 800; vertical-align: 1px; }
+.sub-paytext { white-space: pre-wrap; padding: 12px; border-radius: 12px; background: #FFFBEB; color: #78350F; font-size: 14px; line-height: 1.45; margin: 10px 0 4px; }
+.sub-admin { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--gp-border, #E2E8F0); display: grid; gap: 8px; }
+.sub-admin .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.auto-plan-btn { position: relative; }
 
-.shift-lock-info { display: none; text-align: center; font-size: 13px; color: #b71c1c; margin: 12px 16px 10px; line-height: 1.4; }
-.shift-lock-stage { position: relative; transition: margin 300ms cubic-bezier(0.23, 1, 0.32, 1); }
-.shift-lock-wrap.locked .shift-lock-stage { margin: 24px 0 4px; } /* место для петель цепи сверху */
-.shift-lock-wrap.locked .shift-lock-info { display: block; margin-top: 30px; }
-.shift-lock-reason { color: #666; font-size: 12px; margin-top: 2px; }
+/* Голосование за обновления */
+.up-opt { position: relative; display: block; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 8px; border-radius: 12px; border: 1px solid var(--gp-border, #E2E8F0); background: #fff; font-size: 15px; cursor: pointer; overflow: hidden; color: var(--gp-text, #0F172A); }
+.up-opt .up-fill { position: absolute; inset: 0 auto 0 0; background: #EFF6FF; transition: width 400ms cubic-bezier(0.23, 1, 0.32, 1); }
+.up-opt.mine { border-color: #2563EB; }
+.up-opt span { position: relative; display: flex; justify-content: space-between; gap: 10px; }
+.up-opt b { color: #2563EB; }
+.up-opt[disabled] { cursor: default; }
 
-/* Закрытие: звенья стягиваются от краёв к центру → замок падает на перекрестье → дужка щёлкает → блик по корпусу */
-.shift-lock-layer.closing .lk { animation: linkIn 220ms var(--lock-ease) both; animation-delay: var(--d); }
-.shift-lock-layer.closing .lock-pad { animation: lockDrop 340ms var(--lock-ease) 420ms both; }
-.shift-lock-layer.closing .lock-shackle-g { animation: shackleSnap 140ms var(--lock-ease) 780ms both; }
-.shift-lock-layer.closing .lock-body-g { animation: lockThud 180ms ease-out 900ms; }
-.shift-lock-layer.closing .lock-glint { animation: lockGlint 560ms var(--lock-inout) 1000ms both; }
-@keyframes linkIn { from { opacity: 0; transform: translateY(-6px) scale(.6); } }
-@keyframes lockDrop { 0% { opacity: 0; transform: translateY(-28px) scale(.9) rotate(-8deg); } 70% { opacity: 1; transform: translateY(2px) rotate(2deg); } 100% { opacity: 1; transform: none; } }
-@keyframes shackleSnap { from { transform: translateY(-7px); } to { transform: none; } }
-@keyframes lockThud { 50% { transform: translateY(1px) scaleY(.96); } }
-@keyframes lockGlint { 0% { opacity: 0; transform: translateX(-40px) skewX(-20deg); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateX(40px) skewX(-20deg); } }
-
-/* Открытие ключом: ключ входит и проворачивается → дужка выскакивает → замок падает → звенья осыпаются от центра к краям */
-.shift-lock-layer.opening .lock-key-in { animation: keyInsert 160ms var(--lock-ease) both, keyTurn 220ms var(--lock-inout) 170ms both; }
-.shift-lock-layer.opening .lock-shackle-g { animation: shackleOpen 220ms var(--lock-ease) 400ms both; }
-.shift-lock-layer.opening .lock-pad { animation: lockFall 380ms var(--lock-inout) 640ms both; }
-.shift-lock-layer.opening .lk { animation: linkOut 240ms var(--lock-inout) both; animation-delay: calc(640ms + var(--o)); }
-@keyframes keyInsert { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
-@keyframes keyTurn { from { opacity: 1; } to { opacity: 1; transform: scaleY(.2); } }
-@keyframes shackleOpen { to { transform: translateY(-9px) rotate(-30deg); } }
-@keyframes lockFall { to { opacity: 0; transform: translateY(46px) rotate(16deg); } }
-@keyframes linkOut { to { opacity: 0; transform: translateY(16px) rotate(24deg) scale(.8); } }
-
-/* Нажали на заблокированную кнопку — замок дёргается */
-.shift-lock-layer .lock-pad.shake { animation: lockShake 400ms var(--lock-inout); }
-@keyframes lockShake { 20%, 60% { transform: rotate(-12deg); } 40%, 80% { transform: rotate(12deg); } }
-
-.shift-lock-key { position: fixed; right: 12px; top: 45%; width: 84px; height: 40px; padding: 4px 6px; z-index: 2500; display: none; touch-action: none; cursor: grab; border-radius: 20px; background: rgba(255,248,225,.96); box-shadow: 0 4px 14px rgba(0,0,0,.25); box-sizing: border-box; }
-.shift-lock-key.visible { display: block; animation: keyIn 420ms cubic-bezier(0.23, 1, 0.32, 1) both, keyWiggle 2.4s ease-in-out 800ms infinite; }
-.shift-lock-key.dragging { animation: none; cursor: grabbing; transition: none; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
-.shift-lock-key:not(.dragging) { transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1); }
-.shift-lock-key svg { width: 100%; height: 100%; overflow: visible; }
-@keyframes keyIn { from { opacity: 0; transform: translateX(90px); } to { opacity: 1; transform: none; } }
-@keyframes keyWiggle { 0%, 70%, 100% { rotate: 0deg; } 80% { rotate: -12deg; } 90% { rotate: 8deg; } }
-
-@media (prefers-reduced-motion: reduce) {
-  /* Без движения — только плавное появление и исчезновение */
-  .shift-lock-layer.closing .lk, .shift-lock-layer.closing .lock-pad { animation: lockFadeIn 200ms ease both; }
-  .shift-lock-layer.closing .lock-shackle-g, .shift-lock-layer.closing .lock-body-g, .shift-lock-layer.closing .lock-glint,
-  .shift-lock-layer.opening .lock-shackle-g, .shift-lock-layer.opening .lock-key-in { animation: none; }
-  .shift-lock-layer.opening .lk, .shift-lock-layer.opening .lock-pad { animation: lockFadeOut 200ms ease 150ms both; }
-  .shift-lock-layer .lock-pad.shake { animation: none; }
-  .shift-lock-key.visible { animation: lockFadeIn 200ms ease both; }
-}
-@keyframes lockFadeIn { from { opacity: 0; } }
-@keyframes lockFadeOut { to { opacity: 0; } }
+/* Тестеры очереди */
+.tst-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--gp-border, #EEF2F7); font-size: 14px; }
+.tst-row small { color: var(--gp-muted, #64748B); display: block; font-size: 12px; }
         /* === ОТЧЁТЫ О СБОЯХ ГЕОЛОКАЦИИ === */
         .geo-datebar { display: flex; align-items: center; gap: 8px; }
         .geo-datebar input[type="date"] { flex: 1; margin: 0; background: #f8f9fa; border: 1px solid #ced4da; padding: 10px 12px; text-align: center; }
@@ -922,6 +912,8 @@
         <button id="tabSettings" class="tab inactive" onclick="switchTab('settings')" style="display:none;">Настройки</button>
         <button id="tabPolygon" class="tab inactive" onclick="switchTab('polygon')" style="display:none;">Полигон</button>
         <button id="tabPolyRequests" class="tab inactive" onclick="switchTab('polyRequests')" style="display:none;">Админы полигонов</button>
+        <button id="tabSubscription" class="tab inactive" onclick="switchTab('subscription')" style="display:none;">Подписка</button>
+        <button id="tabUpdatePoll" class="tab inactive" onclick="switchTab('updatePoll')" style="display:none;">Что добавить?</button>
     </div>
 
     <!-- Нижняя панель: главные разделы под большим пальцем, остальное — в «Ещё» -->
@@ -1136,13 +1128,12 @@
         </div>
     </div>
 
-    <!-- ИМПУЛЬС (Гео+) -->
+    <!-- ИМПУЛЬС (подписка «Обычная») -->
     <div id="impulseTab" style="display: none;">
         <section class="card gp-card" aria-labelledby="impTitle">
             <header class="gp-head">
                 <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
                 <div class="gp-head-text"><h3 id="impTitle">Импульс</h3><p>Цель, волны и норма на день</p></div>
-                <span class="gp-pill">Гео+</span>
             </header>
             <div id="impulseBody"></div>
         </section>
@@ -1220,6 +1211,32 @@
         </section>
     </div>
 
+    <!-- ПОДПИСКА: «Обычная» и «Гео+» -->
+    <div id="subscriptionTab" style="display: none;">
+        <section class="card gp-card" aria-labelledby="subTitle">
+            <header class="gp-head">
+                <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h4"/></svg></span>
+                <div class="gp-head-text"><h3 id="subTitle">Подписка</h3><p id="subSubtitle">Без подписки доступно только планирование смены</p></div>
+            </header>
+            <div class="sub-seg" role="tablist" aria-label="Тариф">
+                <button type="button" role="tab" id="subSegMain" aria-selected="true" onclick="setSubView('main')">Обычная</button>
+                <button type="button" role="tab" id="subSegGeo" aria-selected="false" onclick="setSubView('geo')">Гео+</button>
+            </div>
+            <div id="subBody"></div>
+        </section>
+    </div>
+
+    <!-- ГОЛОСОВАНИЕ: КАКОЕ ОБНОВЛЕНИЕ СЛЕДУЮЩЕЕ -->
+    <div id="updatePollTab" style="display: none;">
+        <section class="card gp-card" aria-labelledby="upTitle">
+            <header class="gp-head">
+                <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></span>
+                <div class="gp-head-text"><h3 id="upTitle">Что добавить дальше?</h3><p>Один голос — выбирайте, что нужно больше всего</p></div>
+            </header>
+            <div id="updatePollBody"></div>
+        </section>
+    </div>
+
     <div id="analyticsTab" style="display: none;">
         <div style="display: grid; grid-template-columns: 1fr; gap: 20px;">
             <div id="geoAiPanelSlot"></div>
@@ -1247,6 +1264,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
 <script>
     const firebaseConfig = {
@@ -1256,6 +1274,25 @@
     };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
+
+    // ---------- ЗАЩИТА: вход в Firebase ----------
+    // Каждый телефон получает невидимый пропуск (анонимный вход Firebase). По нему правила базы решают,
+    // кто что может менять: подписки, цены, тестеров и роли — только главный админ; свою запись — только её владелец.
+    // users_schedules/<userKey>/authUid — пропуск владельца записи; admin_uids/<uid> — пропуска админов (ведёт главный админ);
+    // sa_uids/<uid> — пропуска главного админа (вносятся вручную через консоль Firebase).
+    const fbAuth = firebase.auth ? firebase.auth() : null;
+    let authUid = null;
+    const authReady = new Promise(resolve => {
+        if (!fbAuth) { resolve(null); return; }
+        let done = false;
+        let finish = u => { if (!done) { done = true; resolve(u); } };
+        fbAuth.onAuthStateChanged(u => {
+            if (u) { authUid = u.uid; finish(u); if (currentUser.firstName) onLoginSecurity(); }
+            else fbAuth.signInAnonymously().catch(() => finish(null)); // нет сети — пустим по кэшу, войдём позже
+        });
+        setTimeout(() => finish(fbAuth.currentUser), 4000);
+    });
+    window.addEventListener('online', () => { if (fbAuth && !fbAuth.currentUser) fbAuth.signInAnonymously().catch(() => {}); });
         function escapeHtml(str) {
         return String(str ?? '').replace(/[&<>"']/g, ch => ({
             '&': '&amp;',
@@ -1394,6 +1431,7 @@
 
     function startShift(skipShiftQuestion) {
         if (isShiftBlocked()) { onBlockedShiftTap(); return; }
+        if (!hasMainSub()) { openSubscription('main'); return; }
         if (isAfterDayEnd()) {
             // После 20:10 гео не отслеживается, но очередь работает до 21:00
             if (queueOpenNow()) { joinQueue(); showToast('После 20:10 гео не отслеживается — вы в очереди до 21:00', 'blue'); }
@@ -1456,7 +1494,7 @@
         // Блокировка из кэша — работает и без сети
         initShiftLockLayer();
         shiftBlock = readCachedShiftBlock();
-        applyShiftBlock(true);
+        applyShiftBlock();
     });
 
     // ---------- «ВЫ СЕГОДНЯ НА СМЕНЕ?» при нажатии «Я на линии» без смены ----------
@@ -1542,12 +1580,11 @@
 
     // ---------- БЛОКИРОВКА «Я НА ЛИНИИ» (штрафные часы от суперадмина) ----------
     // Блокировка лежит в polygons/<полигон>/shift_blocks/<userKey> = { from, until, reason, by }.
-    // Копия хранится в телефоне, поэтому замок работает и без сети. Когда время вышло,
-    // сбоку появляется ключ — пока его не перетащить на замок, кнопка остаётся закрытой.
+    // Копия хранится в телефоне, поэтому блокировка работает и без сети. Когда время вышло,
+    // на плашке появляется «Открыть кнопку» — пока её не нажать, кнопка остаётся закрытой.
     const SHIFT_BLOCK_KEY = 'shiftBlock';
     const SHIFT_BLOCK_OPENED_KEY = 'shiftBlockOpenedUntil';
     let shiftBlock = null;
-    let shiftLockShown = false;
     let shiftLockTimer = null;
 
     function readCachedShiftBlock() {
@@ -1562,7 +1599,7 @@
             else localStorage.removeItem(SHIFT_BLOCK_KEY);
         } catch (e) {}
         if (wasBlocked && !shiftBlock) showToast('Блокировка кнопки «Я на линии» снята', 'green');
-        applyShiftBlock(true);
+        applyShiftBlock();
     }
 
     let shiftBlockOpenedUntil = null; // копия в памяти — на случай, если хранилище недоступно
@@ -1581,52 +1618,47 @@
         return sameDay ? t : d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + t;
     }
 
-    // Цепь из настоящих звеньев: два провисающих отрезка крест-накрест через кнопку
-    // и петли за её краями (тёмные — «с обратной стороны»). Звенья чередуются: кольцо / ребро.
-    function buildShiftLockChain() {
-        const CX = 160, CY = 55, PITCH = 10.5;
-        const front = [
-            [-8, 12, 90, 16, 210, 98, 328, 100],
-            [328, 12, 230, 16, 110, 98, -8, 100]
-        ];
-        const back = [
-            [-8, 12, -34, 30, -34, 82, -8, 100],
-            [328, 12, 354, 30, 354, 82, 328, 100]
-        ];
-        let linksAlong = p => {
-            let pts = [];
-            for (let i = 0; i <= 240; i++) {
-                let t = i / 240, mt = 1 - t;
-                let a = mt * mt * mt, b = 3 * mt * mt * t, c = 3 * mt * t * t, d = t * t * t;
-                pts.push([a * p[0] + b * p[2] + c * p[4] + d * p[6], a * p[1] + b * p[3] + c * p[5] + d * p[7]]);
-            }
-            let out = [], acc = 0, next = PITCH / 2;
-            for (let i = 1; i < pts.length; i++) {
-                let dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1];
-                let len = Math.hypot(dx, dy);
-                while (len > 0 && acc + len >= next) {
-                    let f = (next - acc) / len;
-                    out.push({ x: pts[i - 1][0] + dx * f, y: pts[i - 1][1] + dy * f, a: Math.atan2(dy, dx) * 180 / Math.PI });
-                    next += PITCH;
-                }
-                acc += len;
-            }
-            return out;
-        };
-        let link = (l, k) => {
-            let dist = Math.min(Math.hypot(l.x - CX, l.y - CY) / 200, 1);
-            let d = Math.round((1 - dist) * 360); // при закрытии: от краёв к центру
-            let o = Math.round(dist * 200);       // при открытии: от центра к краям
-            let shape = k % 2
-                ? '<rect class="lk-edge" x="-6.8" y="-1.4" width="13.6" height="2.8" rx="1.4"/>'
-                : '<ellipse class="lk-ring" rx="6.6" ry="3.8"/><ellipse class="lk-ring-hi" rx="5.6" ry="2.8"/>';
-            return `<g transform="translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.a.toFixed(1)})"><g class="lk" style="--d:${d}ms; --o:${o}ms">${shape}</g></g>`;
-        };
-        let backSvg = back.map(p => linksAlong(p).map(link).join('')).join('');
-        let frontSvg = front.map(p => linksAlong(p).map(link).join('')).join('');
-        return `<g class="chain-back">${backSvg}</g><g class="chain-front">${frontSvg}</g>`;
+    // ---------- УНИВЕРСАЛЬНАЯ БЛОКИРОВКА: lockFeature(элемент, причина) ----------
+    // Матовая плашка поверх раздела, кнопки или карточки. Под ней ничего не нажимается.
+    // reason: { kind: 'pay' | 'test' | 'block', title, text, badge, button (false — без кнопки), onButton, compact }
+    const LF_ICONS = {
+        pay: '<rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
+        test: '<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7 15h10"/>',
+        block: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'
+    };
+    let lfHandlers = {}, lfSeq = 0;
+    function lockFeature(el, reason) {
+        if (typeof el === 'string') el = document.getElementById(el);
+        if (!el) return;
+        reason = reason || {};
+        let kind = reason.kind || 'pay';
+        let ov = Array.from(el.children).find(c => c.classList.contains('lf-overlay'));
+        if (!ov) { ov = document.createElement('div'); el.appendChild(ov); }
+        if (lfSeq > 300) { lfHandlers = {}; lfSeq = 0; }
+        let id = 'lf' + (++lfSeq);
+        if (reason.onButton) lfHandlers[id] = reason.onButton;
+        ov.className = 'lf-overlay lf-' + kind + (reason.compact ? ' lf-compact' : '');
+        ov.innerHTML = `<div class="lf-card" role="note">
+            <div class="lf-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${LF_ICONS[kind] || LF_ICONS.pay}</svg></div>
+            <div>${reason.badge ? `<span class="lf-badge">${escapeHtml(reason.badge)}</span>` : ''}<div class="lf-title">${escapeHtml(reason.title || 'Оплатите подписку')}</div></div>
+            ${reason.text ? `<div class="lf-text">${escapeHtml(reason.text)}</div>` : ''}
+            ${reason.button === false ? '' : `<button type="button" class="lf-btn" onclick="lfClick('${id}', event)">${escapeHtml(reason.button || 'Оформить подписку')}</button>`}
+        </div>`;
+        el.classList.add('lf-host');
+    }
+    function unlockFeature(el) {
+        if (typeof el === 'string') el = document.getElementById(el);
+        if (!el) return;
+        Array.from(el.children).filter(c => c.classList.contains('lf-overlay')).forEach(c => c.remove());
+        el.classList.remove('lf-host', 'lf-tab');
+    }
+    function lfClick(id, e) {
+        if (e) e.stopPropagation();
+        let f = lfHandlers[id];
+        if (f) f(); else switchTab('subscription');
     }
 
+    // Кнопка «Я на линии» живёт в «сцене»: на неё навешивается плашка — штраф от админа или «Оплатите подписку»
     function initShiftLockLayer() {
         let btn = document.getElementById('startShiftBtn');
         if (!btn || document.getElementById('shiftLockWrap')) return;
@@ -1634,193 +1666,64 @@
         wrap.id = 'shiftLockWrap';
         wrap.className = 'shift-lock-wrap';
         btn.parentNode.insertBefore(wrap, btn);
-        // Сцена = кнопка + цепь; цепь центрируется по кнопке, а подпись идёт ниже сцены
         let stage = document.createElement('div');
         stage.className = 'shift-lock-stage';
+        stage.id = 'shiftLockStage';
         wrap.appendChild(stage);
         stage.appendChild(btn);
-        wrap.insertAdjacentHTML('beforeend', '<div class="shift-lock-info" id="shiftLockInfo"></div>');
-        stage.insertAdjacentHTML('beforeend', `
-            <div class="shift-lock-layer" id="shiftLockLayer" aria-hidden="true">
-                <svg class="lock-chain" viewBox="0 0 320 110">
-                    <defs>
-                        <linearGradient id="lkSteel" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#eef2f6"/><stop offset=".45" stop-color="#9aa6b2"/><stop offset="1" stop-color="#4b5563"/>
-                        </linearGradient>
-                        <linearGradient id="lkSteelEdge" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#d7dee6"/><stop offset=".5" stop-color="#8592a0"/><stop offset="1" stop-color="#3f4a56"/>
-                        </linearGradient>
-                    </defs>
-                    ${buildShiftLockChain()}
-                </svg>
-                <svg class="lock-pad" id="lockPad" viewBox="0 0 56 66">
-                    <defs>
-                        <linearGradient id="lkBrass" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#ffe9a3"/><stop offset=".35" stop-color="#f6c22b"/><stop offset="1" stop-color="#b07d00"/>
-                        </linearGradient>
-                        <linearGradient id="lkShackle" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0" stop-color="#5b6672"/><stop offset=".4" stop-color="#e8edf2"/><stop offset=".6" stop-color="#b6c0ca"/><stop offset="1" stop-color="#4b5563"/>
-                        </linearGradient>
-                        <radialGradient id="lkHalo"><stop offset="0" stop-color="#ffd54f" stop-opacity=".9"/><stop offset="1" stop-color="#ffd54f" stop-opacity="0"/></radialGradient>
-                        <clipPath id="lkBodyClip"><rect x="6" y="28" width="44" height="34" rx="8"/></clipPath>
-                    </defs>
-                    <circle class="lock-halo" cx="28" cy="40" r="34" fill="url(#lkHalo)"/>
-                    <g class="lock-shackle-g">
-                        <path d="M16 33 V20 a12 12 0 0 1 24 0 V33" fill="none" stroke="#3f4a56" stroke-width="7.5" stroke-linecap="round"/>
-                        <path d="M16 33 V20 a12 12 0 0 1 24 0 V33" fill="none" stroke="url(#lkShackle)" stroke-width="5.5" stroke-linecap="round"/>
-                        <path d="M18.2 22 a9.8 9.8 0 0 1 8 -9.4" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2" stroke-linecap="round"/>
-                    </g>
-                    <g class="lock-body-g">
-                        <rect x="6" y="28" width="44" height="34" rx="8" fill="url(#lkBrass)" stroke="#8a6400" stroke-width="1.5"/>
-                        <rect x="9" y="30.5" width="38" height="5" rx="2.5" fill="#fff" opacity=".35"/>
-                        <rect x="8" y="56" width="40" height="4" rx="2" fill="#7a5700" opacity=".25"/>
-                        <circle cx="11.5" cy="33.5" r="1.4" fill="#c99700" stroke="#8a6400" stroke-width=".6"/>
-                        <circle cx="44.5" cy="33.5" r="1.4" fill="#c99700" stroke="#8a6400" stroke-width=".6"/>
-                        <circle cx="11.5" cy="56.5" r="1.4" fill="#c99700" stroke="#8a6400" stroke-width=".6"/>
-                        <circle cx="44.5" cy="56.5" r="1.4" fill="#c99700" stroke="#8a6400" stroke-width=".6"/>
-                        <circle cx="28" cy="45" r="8" fill="#8a6400" opacity=".22"/>
-                        <circle cx="28" cy="43.5" r="3.6" fill="#2b1f00"/>
-                        <path d="M26.3 45 h3.4 l1 7 h-5.4 z" fill="#2b1f00"/>
-                        <g class="lock-key-in"><rect x="28" y="42.6" width="14" height="2.6" rx="1.2" fill="#e0a800" stroke="#8a6400" stroke-width=".5"/><circle cx="44" cy="43.9" r="3.6" fill="#f6c22b" stroke="#8a6400" stroke-width=".6"/></g>
-                        <g clip-path="url(#lkBodyClip)"><rect class="lock-glint" x="22" y="24" width="9" height="44" fill="#fff" opacity="0"/></g>
-                    </g>
-                </svg>
-            </div>
-        `);
-        document.body.insertAdjacentHTML('beforeend', `
-            <div class="shift-lock-key" id="shiftLockKey" aria-label="Ключ — перетащите на замок">
-                <svg viewBox="0 0 72 30">
-                    <defs><linearGradient id="lkKey" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stop-color="#ffe9a3"/><stop offset=".45" stop-color="#f2b705"/><stop offset="1" stop-color="#a87400"/>
-                    </linearGradient></defs>
-                    <path d="M24 12 H66 a2 2 0 0 1 2 2 V16 H62 V23 H56 V16 H50 V21 H45 V16 H24 Z" fill="url(#lkKey)" stroke="#8a6400" stroke-width="1"/>
-                    <circle cx="14" cy="15" r="11" fill="url(#lkKey)" stroke="#8a6400" stroke-width="1.2"/>
-                    <circle cx="14" cy="15" r="6" fill="none" stroke="#8a6400" stroke-width="1" opacity=".5"/>
-                    <circle cx="11" cy="15" r="2.6" fill="#fff8e1" stroke="#8a6400" stroke-width=".8"/>
-                    <path d="M8 8 a9 9 0 0 1 9 -2.6" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"/>
-                    <rect x="26" y="12.8" width="38" height="1.3" rx=".6" fill="#fff" opacity=".55"/>
-                </svg>
-            </div>`);
-        initShiftLockKeyDrag();
-        document.addEventListener('visibilitychange', () => {
-            // Экран снова включился — проигрываем анимацию замка заново
-            if (document.visibilityState === 'visible' && shiftLockShown) applyShiftBlock(true);
-        });
     }
 
-    function applyShiftBlock(animate) {
-        let layer = document.getElementById('shiftLockLayer');
-        if (!layer) return;
+    function applyShiftBlock() {
+        let stage = document.getElementById('shiftLockStage');
+        if (!stage) return;
         let wrap = document.getElementById('shiftLockWrap');
-        let info = document.getElementById('shiftLockInfo');
-        let key = document.getElementById('shiftLockKey');
-
-        if (!isShiftBlocked()) {
-            clearInterval(shiftLockTimer); shiftLockTimer = null;
-            key.classList.remove('visible');
-            if (shiftLockShown) playShiftUnlock();
+        if (isShiftBlocked()) {
+            // Заблокировано — с линии снимаем, кнопка не работает
+            if (isOnShift) {
+                endShift();
+                showToast('Кнопка «Я на линии» заблокирована администратором', 'red');
+            }
+            let expired = Date.now() >= shiftBlock.until;
+            lockFeature(stage, expired
+                ? { kind: 'block', compact: true, title: 'Время блокировки вышло', text: 'Нажмите, чтобы снова открыть кнопку', button: 'Открыть кнопку', onButton: openShiftLockWithKey }
+                : { kind: 'block', compact: true, title: `Заблокировано до ${formatBlockTime(shiftBlock.until)}`,
+                    text: (shiftBlock.reason ? shiftBlock.reason + ' · ' : '') + `с ${formatBlockTime(shiftBlock.from || Date.now())}`, button: false });
+            wrap.classList.add('locked');
+            if (!expired && !shiftLockTimer) shiftLockTimer = setInterval(updateShiftLockExpiry, 1000);
             return;
         }
-
-        // Заблокировано — с линии снимаем, кнопка не работает
-        if (isOnShift) {
-            endShift();
-            showToast('Кнопка «Я на линии» заблокирована администратором', 'red');
+        clearInterval(shiftLockTimer); shiftLockTimer = null;
+        if (currentUser.firstName && !hasMainSub()) {
+            if (isOnShift) { endShift(true); showToast('Подписка закончилась — «Я на линии» выключен', 'blue'); }
+            lockFeature(stage, { kind: 'pay', compact: true, title: 'Оплатите подписку',
+                text: `«Я на линии» входит в подписку «Обычная» — ${subPrice('main')} ₽`, button: 'Оформить подписку' });
+            wrap.classList.add('locked');
+            return;
         }
-        shiftLockShown = true;
-        wrap.classList.add('locked');
-        info.innerHTML = `🔒 Заблокировано с <b>${formatBlockTime(shiftBlock.from || Date.now())}</b> до <b>${formatBlockTime(shiftBlock.until)}</b>`
-            + (shiftBlock.reason ? `<div class="shift-lock-reason">${escapeHtml(shiftBlock.reason)}</div>` : '');
-        if (animate) {
-            layer.classList.remove('closing', 'opening');
-            let pad = document.getElementById('lockPad');
-            if (pad) pad.classList.remove('shake', 'key-near');
-            void layer.offsetWidth; // перезапуск CSS-анимации
-            layer.classList.add('closing');
-            setTimeout(() => { if (navigator.vibrate) navigator.vibrate(35); }, 800); // щелчок дужки
-        }
-        updateShiftLockExpiry();
-        if (!shiftLockTimer) shiftLockTimer = setInterval(updateShiftLockExpiry, 1000);
+        unlockFeature(stage);
+        wrap.classList.remove('locked');
     }
 
-    // Время вышло (по часам телефона, сеть не нужна) — показываем ключ
+    // Время вышло (по часам телефона, сеть не нужна) — на плашке появляется «Открыть кнопку»
     function updateShiftLockExpiry() {
-        if (!isShiftBlocked()) return;
-        let expired = Date.now() >= shiftBlock.until;
-        let key = document.getElementById('shiftLockKey');
-        if (expired && !key.classList.contains('visible')) {
-            key.classList.add('visible');
-            document.getElementById('shiftLockInfo').innerHTML = '⏰ Время блокировки вышло — перетащите ключ 🔑 на замок';
-        }
-    }
-
-    function playShiftUnlock() {
-        let layer = document.getElementById('shiftLockLayer');
-        let wrap = document.getElementById('shiftLockWrap');
-        shiftLockShown = false;
-        layer.classList.remove('closing');
-        let pad = document.getElementById('lockPad');
-        if (pad) pad.classList.remove('shake', 'key-near');
-        void layer.offsetWidth;
-        layer.classList.add('opening');
-        if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
-        setTimeout(() => {
-            if (shiftLockShown) return; // за время анимации пришла новая блокировка
-            layer.classList.remove('opening');
-            wrap.classList.remove('locked');
-            document.getElementById('shiftLockInfo').innerHTML = '';
-        }, 1300);
+        if (!isShiftBlocked()) { clearInterval(shiftLockTimer); shiftLockTimer = null; return; }
+        if (Date.now() >= shiftBlock.until) { clearInterval(shiftLockTimer); shiftLockTimer = null; applyShiftBlock(); }
     }
 
     function onBlockedShiftTap() {
-        let pad = document.getElementById('lockPad');
-        if (pad) { pad.classList.remove('shake'); void pad.getBoundingClientRect(); pad.classList.add('shake'); }
         if (navigator.vibrate) navigator.vibrate(60);
         let expired = shiftBlock && Date.now() >= shiftBlock.until;
-        showToast(expired ? 'Перетащите ключ 🔑 на замок, чтобы открыть кнопку'
+        showToast(expired ? 'Нажмите «Открыть кнопку», чтобы снова включать «Я на линии»'
                           : 'Кнопка заблокирована до ' + formatBlockTime(shiftBlock.until), 'red');
     }
 
     function openShiftLockWithKey() {
+        if (!shiftBlock || Date.now() < shiftBlock.until) return;
         shiftBlockOpenedUntil = String(shiftBlock.until);
         try { localStorage.setItem(SHIFT_BLOCK_OPENED_KEY, String(shiftBlock.until)); } catch (e) {}
-        document.getElementById('shiftLockKey').classList.remove('visible');
-        clearInterval(shiftLockTimer); shiftLockTimer = null;
-        playShiftUnlock();
-        showToast('Замок открыт — кнопка «Я на линии» снова работает', 'green');
-    }
-
-    function initShiftLockKeyDrag() {
-        let key = document.getElementById('shiftLockKey');
-        let startX = 0, startY = 0, dragging = false;
-        key.addEventListener('pointerdown', e => {
-            dragging = true; startX = e.clientX; startY = e.clientY;
-            key.setPointerCapture(e.pointerId);
-            key.classList.add('dragging');
-        });
-        let nearLock = e => {
-            let pad = document.getElementById('lockPad').getBoundingClientRect();
-            let kx = e.clientX, ky = e.clientY;
-            return kx > pad.left - 40 && kx < pad.right + 40 && ky > pad.top - 40 && ky < pad.bottom + 40;
-        };
-        key.addEventListener('pointermove', e => {
-            if (!dragging) return;
-            key.style.transform = `translate(${e.clientX - startX}px, ${e.clientY - startY}px) rotate(-20deg)`;
-            // Ключ над замком — замок подсвечивается, чтобы было понятно, что можно отпускать
-            document.getElementById('lockPad').classList.toggle('key-near', nearLock(e));
-        });
-        let finish = e => {
-            if (!dragging) return;
-            dragging = false;
-            key.classList.remove('dragging');
-            document.getElementById('lockPad').classList.remove('key-near');
-            // Попадание считаем по месту, где отпустили палец, — так надёжнее, чем по картинке ключа
-            let hit = nearLock(e);
-            key.style.transform = '';
-            if (hit && isShiftBlocked() && Date.now() >= shiftBlock.until) openShiftLockWithKey();
-        };
-        key.addEventListener('pointerup', finish);
-        key.addEventListener('pointercancel', finish);
+        if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+        applyShiftBlock();
+        showToast('Кнопка «Я на линии» снова работает', 'green');
     }
 
         function getPolyPath(poly, path) {
@@ -1908,7 +1811,7 @@
     let rainyDays = [];
     let profitableDays = {};
     const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
-    const APP_VERSION = 22
+    const APP_VERSION = 23
     ; // Обновлена версия для вызова модалки
         function saveOfflineCache(key, data) {
         try {
@@ -1950,6 +1853,10 @@
 
         setTimeout(fetchWeather, 500);
 
+        authReady.then(restoreSavedSession);
+    };
+
+    function restoreSavedSession() {
                 if (window.AndroidApp) {
             let session = window.AndroidApp.getSession();
             if (session && session.length > 0) {
@@ -2007,7 +1914,7 @@
                 login(savedFirst, savedLast, savedPoly, 'user');
             }
         }
-    };
+    }
 
     function fetchWeather() {
         const apiKey = 'b65891cecdde9f834fec74f7a083d45c';
@@ -2279,11 +2186,18 @@
                         <header class="gp-head">
                             <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M16 7l3 3M14 9l2 2"/></svg></span>
                             <div class="gp-head-text">
-                                <h3 id="gpKeysTitle">Ключи Гео+</h3>
-                                <p>Курьер вводит ключ во вкладке «Мои сбои»</p>
+                                <h3 id="gpKeysTitle">Ключи подписки</h3>
+                                <p>Курьер вводит ключ в разделе «Подписка»</p>
                             </div>
                         </header>
                         <div class="gp-field" style="margin-top:0;">
+                            <label id="gpTierLabel">Что открывает ключ</label>
+                            <div class="gp-seg" role="group" aria-labelledby="gpTierLabel" id="geoKeyTierSeg" style="grid-template-columns: 1fr 1fr;">
+                                <button type="button" data-tier="main" aria-pressed="true" onclick="setGeoKeyTier('main')">Обычная · LIN</button>
+                                <button type="button" data-tier="geo" aria-pressed="false" onclick="setGeoKeyTier('geo')">Гео+ · GEO</button>
+                            </div>
+                        </div>
+                        <div class="gp-field">
                             <label id="gpTermLabel">Срок доступа (считается с момента ввода)</label>
                             <div class="gp-seg" role="group" aria-labelledby="gpTermLabel" id="geoKeyTerm">
                                 <button type="button" data-days="7" aria-pressed="false" onclick="setGeoKeyTerm(7)">7 дн.</button>
@@ -2378,7 +2292,7 @@
             saveOfflineCache('offline_schedules', data);
             globalUsersData = data;
             if (isAdmin) loadEmployees();
-            if (role === 'superadmin') renderBlockUserSelect();
+            if (role === 'superadmin') { renderBlockUserSelect(); renderTestersPanel(); syncAdminUids(); }
             updateGeoPlusFromUsers();
             renderImpulseCard();
             syncImpulseNative();
@@ -2418,7 +2332,9 @@
         // «Мои сбои» — у всех, включая админов: только свои сбои и опубликованный топ
         document.getElementById('tabMyGeo').style.display = 'block';
         document.getElementById('tabGeoTop').style.display = 'block'; // «Топ сбоев» — у всех, публикуют только админы
-        ['tabQueue', 'tabImpulse', 'tabSettings'].forEach(id => document.getElementById(id).style.display = 'block');
+        ['tabQueue', 'tabImpulse', 'tabSettings', 'tabSubscription', 'tabUpdatePoll'].forEach(id => document.getElementById(id).style.display = 'block');
+        listenAppConfig();
+        listenUpdatePoll();
         document.getElementById('tabPolygon').style.display = isAdmin ? 'block' : 'none';
         document.getElementById('tabPolyRequests').style.display = role === 'superadmin' ? 'block' : 'none';
         listenPolygonMeta(role);
@@ -2432,9 +2348,10 @@
             publishedGeoTop = snap.val();
             renderPublishedGeoTop();
         });
-        if (role === 'superadmin') { listenAllShiftBlocks(); listenGeoPlusKeys(); listenPolyRequests(); }
-        // Гео+: у админов всегда, у остальных — по ключу (статус приходит вместе со списком сотрудников)
+        if (role === 'superadmin') { listenAllShiftBlocks(); listenGeoPlusKeys(); listenPolyRequests(); listenAdminUids(); }
+        // Подписки: у главного админа всё и всегда, у остальных — по ключу (статус приходит вместе со списком сотрудников)
         onGeoPlusChanged();
+        onLoginSecurity();
     }
 
     function checkOnboardingAndChangelog(role) {
@@ -2446,10 +2363,10 @@
         } else if (lastSeenVersion < APP_VERSION) {
             let cl = document.getElementById('changelogContent');
             cl.innerHTML = `<ul>
-                <li><b>👥 Живая очередь:</b> «Я на линии» ставит вас в очередь полигона. Пришёл заказ в «X5 Курьер» — вы уходите в конец, а когда станете вторым, придёт «Вы следующий!». Работает с 09:00 до 21:00. Нужно разрешить доступ к уведомлениям («Ещё» → «Настройки»).</li>
-                <li><b>⚡ Импульс (Гео+):</b> Задайте период, рабочие дни и волны — приложение посчитает норму заказов на каждый день и напомнит в 20:00 внести результат.</li>
-                <li><b>🗺 Границы полигонов:</b> Админы рисуют границы своего полигона на карте, главный администратор их утверждает. Гео проверяется по границам вашего полигона.</li>
-                <li><b>⚙️ Настройки:</b> Можно выключить напоминания приложения.</li>
+                <li><b>💳 Подписка:</b> без подписки работает только планирование смены. «Обычная» открывает «Я на линии», сбои и Импульс, «Гео+» — всё, включая живую очередь. Цены и как оплатить — «Ещё» → «Подписка».</li>
+                <li><b>👥 Очередь:</b> кнопка «Выпал заказ», а кто на линии — сам встаёт в очередь. Пока очередь в тестировании.</li>
+                <li><b>⭐ Что добавить?</b> Голосуйте, какое обновление сделать следующим.</li>
+                <li><b>🔐 Защита:</b> вход и данные защищены лучше.</li>
             </ul>`;
             // Здесь только изменения ЭТОЙ версии — старые пункты удаляем при каждом выпуске
             document.getElementById('changelogModal').style.display = 'flex';
@@ -2761,6 +2678,55 @@
         });
     }
 
+    // Сотрудник сменил телефон или переустановил приложение — главный админ отвязывает аккаунт, и он входит заново
+    function resetUserBinding(key) {
+        if (!confirm(`Сбросить привязку ${key.replace(/_/g, ' ')} к телефону? Он сможет войти с нового устройства.`)) return;
+        db.ref('users_schedules/' + key).update({ deviceId: null, authUid: null })
+            .then(() => showToast('Привязка сброшена', 'green')).catch(e => showToast('Не удалось: ' + e.message, 'red'));
+    }
+
+    // После входа: привязываем запись к пропуску телефона; главного админа сверяем со списком sa_uids
+    let securityDoneFor = '';
+    function onLoginSecurity() {
+        if (!authUid || !currentUser.firstName) return;
+        let k = myUserKey();
+        if (securityDoneFor === authUid + '|' + k) return;
+        securityDoneFor = authUid + '|' + k;
+        let ref = db.ref('users_schedules/' + k + '/authUid');
+        ref.once('value').then(s => {
+            if (!s.exists()) return ref.set(authUid);
+            if (s.val() !== authUid && appConfig.securityOn && !isSuperadminUser())
+                showToast('Аккаунт привязан к другому входу — попросите главного администратора сбросить привязку', 'red');
+        }).catch(() => {});
+        if (currentUser.role === 'superadmin') {
+            db.ref('sa_uids/' + authUid).once('value').then(s => {
+                if (s.exists()) return;
+                // Заявка: этот телефон хочет быть главным админом — подтверждается вручную в консоли Firebase
+                db.ref('sa_requests/' + authUid).set({ at: firebase.database.ServerValue.TIMESTAMP, ua: navigator.userAgent.slice(0, 120) }).catch(() => {});
+                return db.ref('app_config/securityOn').once('value').then(on => {
+                    if (!on.val()) return;
+                    alert('Этот телефон не подтверждён как телефон главного администратора. Вход выполнен не будет.');
+                    logout();
+                });
+            }).catch(() => {});
+        }
+    }
+
+    // Главный админ ведёт список пропусков админов (admin_uids) — по нему правила базы пускают админов к чужим записям
+    let adminUidsData = null;
+    function listenAdminUids() {
+        attachListener('admin_uids', 'value', snap => { adminUidsData = snap.val() || {}; syncAdminUids(); });
+    }
+    function syncAdminUids() {
+        if (!isSuperadminUser() || adminUidsData === null || !globalUsersData) return;
+        let want = {};
+        Object.entries(globalUsersData).forEach(([k, u]) => { if (u && u.role === 'admin' && u.authUid) want[u.authUid] = k; });
+        let upd = {};
+        Object.keys(adminUidsData).forEach(uid => { if (!want[uid]) upd[uid] = null; });
+        Object.entries(want).forEach(([uid, k]) => { if (adminUidsData[uid] !== k) upd[uid] = k; });
+        if (Object.keys(upd).length) db.ref('admin_uids').update(upd).catch(() => {});
+    }
+
     function logout() {
         if (window.AndroidApp) window.AndroidApp.clearSession();
         localStorage.clear();
@@ -2769,7 +2735,7 @@
 
     function switchTab(tab) {
         let tabs = ['personalTab', 'generalTab', 'vacationsTab', 'votingTab', 'employeesTab', 'reportsTab', 'analyticsTab', 'aiAdminTab', 'myGeoTab', 'geoTopTab',
-                    'impulseTab', 'queueTab', 'polygonTab', 'polyRequestsTab', 'settingsTab'];
+                    'impulseTab', 'queueTab', 'polygonTab', 'polyRequestsTab', 'settingsTab', 'subscriptionTab', 'updatePollTab'];
         if (document.getElementById('supportAdminTab')) tabs.push('supportAdminTab');
         if (document.getElementById('superadminDashboardTab')) tabs.push('superadminDashboardTab');
         tabs.forEach(t => { if(document.getElementById(t)) document.getElementById(t).style.display = 'none'; });
@@ -2794,7 +2760,10 @@
         if (tab === 'settings') renderSettings();
         if (tab === 'polygon') openPolygonEditor();
         if (tab === 'polyRequests') renderPolyRequests();
-        else stopSkyLoop();
+        if (tab === 'subscription') renderSubscription();
+        if (tab === 'updatePoll') renderUpdatePoll();
+        if (tab !== 'myGeo') stopSkyLoop();
+        applyFeatureLocks();
         updateBottomNav(tab);
         closeMoreSheet();
         window.scrollTo(0, 0);
@@ -2807,10 +2776,12 @@
     const BOTTOM_TABS = ['personal', 'general', 'myGeo', 'geoTop'];
     const MORE_SECTIONS = [
         { title: 'Для всех', items: [
+            ['subscription', 'tabSubscription', 'Подписка', '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h4"/>'],
             ['queue', 'tabQueue', 'Очередь', '<path d="M4 6h16M4 12h16M4 18h10"/>'],
             ['impulse', 'tabImpulse', 'Импульс', '<path d="M3 12h4l3-8 4 16 3-8h4"/>'],
             ['vacations', 'tabVacations', 'Отпуски', '<path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/>'],
             ['voting', 'tabVoting', 'Голосование', '<path d="M4 20h16M6 20V10l6-6 6 6v10"/><path d="m9 13 2 2 4-4"/>'],
+            ['updatePoll', 'tabUpdatePoll', 'Что добавить?', '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'],
             ['settings', 'tabSettings', 'Настройки', '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>']
         ]},
         { title: 'Администратору', items: [
@@ -3813,9 +3784,10 @@ function submitReport(isNoComment) {
             if (currentUser.role === 'superadmin' && emp.role !== 'superadmin') {
                 let block = (allShiftBlocks[emp.polygon || currentUser.polygon] || {})[key];
                 let active = block && Date.now() < block.until;
-                penaltyBtn = `<button class="btn-nav" style="background:#fdecea; color:#b71c1c; border:1px solid #f5c2c7;" onclick="openShiftBlockDialog(${escapeHtml(JSON.stringify(key))})">🔒 Штраф</button>`;
+                penaltyBtn = `<button class="btn-nav" style="background:#fdecea; color:#b71c1c; border:1px solid #f5c2c7;" onclick="openShiftBlockDialog(${escapeHtml(JSON.stringify(key))})">🔒 Штраф</button>`
+                    + ((emp.deviceId || emp.authUid) ? `<button class="btn-nav" onclick="resetUserBinding(${escapeHtml(JSON.stringify(key))})">📱 Сбросить привязку</button>` : '');
                 if (block) {
-                    penaltyBadge = `<span style="font-size:12px; color:#b71c1c; font-weight:bold; margin-top: 4px;">${active ? '🔒 «Я на линии» заблокирована до ' + formatBlockTime(block.until) : '⏰ Штраф закончился, ждёт ключ'}</span>`;
+                    penaltyBadge = `<span style="font-size:12px; color:#b71c1c; font-weight:bold; margin-top: 4px;">${active ? '🔒 «Я на линии» заблокирована до ' + formatBlockTime(block.until) : '⏰ Штраф закончился, ждёт открытия'}</span>`;
                 }
             }
 
@@ -4105,22 +4077,49 @@ function submitReport(isNoComment) {
     let geoZonesLoadedAt = 0;
 
     function myUserKey() { return currentUser.firstName + '_' + currentUser.lastName; }
-    function hasGeoPlus() { return isAdmin || geoPlusUntil > Date.now(); }
+    // ---------- ПОДПИСКИ ----------
+    // «Обычная» (ключ LIN-…, users_schedules/<u>/subMain = { key, until }): «Я на линии», Мои сбои, Топ сбоев, Импульс, отчёты, аналитика.
+    // «Гео+»   (ключ GEO-…, users_schedules/<u>/geoPlus = { key, until }): всё из «Обычной» + Гео+ и живая очередь.
+    // Без подписки — только планирование смены. Бесплатно всё — только у главного администратора.
+    // Цены и текст об оплате: app_config/pricing = { main, geoExtra, payText } — меняет главный админ.
+    let subMainUntil = 0, subMainExpired = false;
+    let appConfig = { pricing: {}, queuePublic: false, testers: {} };
+    function isSuperadminUser() { return currentUser.role === 'superadmin'; }
+    function hasGeoPlus() { return isSuperadminUser() || geoPlusUntil > Date.now(); }
+    function hasMainSub() { return hasGeoPlus() || subMainUntil > Date.now(); }
+    function subPrice(tier) {
+        let p = appConfig.pricing || {};
+        let main = +p.main > 0 ? +p.main : 100, extra = +p.geoExtra > 0 ? +p.geoExtra : 50;
+        return tier === 'geo' ? main + extra : (tier === 'geoExtra' ? extra : main);
+    }
+    // Пока база не ответила — берём сохранённое в телефоне, чтобы у оплативших не мигала плашка
+    (function readSubCache() {
+        try { let c = JSON.parse(localStorage.getItem('subCache') || 'null'); if (c) { subMainUntil = +c.main || 0; geoPlusUntil = +c.geo || 0; } } catch (e) {}
+    })();
 
     function updateGeoPlusFromUsers() {
         let me = (globalUsersData || {})[myUserKey()];
-        let gp = me && me.geoPlus;
+        if (!me) return; // своих данных ещё нет — оставляем сохранённое
+        let gp = me.geoPlus, sm = me.subMain;
         let until = gp && gp.until ? gp.until : 0;
+        let mUntil = sm && sm.until ? sm.until : 0;
         geoPlusExpired = !!until && until <= Date.now();
-        if (until !== geoPlusUntil) { geoPlusUntil = until; onGeoPlusChanged(); }
+        subMainExpired = !!mUntil && mUntil <= Date.now();
+        try { localStorage.setItem('subCache', JSON.stringify({ main: mUntil, geo: until })); } catch (e) {}
+        if (until !== geoPlusUntil || mUntil !== subMainUntil) { geoPlusUntil = until; subMainUntil = mUntil; onGeoPlusChanged(); }
     }
+    // Подписка кончилась прямо сейчас — плашки появляются без перезапуска
+    setInterval(() => { if (currentUser.firstName) applyFeatureLocks(); }, 60000);
 
     function onGeoPlusChanged() {
         renderImpulseCard();
         syncImpulseNative();
         if (window.AndroidApp && window.AndroidApp.setGeoPlus) {
-            try { window.AndroidApp.setGeoPlus(geoPlusUntil > Date.now() ? geoPlusUntil : 0); } catch (e) {}
+            let nativeUntil = isSuperadminUser() ? Date.now() + 365 * 86400000 : (geoPlusUntil > Date.now() ? geoPlusUntil : 0);
+            try { window.AndroidApp.setGeoPlus(nativeUntil); } catch (e) {}
         }
+        applyFeatureLocks();
+        if (currentTabName === 'subscription') renderSubscription();
         renderGeoPlusStatus();
         if (hasGeoPlus() && Date.now() - geoZonesLoadedAt > 10 * 60000) refreshGeoZones();
         if (!hasGeoPlus()) pushGeoZonesToNative([]);
@@ -4135,7 +4134,7 @@ function submitReport(isNoComment) {
         let pill = document.querySelector('#geoMapCard .gp-pill');
         if (hasGeoPlus()) {
             box.innerHTML = `<div class="gp-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>${
-                isAdmin ? 'У администраторов Гео+ включён всегда' : `Гео+ активен до ${formatBlockTime(geoPlusUntil)}`}</div>`;
+                isSuperadminUser() ? 'У главного администратора Гео+ включён всегда' : `Гео+ активен до ${formatBlockTime(geoPlusUntil)}`}</div>`;
             if (pill) pill.style.display = '';
             wrap.style.display = 'block';
             if (document.getElementById('myGeoTab').style.display !== 'none') { ensureGeoMap(); startSkyLoop(); }
@@ -4154,29 +4153,27 @@ function submitReport(isNoComment) {
                 <div class="gp-teaser-blur"><div class="gp-teaser-map"></div><div class="gp-teaser-rows"><div></div><div></div></div></div>
                 <div class="gp-teaser-lock"><span><svg viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>Доступно с Гео+</span></div>
             </div>
-            ${geoPlusExpired ? '<div class="gp-expired"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Срок Гео+ закончился — введите новый ключ</div>' : ''}
+            ${geoPlusExpired ? '<div class="gp-expired"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Срок Гео+ закончился — продлите подписку</div>' : ''}
             <ul class="gp-features">
                 <li>${ico('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>')}<div><b>Спокойная проверка</b><small>Сначала перепроверка через 10 секунд, перезапуск — только если гео правда пропало</small></div></li>
                 <li>${ico('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>')}<div><b>Карта проблемных зон</b><small>Места, где у курьеров пропадало гео, и время сбоев</small></div></li>
                 <li>${ico('<path d="M5 12h14M13 6l6 6-6 6"/>')}<div><b>Подсказка, куда отойти</b><small>Стрелка к месту в паре метров, где гео возвращалось</small></div></li>
             </ul>
-            <div class="gp-field">
-                <label for="geoPlusKeyInput">Ключ доступа</label>
-                <input type="text" id="geoPlusKeyInput" class="gp-key-input" placeholder="GEO-XXXX-XXXX" maxlength="13"
-                       autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
-                       aria-describedby="geoPlusKeyHelp geoPlusKeyError" oninput="formatGeoKeyInput(this)" onkeydown="if(event.key==='Enter') activateGeoPlusKey()">
-                <span class="gp-help" id="geoPlusKeyHelp">Ключ выдаёт главный администратор</span>
-                <span class="gp-error" id="geoPlusKeyError" role="alert"></span>
-            </div>
-            <button class="gp-btn" id="geoPlusActivateBtn" onclick="activateGeoPlusKey()">Активировать</button>`;
+            <button class="gp-btn" onclick="openSubscription('geo')">Оформить Гео+ · ${subPrice('geo')} ₽</button>`;
     }
 
-    // Пока человек печатает, сами ставим «GEO-» и дефисы
+    // Ключи: LIN-XXXX-XXXX — «Обычная» («Я на линии»), GEO-XXXX-XXXX — «Гео+». Старые ключи без tier — Гео+.
+    const SUB_KEY_PREFIX = { main: 'LIN', geo: 'GEO' };
+    function subKeyField(tier) { return tier === 'main' ? 'subMain' : 'geoPlus'; }
+    function keyTier(k) { return k && k.tier === 'main' ? 'main' : 'geo'; }
+
+    // Пока человек печатает, сами ставим префикс и дефисы
     function formatGeoKeyInput(el) {
         let s = el.value.toUpperCase().replace(/[^A-Z]/g, '');
-        if (s.startsWith('GEO')) s = s.slice(3);
+        let pref = SUB_KEY_PREFIX[subView] || 'GEO';
+        if (s.startsWith('LIN') || s.startsWith('GEO')) { pref = s.slice(0, 3); s = s.slice(3); }
         s = s.slice(0, 8);
-        el.value = s ? 'GEO-' + s.slice(0, 4) + (s.length > 4 ? '-' + s.slice(4) : '') : '';
+        el.value = s ? pref + '-' + s.slice(0, 4) + (s.length > 4 ? '-' + s.slice(4) : '') : '';
         setGeoKeyError('');
     }
     function setGeoKeyError(msg) {
@@ -4191,47 +4188,61 @@ function submitReport(isNoComment) {
 
     function normalizeGeoKey(raw) {
         let s = String(raw || '').toUpperCase().replace(/[^A-Z]/g, '');
-        if (s.startsWith('GEO')) s = s.slice(3);
-        return s.length === 8 ? `GEO-${s.slice(0, 4)}-${s.slice(4)}` : null;
+        let pref = 'GEO';
+        if (s.startsWith('LIN') || s.startsWith('GEO')) { pref = s.slice(0, 3); s = s.slice(3); }
+        return s.length === 8 ? `${pref}-${s.slice(0, 4)}-${s.slice(4)}` : null;
     }
 
     function activateGeoPlusKey() {
         let key = normalizeGeoKey(document.getElementById('geoPlusKeyInput').value);
-        if (!key) { setGeoKeyError('Введите 8 букв ключа, например GEO-KXQP-TRMA'); return; }
+        if (!key) { setGeoKeyError('Введите 8 букв ключа, например LIN-KXQP-TRMA'); return; }
         let me = myUserKey();
         let now = Date.now();
         let btn = document.getElementById('geoPlusActivateBtn');
         if (btn) { btn.disabled = true; btn.textContent = 'Проверяем…'; }
         let fail = msg => { setGeoKeyError(msg); if (btn) { btn.disabled = false; btn.textContent = 'Активировать'; } };
-        db.ref(`${GEO_PLUS_KEYS_PATH}/${key}`).transaction(k => {
-            if (k === null) return null;              // ключа нет (или ещё не загружен — Firebase перезапустит)
-            if (k.revoked) return;                    // отозван — отмена
-            if (k.usedBy && k.usedBy !== me) return;  // уже у другого человека — отмена
-            if (k.usedBy === me) return k;
-            k.usedBy = me;
-            k.usedName = `${currentUser.firstName} ${currentUser.lastName}`;
-            k.usedAt = now;
-            k.until = now + (k.days || 30) * 86400000;
-            return k;
-        }, (error, committed, snap) => {
-            if (error) { fail('Нет связи с сервером — проверьте интернет и попробуйте ещё раз'); return; }
-            let k = snap && snap.val();
-            if (!k) { fail('Такого ключа нет — проверьте буквы'); return; }
-            if (k.revoked) { fail('Этот ключ отозван — попросите новый у главного администратора'); return; }
-            if (k.usedBy !== me) { fail('Этот ключ уже активировал другой сотрудник'); return; }
-            db.ref(`users_schedules/${me}/geoPlus`).set({ key: key, until: k.until }).then(() => {
-                geoPlusUntil = k.until; geoPlusExpired = false;
-                onGeoPlusChanged();
-                showToast(`Гео+ включён до ${formatBlockTime(k.until)} 🎉`, 'green');
+        let meData = (globalUsersData || {})[me] || {};
+        db.ref(`${GEO_PLUS_KEYS_PATH}/${key}`).once('value').then(first => {
+            if (!first.exists()) { fail('Такого ключа нет — проверьте буквы'); return; }
+            db.ref(`${GEO_PLUS_KEYS_PATH}/${key}`).transaction(k => {
+                if (k === null) return null;              // ещё не загружен — Firebase перезапустит
+                if (k.revoked) return;                    // отозван — отмена
+                if (k.usedBy) return;                     // уже активирован (мной или другим) — ничего не меняем
+                // Подписка ещё идёт — новый срок прибавляется к ней, а не сгорает
+                let cur = (meData[subKeyField(keyTier(k))] || {}).until || 0;
+                k.usedBy = me;
+                k.usedName = `${currentUser.firstName} ${currentUser.lastName}`;
+                k.usedAt = now;
+                k.until = Math.max(now, cur) + (k.days || 30) * 86400000;
+                return k;
+            }, (error, committed, snap) => {
+                if (error) { fail(/permission/i.test(error.message || '') ? 'Ключ не подошёл — попросите новый у главного администратора' : 'Нет связи с сервером — проверьте интернет и попробуйте ещё раз'); return; }
+                let k = snap && snap.val();
+                if (!k) { fail('Такого ключа нет — проверьте буквы'); return; }
+                if (k.revoked) { fail('Этот ключ отозван — попросите новый у главного администратора'); return; }
+                if (k.usedBy !== me) { fail('Этот ключ уже активировал другой сотрудник'); return; }
+                let tier = keyTier(k);
+                db.ref(`users_schedules/${me}/${subKeyField(tier)}`).set({ key: key, until: k.until }).then(() => {
+                    if (tier === 'main') { subMainUntil = k.until; subMainExpired = false; }
+                    else { geoPlusUntil = k.until; geoPlusExpired = false; }
+                    onGeoPlusChanged();
+                    renderSubscription();
+                    showToast(`${tier === 'main' ? 'Подписка «Обычная»' : 'Гео+'} включена до ${formatBlockTime(k.until)} 🎉`, 'green');
+                }).catch(e => fail('Не удалось сохранить: ' + e.message));
             });
-        });
+        }).catch(e => fail(/permission/i.test(e.message || '') ? 'Ключ не подошёл' : 'Нет связи с сервером — проверьте интернет и попробуйте ещё раз'));
     }
 
     // --- Ключи: панель главного админа (вкладка «Сотрудники») ---
+    let geoKeyTier = 'main';
+    function setGeoKeyTier(t) {
+        geoKeyTier = t;
+        document.querySelectorAll('#geoKeyTierSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tier === t)));
+    }
     function generateGeoKey() {
         let pick = () => GEO_KEY_LETTERS[Math.floor(Math.random() * GEO_KEY_LETTERS.length)];
         let part = () => pick() + pick() + pick() + pick();
-        return `GEO-${part()}-${part()}`;
+        return `${SUB_KEY_PREFIX[geoKeyTier] || 'GEO'}-${part()}-${part()}`;
     }
 
     let geoKeyTermDays = 30;
@@ -4246,7 +4257,7 @@ function submitReport(isNoComment) {
         let days = geoKeyTermDays;
         db.ref(`${GEO_PLUS_KEYS_PATH}/${key}`).transaction(k => {
             if (k !== null) return; // такой уже есть — сгенерируем другой
-            return { days: days, created: Date.now(), by: `${currentUser.firstName} ${currentUser.lastName}` };
+            return { days: days, tier: geoKeyTier, created: Date.now(), by: `${currentUser.firstName} ${currentUser.lastName}` };
         }, (error, committed) => {
             if (error) { showToast('Не удалось создать ключ: ' + error.message, 'red'); return; }
             if (!committed) { if ((attempt || 0) < 3) createGeoPlusKey((attempt || 0) + 1); return; }
@@ -4254,7 +4265,7 @@ function submitReport(isNoComment) {
                 <div class="gp-ticket">
                     <code>${key}</code>
                     <button class="gp-fab" onclick="copyGeoKey('${key}')" aria-label="Скопировать ключ"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
-                    <small>Новый ключ на ${days === 365 ? '1 год' : days + ' дн.'} · отправьте его курьеру</small>
+                    <small>${geoKeyTier === 'main' ? '«Обычная» («Я на линии»)' : 'Гео+'} на ${days === 365 ? '1 год' : days + ' дн.'} · отправьте его курьеру</small>
                 </div>`;
             copyGeoKey(key, true);
         });
@@ -4283,18 +4294,21 @@ function submitReport(isNoComment) {
                 else if (k.until > Date.now()) { chip = '<span class="gp-chip on">Активен</span>'; sub = `${who} · до ${formatBlockTime(k.until)}`; }
                 else { chip = '<span class="gp-chip exp">Истёк</span>'; sub = `${who} · ${formatBlockTime(k.until)}`; }
                 let btn = k.revoked ? '' : `<button class="gp-textbtn" onclick="revokeGeoPlusKey(${escapeHtml(JSON.stringify(key))})">Отозвать</button>`;
-                return `<div class="gp-keyrow"><code>${escapeHtml(key)}</code>${chip}<span class="gp-keyrow-sub">${sub}</span>${btn}</div>`;
+                return `<div class="gp-keyrow"><code>${escapeHtml(key)}</code>${chip}<span class="gp-keyrow-sub">${keyTier(k) === 'main' ? 'Обычная' : 'Гео+'} · ${sub}</span>${btn}</div>`;
             }).join('');
         });
     }
 
     function revokeGeoPlusKey(key) {
-        if (!confirm(`Отозвать ключ ${key}? Гео+ у сотрудника сразу выключится.`)) return;
+        if (!confirm(`Отозвать ключ ${key}? Подписка у сотрудника сразу выключится.`)) return;
         let ref = db.ref(`${GEO_PLUS_KEYS_PATH}/${key}`);
         ref.once('value').then(s => {
             let k = s.val() || {};
             let jobs = [ref.update({ revoked: true })];
-            if (k.usedBy) jobs.push(db.ref(`users_schedules/${k.usedBy}/geoPlus`).remove());
+            if (k.usedBy) jobs.push(db.ref(`users_schedules/${k.usedBy}/${subKeyField(keyTier(k))}`).once('value').then(u => {
+                // Снимаем подписку, только если она держится именно на этом ключе
+                if (u.val() && u.val().key === key) return u.ref.remove();
+            }));
             return Promise.all(jobs);
         }).then(() => showToast('Ключ отозван', 'green'))
           .catch(e => showToast('Не удалось отозвать: ' + e.message, 'red'));
@@ -5671,11 +5685,263 @@ function submitReport(isNoComment) {
     }
 
     // =====================================================================
+    // ПОДПИСКА: экран с двумя вкладками, плашки на платных разделах, цены, тестеры очереди
+    // =====================================================================
+    const TAB_TIER = { myGeo: 'main', geoTop: 'main', impulse: 'main', reports: 'main', analytics: 'main', queue: 'queue' };
+    let subView = 'main';
+
+    function listenAppConfig() {
+        attachListener('app_config', 'value', snap => {
+            let c = snap.val() || {};
+            appConfig = { pricing: c.pricing || {}, queuePublic: !!c.queuePublic, testers: c.testers || {}, securityOn: !!c.securityOn };
+            applyFeatureLocks();
+            if (currentTabName === 'subscription') renderSubscription();
+            if (currentTabName === 'queue') renderQueue();
+            renderTestersPanel();
+            syncQueueNative();
+            maybeAutoJoinQueue();
+        });
+    }
+
+    // Очередь: «ok» — работает, «test» — закрыта на тестирование, «pay» — нужен Гео+
+    function queueAccess() {
+        if (isSuperadminUser()) return 'ok';
+        let tester = !!(appConfig.testers || {})[myUserKey()];
+        if (tester) return 'ok';
+        if (!appConfig.queuePublic) return 'test';
+        return hasGeoPlus() ? 'ok' : 'pay';
+    }
+
+    function lockReasonFor(tier) {
+        if (tier === 'queue') {
+            let a = queueAccess();
+            if (a === 'test') return { kind: 'test', badge: 'В тестировании', title: 'Живая очередь пока тестируется',
+                                        text: 'Скоро откроется для всех. Сейчас ей пользуются только тестеры.', button: false };
+            if (a === 'pay') return { kind: 'pay', title: 'Очередь — в подписке Гео+', text: `Гео+ — ${subPrice('geo')} ₽: всё из «Обычной», карта сбоев и живая очередь`,
+                                       button: 'Оформить Гео+', onButton: () => openSubscription('geo') };
+            return null;
+        }
+        if (tier === 'main' && !hasMainSub()) return { kind: 'pay', title: 'Оплатите подписку',
+            text: `Раздел входит в подписку «Обычная» — ${subPrice('main')} ₽`, button: 'Оформить подписку', onButton: () => openSubscription('main') };
+        return null;
+    }
+
+    function applyFeatureLocks() {
+        if (!currentUser.firstName) return;
+        Object.keys(TAB_TIER).forEach(tab => {
+            let el = document.getElementById(tab + 'Tab');
+            if (!el) return;
+            let r = lockReasonFor(TAB_TIER[tab]);
+            if (r) { lockFeature(el, r); el.classList.add('lf-tab'); }
+            else unlockFeature(el);
+        });
+        applyShiftBlock();
+        renderImpulseCard();
+        renderQueueCard();
+    }
+
+    function openSubscription(view) { if (view) subView = view; switchTab('subscription'); }
+    function setSubView(v) { subView = v; renderSubscription(); }
+
+    function renderSubscription() {
+        let body = document.getElementById('subBody');
+        if (!body || !currentUser.firstName) return;
+        let isMain = subView === 'main';
+        document.getElementById('subSegMain').setAttribute('aria-selected', String(isMain));
+        document.getElementById('subSegGeo').setAttribute('aria-selected', String(!isMain));
+        document.getElementById('subSegMain').textContent = `Обычная · ${subPrice('main')} ₽`;
+        document.getElementById('subSegGeo').textContent = `Гео+ · ${subPrice('geo')} ₽`;
+        let sa = isSuperadminUser();
+        let now = Date.now();
+        let state;
+        if (sa) state = '<div class="sub-state on">У главного администратора всё включено бесплатно</div>';
+        else if (isMain) state = subMainUntil > now ? `<div class="sub-state on">Подписка активна до ${formatBlockTime(subMainUntil)}</div>`
+            : (geoPlusUntil > now ? `<div class="sub-state on">Входит в ваш Гео+ (до ${formatBlockTime(geoPlusUntil)})</div>`
+            : `<div class="sub-state off">${subMainExpired ? 'Срок подписки закончился' : 'Подписка не оформлена'}</div>`);
+        else state = geoPlusUntil > now ? `<div class="sub-state on">Гео+ активен до ${formatBlockTime(geoPlusUntil)}</div>`
+            : `<div class="sub-state off">${geoPlusExpired ? 'Срок Гео+ закончился' : 'Гео+ не оформлен'}</div>`;
+        let li = (ico, title, sub, cls) => `<li class="${cls || ''}"><i aria-hidden="true">${ico}</i><span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span></li>`;
+        let qTest = !appConfig.queuePublic;
+        let features = isMain ? [
+            li('✓', '«Я на линии»', 'Проверка, что вы в зоне доставки, и учёт сбоев гео'),
+            li('✓', 'Мои сбои и Топ сбоев', 'Свои сбои за день и рейтинг полигона'),
+            li('✓', 'Импульс', 'Норма заказов на каждый день и напоминание в 20:00'),
+            li('✓', 'Планирование смены', 'Бесплатно — и без подписки')
+        ] : [
+            li('★', 'Всё из «Обычной»', '«Я на линии», сбои, Импульс'),
+            li('✓', 'Спокойная проверка гео', 'Перепроверка через 10 секунд — перезапуск только при настоящем сбое'),
+            li('✓', 'Карта проблемных зон и спутники', 'Где пропадает гео и куда отойти'),
+            li('✓', 'Живая очередь' + (qTest ? '<span class="sub-dev">В тестировании</span>' : ''), 'Кто следующий на заказ — по времени последнего заказа'),
+            li('…', 'Авто-планирование<span class="sub-dev">В разработке</span>', 'Приложение само предложит смены', 'dev')
+        ];
+        let price = isMain ? `<div class="sub-price"><b>${subPrice('main')} ₽</b><span>в месяц</span></div>`
+                           : `<div class="sub-price"><b>${subPrice('geo')} ₽</b><span>в месяц · ${subPrice('main')} ₽ + ${subPrice('geoExtra')} ₽</span></div>`;
+        let payText = (appConfig.pricing || {}).payText || 'Переведите сумму главному администратору — он пришлёт ключ. Введите ключ ниже.';
+        let p = appConfig.pricing || {};
+        body.innerHTML = `${state}${price}<ul class="sub-list">${features.join('')}</ul>
+            ${isMain ? '' : `<button class="gp-btn q-ghost auto-plan-btn" onclick="showToast('Авто-планирование ещё в разработке — скоро будет', 'blue')">Авто-планирование <span class="sub-dev">В разработке</span></button>`}
+            ${sa ? '' : `<div class="gp-sub">Как оплатить</div><div class="sub-paytext">${escapeHtml(payText)}</div>
+            <div class="gp-field">
+                <label for="geoPlusKeyInput">Ключ доступа</label>
+                <input type="text" id="geoPlusKeyInput" class="gp-key-input" placeholder="${isMain ? 'LIN' : 'GEO'}-XXXX-XXXX" maxlength="13"
+                       autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
+                       aria-describedby="geoPlusKeyHelp geoPlusKeyError" oninput="formatGeoKeyInput(this)" onkeydown="if(event.key==='Enter') activateGeoPlusKey()">
+                <span class="gp-help" id="geoPlusKeyHelp">LIN-… — «Обычная», GEO-… — «Гео+». Если подписка ещё идёт, срок прибавится.</span>
+                <span class="gp-error" id="geoPlusKeyError" role="alert"></span>
+            </div>
+            <button class="gp-btn" id="geoPlusActivateBtn" onclick="activateGeoPlusKey()">Активировать</button>`}
+            ${sa ? `<div class="sub-admin">
+                <div class="gp-sub" style="margin:0;">Цены и текст для всех (видно каждому)</div>
+                <div class="row2">
+                    <label class="gp-field" style="margin:0;"><span class="gp-help">«Обычная», ₽</span><input type="number" inputmode="numeric" min="1" id="subPriceMain" class="gp-input" value="${+p.main > 0 ? +p.main : 100}"></label>
+                    <label class="gp-field" style="margin:0;"><span class="gp-help">Доплата за Гео+, ₽</span><input type="number" inputmode="numeric" min="0" id="subPriceGeo" class="gp-input" value="${+p.geoExtra > 0 ? +p.geoExtra : 50}"></label>
+                </div>
+                <label class="gp-field" style="margin:0;"><span class="gp-help">Как оплатить (номер для перевода, кому писать)</span>
+                    <textarea id="subPayText" class="gp-input" rows="3" style="height:auto; padding-top:10px;">${escapeHtml(p.payText || '')}</textarea></label>
+                <button class="gp-btn" style="margin:0;" onclick="saveSubPricing()">Сохранить цены</button>
+            </div>` : ''}`;
+    }
+
+    function saveSubPricing() {
+        if (!isSuperadminUser()) return;
+        let main = parseInt(document.getElementById('subPriceMain').value, 10);
+        let extra = parseInt(document.getElementById('subPriceGeo').value, 10);
+        if (!(main > 0) || !(extra >= 0)) { showToast('Цены — целые числа больше нуля', 'red'); return; }
+        db.ref('app_config/pricing').set({ main, geoExtra: extra, payText: document.getElementById('subPayText').value.trim().slice(0, 600) })
+            .then(() => showToast('Цены сохранены — все увидят их сразу', 'green'))
+            .catch(e => showToast('Не удалось сохранить: ' + e.message, 'red'));
+    }
+
+    // --- Тестеры живой очереди (главный админ, вкладка «Сотрудники») ---
+    let testersFilter = '';
+    function renderTestersPanel() {
+        if (!isSuperadminUser()) return;
+        let emp = document.getElementById('employeesTab');
+        if (!emp) return;
+        let panel = document.getElementById('queueTestersPanel');
+        if (!panel) {
+            let anchor = document.getElementById('geoKeysPanel');
+            let html = `<section class="card gp-card" id="queueTestersPanel" aria-labelledby="qtTitle">
+                <header class="gp-head">
+                    <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7 15h10"/></svg></span>
+                    <div class="gp-head-text"><h3 id="qtTitle">Тестеры очереди</h3><p>Отмеченные видят живую очередь, остальные — «В тестировании»</p></div>
+                </header>
+                <label class="st-row" for="qtPublic"><span><b>Открыть очередь всем</b><small>Тогда очередь доступна всем с Гео+</small></span>
+                    <input type="checkbox" id="qtPublic" class="st-switch" onchange="setQueuePublic(this.checked)"></label>
+                <input type="search" class="gp-input" id="qtSearch" placeholder="Поиск по имени" oninput="testersFilter=this.value.toLowerCase(); renderTestersPanel()" style="margin: 8px 0; width: 100%; box-sizing: border-box;">
+                <div id="qtList"></div>
+            </section>`;
+            if (anchor) anchor.insertAdjacentHTML('afterend', html); else emp.insertAdjacentHTML('afterbegin', html);
+            panel = document.getElementById('queueTestersPanel');
+        }
+        document.getElementById('qtPublic').checked = !!appConfig.queuePublic;
+        let testers = appConfig.testers || {};
+        let rows = Object.entries(globalUsersData || {})
+            .filter(([k, u]) => u && u.firstName && u.role !== 'superadmin')
+            .filter(([k, u]) => !testersFilter || (`${u.firstName} ${u.lastName} ${u.polygon || ''}`).toLowerCase().includes(testersFilter))
+            .sort((a, b) => (!!testers[b[0]] - !!testers[a[0]]) || (`${a[1].firstName} ${a[1].lastName}`).localeCompare(`${b[1].firstName} ${b[1].lastName}`, 'ru'));
+        let count = Object.keys(testers).length;
+        document.getElementById('qtList').innerHTML = `<div class="gp-help" style="margin-bottom:4px;">Тестеров: ${count}</div>` + rows.slice(0, 200).map(([k, u]) => `
+            <label class="tst-row"><span>${escapeHtml(u.firstName + ' ' + u.lastName)}<small>${escapeHtml(u.polygon || '')}</small></span>
+                <input type="checkbox" class="st-switch" ${testers[k] ? 'checked' : ''} onchange="setQueueTester(${escapeHtml(JSON.stringify(k))}, this.checked)"></label>`).join('');
+    }
+    function setQueueTester(key, on) {
+        db.ref('app_config/testers/' + key).set(on ? true : null).catch(e => showToast('Не удалось: ' + e.message, 'red'));
+    }
+    function setQueuePublic(on) {
+        if (on && !confirm('Открыть живую очередь всем курьерам с Гео+?')) { document.getElementById('qtPublic').checked = false; return; }
+        db.ref('app_config/queuePublic').set(!!on).then(() => showToast(on ? 'Очередь открыта всем с Гео+' : 'Очередь снова только для тестеров', 'green'))
+            .catch(e => showToast('Не удалось: ' + e.message, 'red'));
+    }
+
+    // =====================================================================
+    // ГОЛОСОВАНИЕ «ЧТО ДОБАВИТЬ ДАЛЬШЕ»: update_poll = { createdAt, closed, options: { o1: { text } }, votes: { <userKey>: 'o1' } }
+    // Главный админ пишет варианты, каждый голосует один раз. Голосуют все, даже без подписки.
+    // =====================================================================
+    let updatePoll = null;
+    function listenUpdatePoll() {
+        attachListener('update_poll', 'value', snap => {
+            updatePoll = snap.val();
+            renderUpdatePoll();
+            renderPollCard();
+        });
+    }
+    function pollStats() {
+        let p = updatePoll || {};
+        let opts = Object.entries(p.options || {}).map(([id, o]) => ({ id, text: o.text || '', votes: 0 }));
+        let total = 0;
+        Object.values(p.votes || {}).forEach(v => { let o = opts.find(x => x.id === v); if (o) { o.votes++; total++; } });
+        return { opts, total, mine: (p.votes || {})[myUserKey()] || null, closed: !!p.closed };
+    }
+    function renderUpdatePoll() {
+        let body = document.getElementById('updatePollBody');
+        if (!body) return;
+        let sa = isSuperadminUser();
+        let st = pollStats();
+        let html = '';
+        if (!st.opts.length) html = '<div class="gp-help">Сейчас голосования нет. Когда главный администратор предложит варианты, они появятся здесь.</div>';
+        else {
+            let showResults = st.mine || st.closed || sa;
+            html += st.closed ? '<div class="sub-state off">Голосование закрыто — вот итоги</div>'
+                : (st.mine ? '<div class="sub-state on">Ваш голос учтён. Спасибо!</div>' : '<div class="gp-help" style="margin-bottom:8px;">Нажмите на вариант — голос один, изменить нельзя</div>');
+            let maxVotes = Math.max(0, ...st.opts.map(o => o.votes));
+            html += st.opts.map(o => {
+                let pct = st.total ? Math.round(o.votes / st.total * 100) : 0;
+                return `<button class="up-opt${st.mine === o.id ? ' mine' : ''}" ${showResults ? 'disabled' : `onclick="voteUpdatePoll(${escapeHtml(JSON.stringify(o.id))})"`}>
+                    ${showResults ? `<i class="up-fill" style="width:${pct}%"></i>` : ''}
+                    <span><span>${escapeHtml(o.text)}${st.mine === o.id ? ' · ваш голос' : ''}${st.closed && o.votes === maxVotes && maxVotes > 0 ? ' 🏆' : ''}</span>${showResults ? `<b>${pct}%</b>` : ''}</span></button>`;
+            }).join('');
+            if (showResults) html += `<div class="gp-help">Проголосовало: ${st.total}</div>`;
+        }
+        if (sa) html += `<div class="sub-admin">
+            <div class="gp-sub" style="margin:0;">Новое голосование</div>
+            <textarea id="pollNewOptions" class="gp-input" rows="4" style="height:auto; padding-top:10px;" placeholder="Каждый вариант с новой строки"></textarea>
+            <button class="gp-btn" style="margin:0;" onclick="startUpdatePoll()">Начать голосование</button>
+            ${st.opts.length && !st.closed ? '<button class="gp-btn q-ghost" style="margin:0;" onclick="closeUpdatePoll()">Закрыть и показать итоги</button>' : ''}
+        </div>`;
+        body.innerHTML = html;
+    }
+    function voteUpdatePoll(optId) {
+        let me = myUserKey();
+        db.ref(`update_poll/votes/${me}`).transaction(v => v === null ? optId : undefined, (err, committed) => {
+            if (err) { showToast('Не удалось проголосовать: ' + err.message, 'red'); return; }
+            showToast(committed ? 'Голос принят' : 'Вы уже голосовали', committed ? 'green' : 'blue');
+        });
+    }
+    function startUpdatePoll() {
+        let lines = document.getElementById('pollNewOptions').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 12);
+        if (lines.length < 2) { showToast('Нужно хотя бы 2 варианта', 'red'); return; }
+        if (updatePoll && updatePoll.options && !confirm('Текущее голосование уйдёт в архив. Начать новое?')) return;
+        let options = {};
+        lines.forEach((t, i) => options['o' + (i + 1)] = { text: t.slice(0, 140) });
+        let jobs = [];
+        if (updatePoll && updatePoll.options) jobs.push(db.ref('update_poll_history/' + (updatePoll.createdAt || Date.now())).set(updatePoll));
+        Promise.all(jobs).then(() => db.ref('update_poll').set({ createdAt: firebase.database.ServerValue.TIMESTAMP, closed: false, options }))
+            .then(() => showToast('Голосование началось', 'green'))
+            .catch(e => showToast('Не удалось: ' + e.message, 'red'));
+    }
+    function closeUpdatePoll() {
+        db.ref('update_poll/closed').set(true).then(() => showToast('Голосование закрыто', 'green')).catch(e => showToast('Не удалось: ' + e.message, 'red'));
+    }
+    // Карточка на главной: голосование идёт, а вы ещё не голосовали
+    function renderPollCard() {
+        let host = ensureHomeCards();
+        if (!host) return;
+        let box = document.getElementById('pollCard');
+        if (!box) { host.insertAdjacentHTML('beforeend', '<div id="pollCard" class="card hc" style="display:none;"></div>'); box = document.getElementById('pollCard'); }
+        let st = pollStats();
+        if (!st.opts.length || st.closed || st.mine) { box.style.display = 'none'; return; }
+        box.style.display = '';
+        box.innerHTML = `<div class="hc-row" onclick="switchTab('updatePoll')"><span class="hc-ico">★</span><span><b>Что добавить в приложение?</b><small>Голосование · ${st.opts.length} вариантов</small></span>
+            <button class="gp-textbtn" style="color: var(--gp-primary);">Голосовать</button></div>`;
+    }
+
+    // =====================================================================
     // ЖИВАЯ ОЧЕРЕДЬ: polygons/<полигон>/queue/<день>/<userKey> = { name, status, joinedAt, queueTs, lastOrderAt, orders }
     // Первый в списке — дольше всех без заказа. Работает с 09:00 до 21:00, на каждый день своя ветка.
     // =====================================================================
     const QUEUE_OPEN_MIN = 9 * 60, QUEUE_CLOSE_MIN = 21 * 60;
-    var queueData = {}, inQueue = false, queueListenerDay = null, lastQueuePos = -1;
+    var queueData = {}, inQueue = false, queueListenerDay = null, lastQueuePos = -1, queueLoaded = false;
     function queueOpenNow() { let m = moscowMinuteOfDay(Date.now()); return m >= QUEUE_OPEN_MIN && m < QUEUE_CLOSE_MIN; }
     function queuePath() { return getPolyPath(currentUser.polygon, `queue/${getTodayDateStr()}`); }
     function myQueueEntry() { return queueData[myUserKey()] || null; }
@@ -5688,24 +5954,27 @@ function submitReport(isNoComment) {
         attachListener(queuePath(), 'value', snap => {
             if (queueListenerDay !== day) return;
             queueData = snap.val() || {};
+            queueLoaded = true;
             inQueue = !!myQueueEntry();
             syncQueueNative();
             renderQueue();
             renderQueueCard();
+            maybeAutoJoinQueue();
         });
     }
     // Каждую минуту: новый день → новая ветка; 21:00 → очередь закрыта
     setInterval(() => {
         if (!currentUser.firstName) return;
-        if (queueListenerDay && queueListenerDay !== getTodayDateStr()) { queueListenerDay = null; queueData = {}; inQueue = false; listenQueue(); }
+        if (queueListenerDay && queueListenerDay !== getTodayDateStr()) { queueListenerDay = null; queueData = {}; queueLoaded = false; inQueue = false; listenQueue(); }
         syncQueueNative(); renderQueueCard();
+        maybeAutoJoinQueue();
         if (currentTabName === 'queue') renderQueue();
     }, 60000);
 
     function syncQueueNative() {
         if (!(window.AndroidApp && window.AndroidApp.setQueueState)) return;
         let me = myQueueEntry();
-        let active = !!me && me.status === 'active' && queueOpenNow();
+        let active = !!me && me.status === 'active' && queueOpenNow() && queueAccess() === 'ok';
         try { window.AndroidApp.setQueueState(active, queuePath(), myUserKey(), `${currentUser.firstName} ${currentUser.lastName}`, getTodayDateStr()); } catch (e) {}
     }
 
@@ -5715,18 +5984,50 @@ function submitReport(isNoComment) {
     }
 
     function joinQueue(silent) {
+        if (queueAccess() !== 'ok') { if (!silent) showToast(queueAccess() === 'test' ? 'Живая очередь пока в тестировании' : 'Очередь — в подписке Гео+', 'blue'); return; }
         if (!queueOpenNow()) { if (!silent) showToast('Очередь работает с 09:00 до 21:00', 'blue'); return; }
         listenQueue();
         let TS = firebase.database.ServerValue.TIMESTAMP;
         let me = myQueueEntry();
-        let upd = { name: `${currentUser.firstName} ${currentUser.lastName}`, status: 'active', queueTs: TS, pausedBy: null };
-        if (!me) upd.joinedAt = TS;
-        db.ref(`${queuePath()}/${myUserKey()}`).update(upd).catch(() => {});
+        let k = myUserKey();
+        let upd = { [`${k}/name`]: `${currentUser.firstName} ${currentUser.lastName}`, [`${k}/status`]: 'active', [`${k}/queueTs`]: TS, [`${k}/pausedBy`]: null,
+                    [`_removed/${k}`]: null }; // сам встал — снятие админом больше не действует
+        if (!me) upd[`${k}/joinedAt`] = TS;
+        try { localStorage.removeItem('queueLeftDay'); } catch (e) {}
+        db.ref(queuePath()).update(upd).catch(() => {});
     }
-    function leaveQueue() {
+    // manual — человек сам нажал «Выйти из очереди»: до конца дня сами его обратно не ставим
+    function leaveQueue(manual) {
+        if (manual) { try { localStorage.setItem('queueLeftDay', getTodayDateStr()); } catch (e) {} }
         if (!myQueueEntry()) return;
         db.ref(`${queuePath()}/${myUserKey()}`).remove().catch(() => {});
     }
+    // Ошибка «на полигоне один есть, а в очереди его нет»: очередь раньше пополнялась только в момент
+    // нажатия «Я на линии». Кто встал на линию до 09:00, до обновления или с выключенной очередью — в неё не попадал.
+    // Теперь: на линии + очередь открыта + записи нет — ставим сами (если человек не вышел сам и его не снял админ).
+    function maybeAutoJoinQueue() {
+        if (!currentUser.firstName || !isOnShift || !queueLoaded || myQueueEntry()) return;
+        if (queueListenerDay !== getTodayDateStr() || !queueOpenNow() || queueAccess() !== 'ok') return;
+        let k = myUserKey();
+        if (queueData._removed && queueData._removed[k]) return;
+        try { if (localStorage.getItem('queueLeftDay') === getTodayDateStr()) return; } catch (e) {}
+        joinQueue(true);
+    }
+    // «Выпал заказ» — то же, что уведомление «На вас назначен новый заказ»: в конец очереди, +1 заказ
+    function markOrderManually() {
+        let me = myQueueEntry();
+        if (!me) return;
+        let k = myUserKey();
+        if (me.lastOrderAt && serverNow() - me.lastOrderAt < 45000) { showToast('Этот заказ уже учтён', 'blue'); return; }
+        let TS = firebase.database.ServerValue.TIMESTAMP;
+        db.ref(queuePath()).update({ [`${k}/queueTs`]: TS, [`${k}/lastOrderAt`]: TS, [`${k}/status`]: 'active', [`${k}/pausedBy`]: null,
+                                    [`${k}/orders`]: firebase.database.ServerValue.increment(1), '_meta/started': true })
+            .then(() => showToast('Заказ учтён — вы в конце очереди', 'green'))
+            .catch(e => showToast('Не удалось: ' + e.message, 'red'));
+    }
+    let serverTimeOffset = 0;
+    db.ref('.info/serverTimeOffset').on('value', s => { serverTimeOffset = s.val() || 0; });
+    function serverNow() { return Date.now() + serverTimeOffset; }
     function setQueueStatus(key, status, byAdmin) {
         let upd = status === 'active'
             ? { status: 'active', queueTs: firebase.database.ServerValue.TIMESTAMP, pausedBy: null } // вернулся — встаёт в конец
@@ -5735,7 +6036,8 @@ function submitReport(isNoComment) {
     }
     function removeFromQueue(key) {
         if (!confirm('Снять курьера с линии в очереди?')) return;
-        db.ref(`${queuePath()}/${key}`).remove();
+        // _removed — чтобы приложение курьера само не поставило его обратно
+        db.ref(queuePath()).update({ [key]: null, [`_removed/${key}`]: true });
     }
 
     function queueTime(ts) { return ts ? new Date(ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : ''; }
@@ -5759,9 +6061,10 @@ function submitReport(isNoComment) {
         else if (!mine) mineBox.innerHTML = `<div class="gp-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Нажмите «Я на линии» — и вы в очереди своего полигона.</span></div>
             ${isAfterDayEnd() ? '<button class="gp-btn" onclick="joinQueue()">Встать в очередь</button>' : ''}`;
         else if (mine.status === 'paused') mineBox.innerHTML = `<div class="q-me paused"><b>Вы на паузе</b><span>${mine.pausedBy ? 'Поставил: ' + escapeHtml(mine.pausedBy) : 'В очереди вас не видно'}</span></div>
-            <div class="q-btns"><button class="gp-btn" onclick="setQueueStatus(myUserKey(), 'active')">Вернуться в очередь</button><button class="gp-btn q-ghost" onclick="leaveQueue()">Выйти</button></div>`;
+            <div class="q-btns"><button class="gp-btn" onclick="setQueueStatus(myUserKey(), 'active')">Вернуться в очередь</button><button class="gp-btn q-ghost" onclick="leaveQueue(true)">Выйти</button></div>`;
         else mineBox.innerHTML = `<div class="q-me"><b>${pos ? `Вы ${pos}-й` : 'Вы в очереди'}</b><span>${pos > 1 ? 'Перед вами: ' + escapeHtml(q[pos - 2].name || '') : (pos === 1 ? 'Следующий заказ — ваш' : '')}</span></div>
-            <div class="q-btns"><button class="gp-btn q-ghost" onclick="setQueueStatus(myUserKey(), 'paused')">Пауза</button><button class="gp-btn q-ghost" onclick="leaveQueue()">Выйти из очереди</button></div>`;
+            <button class="gp-btn" onclick="markOrderManually()">Выпал заказ</button>
+            <div class="q-btns"><button class="gp-btn q-ghost" onclick="setQueueStatus(myUserKey(), 'paused')">Пауза</button><button class="gp-btn q-ghost" onclick="leaveQueue(true)">Выйти из очереди</button></div>`;
         let admin = isAdmin;
         list.innerHTML = q.length ? q.map((e, i) => `
             <div class="q-row${e.key === me ? ' me' : ''}">
@@ -5798,13 +6101,14 @@ function submitReport(isNoComment) {
         if (!host) return;
         let box = document.getElementById('queueCard');
         let mine = myQueueEntry();
-        if (!mine || !queueOpenNow()) { box.style.display = 'none'; return; }
+        if (!mine || !queueOpenNow() || queueAccess() !== 'ok') { box.style.display = 'none'; return; }
         let q = sortedQueue();
         let pos = q.findIndex(e => e.key === myUserKey()) + 1;
         box.style.display = '';
         box.innerHTML = mine.status === 'paused'
             ? `<div class="hc-row"><span class="hc-ico">⏸</span><span><b>Очередь: вы на паузе</b><small>Нажмите, чтобы вернуться</small></span><button class="gp-textbtn" style="color: var(--gp-primary);" onclick="setQueueStatus(myUserKey(), 'active')">Вернуться</button></div>`
             : `<div class="hc-row" onclick="switchTab('queue')"><span class="hc-ico">${pos || '·'}</span><span><b>Очередь: ${pos ? `вы ${pos}-й из ${q.length}` : 'вы в очереди'}</b><small>${pos > 1 ? 'Перед вами ' + escapeHtml(q[pos - 2].name || '') : (pos === 1 ? 'Следующий заказ — ваш' : '')}</small></span>
+               <button class="gp-textbtn" style="color: var(--gp-primary);" onclick="event.stopPropagation(); markOrderManually()">Выпал заказ</button>
                <button class="gp-textbtn" style="color: var(--gp-warn);" onclick="event.stopPropagation(); setQueueStatus(myUserKey(), 'paused')">Пауза</button></div>`;
     }
 
@@ -5821,7 +6125,7 @@ function submitReport(isNoComment) {
     }
 
     // =====================================================================
-    // ИМПУЛЬС (Гео+): users_schedules/<userKey>/impulse = { from, to, workDays[], waves[{orders,pay}], goal, done, updatedAt, updatedDate }
+    // ИМПУЛЬС (подписка «Обычная»): users_schedules/<userKey>/impulse = { from, to, workDays[], waves[{orders,pay}], goal, done, updatedAt, updatedDate }
     // =====================================================================
     const IMPULSE_TEMPLATE = [[125, 1100], [210, 2800], [255, 4800], [330, 8750], [410, 13600], [490, 25000]];
     let impDraft = null;
@@ -5853,7 +6157,7 @@ function submitReport(isNoComment) {
         let box = document.getElementById('impulseCard');
         let imp = myImpulse(), c = impulseCalc(imp);
         let today = getTodayDateStr();
-        if (!hasGeoPlus() || !c || today < imp.from || today > imp.to) { box.style.display = 'none'; return; }
+        if (!hasMainSub() || !c || today < imp.from || today > imp.to) { box.style.display = 'none'; return; }
         box.style.display = '';
         let normText = c.left === 0 ? 'Цель достигнута 🎉' : (c.norm ? `Норма ${c.updatedToday ? 'на завтра' : 'на сегодня'}: <b>${c.norm}</b>` : 'Рабочих дней не осталось');
         box.innerHTML = `
@@ -5870,7 +6174,7 @@ function submitReport(isNoComment) {
     function syncImpulseNative() {
         let imp = myImpulse();
         if (!(window.AndroidApp && window.AndroidApp.setImpulseReminder)) return;
-        try { window.AndroidApp.setImpulseReminder(hasGeoPlus() && imp ? imp.from : '', imp ? imp.to : '', imp ? (imp.updatedDate || '') : ''); } catch (e) {}
+        try { window.AndroidApp.setImpulseReminder(hasMainSub() && imp ? imp.from : '', imp ? imp.to : '', imp ? (imp.updatedDate || '') : ''); } catch (e) {}
     }
 
     function saveImpulseDone(val) {
@@ -5884,12 +6188,7 @@ function submitReport(isNoComment) {
     function renderImpulse() {
         let body = document.getElementById('impulseBody');
         if (!body) return;
-        if (!hasGeoPlus()) {
-            body.innerHTML = `<div class="gp-paywall-hero"><div class="gp-paywall-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg></div>
-                <h4>Импульс — в Гео+</h4><p>Конструктор волн, личная цель и норма на каждый день. Ключ Гео+ вводится во вкладке «Мои сбои».</p></div>
-                <button class="gp-btn" onclick="switchTab('myGeo')">Ввести ключ</button>`;
-            return;
-        }
+        if (!hasMainSub()) { body.innerHTML = '<div style="height: 300px;"></div>'; return; } // поверх — плашка «Оплатите подписку»
         let saved = myImpulse();
         if (!impDraft) {
             let today = getTodayDateStr();
