@@ -403,6 +403,48 @@
 .qa-steps .gp-btn { margin-top: 8px; }
 .qa-sub { display: block; margin-top: 6px; color: #475569; font-size: 13px; }
 .qa-brand { background: #F8FAFC; border-radius: 10px; padding: 8px 10px; }
+/* «Что нового?» книжкой */
+.bk-top { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; color: #d4d4d8; font-size: 13px; }
+.bk-x { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgb(255 255 255 / .16); color: #fff; font-size: 18px; cursor: pointer; }
+.bk-ver { display: flex; align-items: baseline; justify-content: space-between; gap: 3cqw; padding-bottom: 3cqw; border-bottom: 1px solid rgb(37 99 235 / .35); }
+.bk-ver b { font-size: 7.4cqw; font-weight: 800; letter-spacing: -.01em; }
+.bk-ver span { font-size: 3.8cqw; color: #2563eb; font-weight: 700; }
+.bk-items { margin-top: 5cqw; display: grid; gap: 5cqw; }
+.bk-item { display: grid; grid-template-columns: 9cqw 1fr; gap: 3cqw; align-items: start; }
+.bk-item-ico { font-size: 7cqw; line-height: 1.1; }
+.bk-item b { display: block; font-size: 4.6cqw; line-height: 1.25; }
+.bk-item p { margin: 1cqw 0 0; font-size: 4cqw; line-height: 1.4; color: #52525b; }
+.bk-modal { width: min(360px, calc(100vw - 40px)); display: flex; flex-direction: column; align-items: center; }
+.bk-frame { position: relative; width: 100%; aspect-ratio: 3 / 4.2; overflow: hidden; border-radius: 4px; }
+.bk-book { position: absolute; top: 0; left: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.bk-paper { position: absolute; top: 0; height: 100%; overflow: hidden; transform-origin: 0 0; container-type: inline-size;
+    background: #fbfaf7; color: #18181b; border-radius: 0 4px 4px 0; box-shadow: inset 1px 0 0 rgb(0 0 0 / .06), 0 0 0 1px rgb(0 0 0 / .05); }
+.bk-paper > div { width: 100%; height: 100%; }
+.bk-paper::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 8%; background: linear-gradient(to right, rgb(0 0 0 / .07), transparent); pointer-events: none; }
+.bk-flapwrap { position: absolute; inset: 0; pointer-events: none; }
+.bk-flapwrap .bk-paper { background: #f1efe9; }
+.bk-flapwrap .bk-paper > div { transform: scaleX(-1); }
+.bk-cover { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    padding: 0 10cqw; box-sizing: border-box; background: linear-gradient(160deg, #1e3a8a, #2563eb); color: #f3efe4; }
+.bk-cover.bk-back { background: linear-gradient(160deg, #064e3b, #059669); }
+.bk-cover-ico { font-size: 18cqw; line-height: 1; }
+.bk-cover-title { margin-top: 7cqw; font-size: 11cqw; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+.bk-cover-sub { margin-top: 3cqw; font-size: 4cqw; text-transform: uppercase; letter-spacing: .3em; opacity: .75; }
+.bk-hint { position: absolute; bottom: 9cqw; font-size: 4.4cqw; font-weight: 700; opacity: .85; animation: bkHint 1.8s ease-in-out infinite; }
+@keyframes bkHint { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(2.5cqw); } }
+.bk-page { height: 100%; display: flex; flex-direction: column; padding: 10cqw 8cqw 7cqw; box-sizing: border-box; }
+.bk-ico { font-size: 14cqw; line-height: 1; }
+.bk-title { margin-top: 6cqw; font-size: 7.4cqw; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
+.bk-line { margin-top: 4cqw; width: 12cqw; height: 1px; background: rgb(37 99 235 / .45); }
+.bk-text { margin-top: 5cqw; font-size: 5cqw; line-height: 1.5; color: #3f3f46; }
+.bk-foot { margin-top: auto; text-align: center; font-size: 3.8cqw; color: #a1a1aa; }
+.bk-close { margin-top: 9cqw; padding: 3.4cqw 10cqw; border: 0; border-radius: 999px; background: #fff; color: #065f46; font-size: 5cqw; font-weight: 800; cursor: pointer; }
+.bk-nav { margin-top: 16px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: #e4e4e7; }
+.bk-nav span { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+.bk-nav button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgb(255 255 255 / .14); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.bk-nav button[aria-disabled="true"] { opacity: .35; cursor: default; }
+.bk-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bk-skip { margin-top: 10px; background: none; border: 0; color: #d4d4d8; font-size: 13px; text-decoration: underline; cursor: pointer; }
 /* Импульс: заказы по дням */
 .imp-quick3 { grid-template-columns: 1.3fr 1fr auto !important; }
 .imp-log { margin-top: 10px; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; }
@@ -836,11 +878,23 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
     </div>
 </div>
 
-<div id="changelogModal" class="modal-overlay" style="z-index:3000;">
-    <div class="modal-content">
-        <div class="modal-title" style="color:var(--success);">Что нового? 🚀</div>
-        <div id="changelogContent" style="font-size: 14px; line-height: 1.5; color: #444; margin-bottom: 16px;"></div>
-        <button class="btn-primary" onclick="closeChangelog()">Отлично!</button>
+<div id="changelogModal" class="modal-overlay" style="z-index:3000; background: rgba(9, 9, 11, .72);">
+    <div class="bk-modal" role="dialog" aria-label="Что нового">
+        <div class="bk-top"><span>Листайте — там прошлые версии</span>
+            <button class="bk-x" onclick="closeChangelog()" aria-label="Закрыть">✕</button></div>
+        <div class="bk-frame" id="bkFrame">
+            <div class="bk-book" id="bkBook">
+                <div class="bk-paper" id="bkUnder"><div></div></div>
+                <div class="bk-paper" id="bkTurning" style="display:none;"><div></div></div>
+                <div class="bk-flapwrap" id="bkFlapWrap" style="display:none;"><div class="bk-paper" id="bkFlap"><div></div></div></div>
+            </div>
+        </div>
+        <div class="bk-nav">
+            <button id="bkPrev" aria-label="Назад" onclick="bookGo(-1)"><svg viewBox="0 0 16 16"><path d="M10 4 6 8l4 4"/></svg></button>
+            <span id="bkCount" aria-live="polite"></span>
+            <button id="bkNext" aria-label="Вперёд" onclick="bookGo(1)"><svg viewBox="0 0 16 16"><path d="m6 4 4 4-4 4"/></svg></button>
+        </div>
+        <button class="bk-skip" onclick="closeChangelog()">Закрыть</button>
     </div>
 </div>
 
@@ -1236,6 +1290,10 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
                 <span><b>Напоминания приложения</b><small>Отчёт за смену, «Импульс» в 20:00. Уведомления очереди и гео не отключаются.</small></span>
                 <input type="checkbox" id="stReminders" class="st-switch" onchange="setAppReminders(this.checked)">
             </label>
+            <div class="st-row" style="cursor: default;">
+                <span><b>История обновлений</b><small>Что менялось в каждой версии — книжкой</small></span>
+                <button class="gp-textbtn" style="color: var(--gp-primary);" onclick="openChangelogBook()">Открыть</button>
+            </div>
             <div class="st-row" style="cursor: default;">
                 <span><b>Доступ к уведомлениям</b><small id="stAccessText">Нужен для живой очереди: X5 Planer видит только уведомление «На вас назначен новый заказ» из «X5 Курьер».</small></span>
                 <button class="gp-textbtn" style="color: var(--gp-primary);" onclick="openQueueAccessGuide()">Как включить</button>
@@ -1843,7 +1901,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
     let rainyDays = [];
     let profitableDays = {};
     const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
-    const APP_VERSION = 26
+    const APP_VERSION = 27
     ; // Обновлена версия для вызова модалки
         function saveOfflineCache(key, data) {
         try {
@@ -2386,6 +2444,222 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         onLoginSecurity();
     }
 
+    // ---------- «ЧТО НОВОГО?» КНИЖКОЙ: страница загибается за уголок (по мотивам KokonutUI Page Flip, MIT) ----------
+    // Одна страница за раз. Тянуть пальцем за край или просто нажать: правая часть — вперёд, левый край — назад.
+    // Здесь только изменения ЭТОЙ версии — старые пункты удаляем при каждом выпуске.
+    // История версий: первая — текущая. Каждая версия — своя страница книжки.
+    const CHANGELOG = [
+        { v: 27, date: '05.12', items: [
+            ['📖', '«Что нового» книжкой', 'Листайте за уголок — на каждой странице своя версия. Закрыть можно в любой момент.'] ] },
+        { v: 26, date: '04.12', items: [
+            ['👥', 'Очередь: «Как работает?»', 'Как устроена очередь и инструкция по доступу к уведомлениям под ваш телефон.'] ] },
+        { v: 25, date: '04.12', items: [
+            ['📍', 'Сбои снова записываются', 'Починили отправку сбоев геолокации.'],
+            ['⚡', 'Импульс по дням', 'Заказы за каждый день складываются в итог сами.'],
+            ['🗂', 'Сбои по всем полигонам', 'Главный админ смотрит и публикует топ сразу по всем.'] ] },
+        { v: 24, date: '03.12', items: [
+            ['🗺', 'Границы полигонов', 'Можно заходить на соседние — они видны серым.'],
+            ['🧪', 'Тестовые версии', 'Обновление сначала проверяет главный админ.'] ] },
+        { v: 23, date: '03.12', items: [
+            ['💳', 'Подписки', '«Обычная» и «Гео+». Без подписки — планирование смены.'],
+            ['✋', '«Выпал заказ»', 'Кнопка в очереди, а кто на линии — встаёт в очередь сам.'],
+            ['⭐', 'Что добавить?', 'Голосование за следующее обновление.'],
+            ['🔐', 'Защита', 'Вход и данные защищены лучше.'] ] },
+        { v: 22, date: '02.12', items: [
+            ['👥', 'Живая очередь', 'По уведомлениям «X5 Курьер»: заказ — и вы в конце.'],
+            ['⚡', 'Импульс', 'Волны, цель и норма заказов на день.'],
+            ['⚙️', 'Настройки', 'Можно выключить напоминания.'] ] },
+        { v: 21, date: '26.11', items: [
+            ['🔁', 'Спокойная проверка гео', 'После возврата гео — одна перепроверка через 10 секунд.'] ] },
+        { v: 20, date: '24.11', items: [
+            ['🛰', 'Спутники', 'Карта неба и сигнала, сброс A-GPS при глушении.'] ] },
+        { v: 19, date: '23.11', items: [
+            ['📍', 'Гео+', 'Карта проблемных зон и подсказки, куда отойти.'],
+            ['🧭', 'Нижнее меню', 'Главное — внизу, остальное — в «Ещё».'],
+            ['🌙', 'Тёмная тема', 'Потяните за шнурок лампы.'] ] },
+        { v: 18, date: '19.11', items: [
+            ['📍', 'Мои сбои и Топ сбоев', 'Свои сбои за день и рейтинг полигона.'],
+            ['🏁', '20:10', 'Приложение само выходит с линии в конце дня.'] ] }
+    ];
+    const BOOK_TURN = { ms: 600, ease: [0.32, 0.72, 0, 1] };
+    const BOOK_SETTLE = { ms: 320, ease: [0.23, 1, 0.32, 1] };
+    const BOOK_SLOP = 4;
+    let book = null; // { pages, page, w, h, turn, press, anim, committing }
+
+    function cubicBezier(x1, y1, x2, y2) {
+        let cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+        let cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+        let fx = t => ((ax * t + bx) * t + cx) * t, fy = t => ((ay * t + by) * t + cy) * t;
+        let dfx = t => (3 * ax * t + 2 * bx) * t + cx;
+        return x => {
+            let t = x;
+            for (let i = 0; i < 8; i++) { let e = fx(t) - x, d = dfx(t); if (Math.abs(e) < 1e-5 || !d) break; t -= e / d; }
+            return fy(Math.min(1, Math.max(0, t)));
+        };
+    }
+    const bkSub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
+    const bkDot = (a, b) => a.x * b.x + a.y * b.y;
+    const bkLen = a => Math.hypot(a.x, a.y);
+    const bkLerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+    function bkWithin(p, c, r) { let d = bkSub(p, c), l = bkLen(d); return l <= r ? p : { x: c.x + d.x / l * r, y: c.y + d.y / l * r }; }
+    function bkClip(poly, m, n, neg) {
+        let side = p => { let d = bkDot(bkSub(p, m), n); return neg ? -d : d; }, out = [];
+        for (let i = 0; i < poly.length; i++) {
+            let a = poly[i], b = poly[(i + 1) % poly.length], da = side(a), db = side(b);
+            if (da >= 0) out.push(a);
+            if ((da >= 0) !== (db >= 0)) out.push(bkLerp(a, b, da / (da - db)));
+        }
+        return out;
+    }
+    const bkPoly = (pts, dx) => pts.length ? `polygon(${pts.map(p => `${(p.x - dx).toFixed(2)}px ${p.y.toFixed(2)}px`).join(', ')})` : 'polygon(0 0)';
+    // Линия сгиба — посередине между уголком в покое и уголком сейчас; клапан (оборот листа) отражён через неё
+    function bkFold(turn, w, h) {
+        let x0 = turn.dir === 1 ? w : 0;
+        let page = [{ x: x0, y: 0 }, { x: x0 + w, y: 0 }, { x: x0 + w, y: h }, { x: x0, y: h }];
+        let d = bkSub(turn.at, turn.corner), l = bkLen(d);
+        if (l < 0.5) return null;
+        let n = { x: d.x / l, y: d.y / l }, m = bkLerp(turn.corner, turn.at, 0.5);
+        let a = 1 - 2 * n.x * n.x, bc = -2 * n.x * n.y, dd = 1 - 2 * n.y * n.y, k = 2 * bkDot(m, n);
+        let e = a * x0 + k * n.x - x0, f = bc * x0 + k * n.y;
+        return { front: bkPoly(bkClip(page, m, n, false), x0), flap: bkPoly(bkClip(page, m, n, true), x0),
+                 matrix: `matrix(${a}, ${bc}, ${bc}, ${dd}, ${e}, ${f})`, progress: Math.min(1, l / (2 * w)) };
+    }
+
+    function changelogPages() {
+        let cur = CHANGELOG.find(c => c.v === APP_VERSION) || CHANGELOG[0];
+        let pages = [`<div class="bk-cover"><div class="bk-cover-ico">🚀</div><div class="bk-cover-title">Что нового?</div>
+            <div class="bk-cover-sub">Версия ${APP_VERSION}</div><div class="bk-hint">Перелистни →</div></div>`];
+        CHANGELOG.filter(c => c.v <= APP_VERSION).forEach((c, i) => pages.push(`<div class="bk-page">
+            <div class="bk-ver"><b>Версия ${c.v}</b><span>${c.v === cur.v ? 'сейчас у вас' : c.date}</span></div>
+            <div class="bk-items">${c.items.map(([ico, t, x]) => `<div class="bk-item"><span class="bk-item-ico">${ico}</span><div><b>${escapeHtml(t)}</b><p>${escapeHtml(x)}</p></div></div>`).join('')}</div>
+            <div class="bk-foot">${i === 0 ? 'Дальше — прошлые версии · перелистни →' : 'перелистни →'}</div></div>`));
+        pages.push(`<div class="bk-cover bk-back"><div class="bk-cover-title" style="font-size:9cqw;">Вот и всё!</div>
+            <div class="bk-cover-sub" style="text-transform:none; letter-spacing:0;">Хорошей смены 🙌</div>
+            <button class="bk-close" onclick="closeChangelog()">Закрыть</button></div>`);
+        return pages;
+    }
+
+    function openChangelogBook() {
+        let modal = document.getElementById('changelogModal');
+        let reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        book = { pages: changelogPages(), page: 0, w: 0, h: 0, turn: null, press: null, anim: null, committing: false, reduce };
+        modal.style.display = 'flex';
+        let el = document.getElementById('bkBook');
+        el.onpointerdown = bookDown; el.onpointermove = bookMove; el.onpointerup = bookUp; el.onpointercancel = bookUp;
+        setTimeout(() => { bookMeasure(); bookRender(); }, 30);
+    }
+    window.addEventListener('resize', () => { if (book) { bookMeasure(); bookRender(); } });
+    function bookMeasure() {
+        let frame = document.getElementById('bkFrame');
+        book.w = frame.clientWidth; book.h = frame.clientHeight;
+    }
+    // Слои одной страницы: под низом — следующая (вперёд) или текущая (назад), сверху — переворачиваемая
+    function bookLayers(dir) {
+        let p = book.pages, i = book.page;
+        if (dir === 1) return { right: p[i + 1], turning: p[i], back: '' };
+        if (dir === -1) return { right: p[i], back: p[i - 1] };
+        return { right: p[i] };
+    }
+    function bookRender() {
+        if (!book) return;
+        if (!book.w) bookMeasure(); // окно только открылось — размеры могли быть ещё не готовы
+        let { w, h, turn } = book;
+        let L = bookLayers(turn && turn.dir);
+        let fold = turn && w ? bkFold(turn, w, h) : null;
+        let set = (id, html, side, style) => {
+            let el = document.getElementById(id);
+            if (html === undefined) { el.style.display = 'none'; return; }
+            el.style.display = '';
+            if (el.dataset.html !== html) { el.firstElementChild.innerHTML = html; el.dataset.html = html; }
+            el.style.left = (side === 'left' ? 0 : w) + 'px';
+            el.style.width = w + 'px';
+            el.style.clipPath = style.clip || 'none';
+            el.style.transform = style.transform || 'none';
+        };
+        set('bkUnder', L.right, 'right', {});
+        set('bkTurning', turn ? L.turning : undefined, turn && turn.dir === 1 ? 'right' : 'left', fold ? { clip: fold.front } : {});
+        let flapWrap = document.getElementById('bkFlapWrap');
+        if (turn && fold && L.back !== undefined) {
+            flapWrap.style.display = '';
+            flapWrap.style.filter = `drop-shadow(0 ${2 + fold.progress * 6}px ${6 + fold.progress * 10}px rgb(0 0 0 / ${0.12 + (1 - fold.progress) * 0.1}))`;
+            set('bkFlap', L.back, turn.dir === 1 ? 'right' : 'left', { clip: fold.flap, transform: fold.matrix });
+        } else flapWrap.style.display = 'none';
+        // Книга шириной в два листа, видна правая половина — слева от корешка клапан уходит за край
+        document.getElementById('bkBook').style.cssText = `width:${2 * w}px; height:${h}px; transform: translateX(${-w}px);`;
+        let n = book.pages.length;
+        document.getElementById('bkCount').textContent = `${book.page + 1} из ${n}`;
+        document.getElementById('bkPrev').setAttribute('aria-disabled', String(book.page === 0));
+        document.getElementById('bkNext').setAttribute('aria-disabled', String(book.page === n - 1));
+    }
+    function bookCanTurn(dir) { return dir === 1 ? book.page < book.pages.length - 1 : book.page > 0; }
+    function bookCorner(dir, y) { return { x: dir === 1 ? 2 * book.w : 0, y: y < book.h / 2 ? 0 : book.h }; }
+    function bookReach(p, corner) {
+        let { w, h } = book;
+        return bkWithin(bkWithin(p, { x: w, y: corner.y }, w), { x: w, y: corner.y === 0 ? h : 0 }, Math.hypot(w, h));
+    }
+    function bookStop() { if (book && book.anim) { cancelAnimationFrame(book.anim); book.anim = null; } }
+    function bookRun(from, to, complete) {
+        bookStop();
+        let start = from.at, lift = complete ? book.h * 0.14 * (from.corner.y === 0 ? 1 : -1) : 0;
+        let cfg = complete ? BOOK_TURN : BOOK_SETTLE, ease = cubicBezier(...cfg.ease), t0 = performance.now();
+        book.committing = complete;
+        let step = now => {
+            let t = Math.min(1, (now - t0) / cfg.ms), e = ease(t), p = bkLerp(start, to, e);
+            book.turn = Object.assign({}, from, { at: { x: p.x, y: p.y + Math.sin(Math.PI * e) * lift } });
+            bookRender();
+            if (t < 1) { book.anim = requestAnimationFrame(step); return; }
+            book.anim = null; book.committing = false; book.turn = null;
+            if (complete) { book.page += from.dir; if (navigator.vibrate) navigator.vibrate(8); }
+            bookRender();
+        };
+        book.anim = requestAnimationFrame(step);
+    }
+    function bookGo(dir) {
+        if (!book || !bookCanTurn(dir) || !book.w || book.committing) return;
+        if (book.reduce) { book.page += dir; bookRender(); return; }
+        let c = bookCorner(dir, book.h);
+        bookRun({ dir, corner: c, at: { x: c.x - dir, y: c.y - 1 } }, { x: c.x - dir * 2 * book.w, y: c.y }, true);
+    }
+    function bookLocal(ev) {
+        let r = document.getElementById('bkBook').getBoundingClientRect();
+        return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+    }
+    function bookDown(ev) {
+        if (!book || ev.button !== 0 || !book.w || book.committing) return;
+        let p = bookLocal(ev);
+        // На одной странице левый край листает назад, остальное — вперёд
+        let dir = p.x < book.w * 1.3 ? -1 : 1;
+        if (!bookCanTurn(dir)) return;
+        if (book.reduce) { bookGo(dir); return; }
+        bookStop();
+        ev.currentTarget.setPointerCapture(ev.pointerId);
+        if (dir === -1) { book.press = { start: p, dragging: false, back: true }; return; }
+        book.press = { start: p, dragging: false };
+        let c = bookCorner(dir, p.y);
+        book.turn = { dir, corner: c, at: c };
+    }
+    function bookMove(ev) {
+        if (!book || !book.press) return;
+        let p = bookLocal(ev), press = book.press;
+        if (press.back) { press.dragging = press.dragging || bkLen(bkSub(p, press.start)) >= BOOK_SLOP; return; }
+        if (!book.turn) return;
+        if (!press.dragging && bkLen(bkSub(p, press.start)) < BOOK_SLOP) return;
+        press.dragging = true;
+        book.turn = Object.assign({}, book.turn, { at: bookReach(p, book.turn.corner) });
+        bookRender();
+    }
+    function bookUp() {
+        if (!book) return;
+        let press = book.press, cur = book.turn;
+        book.press = null;
+        if (press && press.back) { if (!press.dragging) bookGo(-1); return; }
+        if (!(press && cur)) return;
+        // Нажатие листает; перетаскивание — если уголок перешёл корешок
+        let crossed = cur.dir === 1 ? cur.at.x < book.w : cur.at.x > book.w;
+        let complete = press.dragging ? crossed : true;
+        bookRun(cur, complete ? { x: cur.corner.x - cur.dir * 2 * book.w, y: cur.corner.y } : cur.corner, complete);
+    }
+
     function checkOnboardingAndChangelog(role) {
         let hasSeenOnboarding = localStorage.getItem('onboardingSeen_v1');
         let lastSeenVersion = parseInt(localStorage.getItem('lastVersionSeen') || "0");
@@ -2393,14 +2667,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         if (!hasSeenOnboarding) {
             document.getElementById('onboardingModal').style.display = 'flex';
         } else if (lastSeenVersion < APP_VERSION) {
-            let cl = document.getElementById('changelogContent');
-            cl.innerHTML = `<ul>
-                <li><b>📍 Сбои снова записываются:</b> починили отправку сбоев геолокации — накопившиеся на телефоне дойдут сами.</li>
-                <li><b>⚡ Импульс:</b> вносите заказы за каждый день — приложение само сложит их и покажет, сколько сделано всего и сколько осталось.</li>
-                <li><b>👥 Очередь:</b> «Как работает?» — как устроена очередь и пошаговая инструкция по доступу к уведомлениям под ваш телефон.</li>
-            </ul>`;
-            // Здесь только изменения ЭТОЙ версии — старые пункты удаляем при каждом выпуске
-            document.getElementById('changelogModal').style.display = 'flex';
+            openChangelogBook();
         }
     }
 
@@ -2413,6 +2680,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
     window.closeChangelog = function() {
         localStorage.setItem('lastVersionSeen', APP_VERSION);
         document.getElementById('changelogModal').style.display = 'none';
+        if (book) { bookStop(); book = null; }
     };
 
     // ---------- ПОДДЕРЖКА (ЧАТ С РАЗРАБОТЧИКОМ) ----------
