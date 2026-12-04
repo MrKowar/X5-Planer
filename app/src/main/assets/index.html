@@ -413,6 +413,9 @@
 .imp-log-row.base b { color: #475569; }
 .imp-log-row.total { background: #F8FAFC; font-weight: 700; }
 .imp-log-row.total b { color: #0F172A; }
+.qa-how { margin-top: 14px; border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px 12px; }
+.qa-how summary { font-weight: 800; cursor: pointer; font-size: 15px; }
+.qa-how ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 8px; font-size: 13.5px; line-height: 1.45; color: #334155; }
 /* Выбор полигона у главного админа в отчётах о сбоях */
 .geo-polysel { width: 100%; min-height: 44px; margin: 0 0 10px; padding: 0 12px; border-radius: 10px; border: 1px solid #CBD5E1; background: #fff; font-size: 16px; }
 .geo-user-poly { display: block; font-weight: 500; font-size: 12px; color: #64748B; }
@@ -1173,6 +1176,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
             <header class="gp-head">
                 <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
                 <div class="gp-head-text"><h3 id="qTitle">Живая очередь</h3><p id="qSubtitle">С 09:00 до 21:00 · свой полигон</p></div>
+                <button class="gp-textbtn" style="color: var(--gp-primary); white-space: nowrap;" onclick="openQueueAccessGuide()">Как работает?</button>
             </header>
             <div id="queueAccess"></div>
             <div id="queueMine"></div>
@@ -1839,7 +1843,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
     let rainyDays = [];
     let profitableDays = {};
     const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
-    const APP_VERSION = 25
+    const APP_VERSION = 26
     ; // Обновлена версия для вызова модалки
         function saveOfflineCache(key, data) {
         try {
@@ -2392,8 +2396,8 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
             let cl = document.getElementById('changelogContent');
             cl.innerHTML = `<ul>
                 <li><b>📍 Сбои снова записываются:</b> починили отправку сбоев геолокации — накопившиеся на телефоне дойдут сами.</li>
-                <li><b>👥 Очередь:</b> пошаговая инструкция, как включить доступ к уведомлениям («Очередь» или «Настройки» → «Как включить»).</li>
                 <li><b>⚡ Импульс:</b> вносите заказы за каждый день — приложение само сложит их и покажет, сколько сделано всего и сколько осталось.</li>
+                <li><b>👥 Очередь:</b> «Как работает?» — как устроена очередь и пошаговая инструкция по доступу к уведомлениям под ваш телефон.</li>
             </ul>`;
             // Здесь только изменения ЭТОЙ версии — старые пункты удаляем при каждом выпуске
             document.getElementById('changelogModal').style.display = 'flex';
@@ -6223,11 +6227,12 @@ function submitReport(isNoComment) {
         let ok = false;
         try { ok = window.AndroidApp.isNotificationAccessGranted(); } catch (e) {}
         let d = deviceInfo();
-        let brand = /xiaomi|redmi|poco/.test(d.man) ? 'xiaomi' : /samsung/.test(d.man) ? 'samsung' : /huawei|honor/.test(d.man) ? 'huawei' : '';
+        let brand = /xiaomi|redmi|poco/.test(d.man) ? 'xiaomi' : /samsung/.test(d.man) ? 'samsung' : /huawei|honor/.test(d.man) ? 'huawei'
+                  : /realme|oppo|oneplus/.test(d.man) ? 'oppo' : /vivo|iqoo/.test(d.man) ? 'vivo' : /tecno|infinix|itel/.test(d.man) ? 'transsion' : 'other';
         let restricted = !d.sdk || d.sdk >= 33;
         let qa = queueAccess();
         body.innerHTML = `
-            <div class="modal-title" id="qaTitle">Доступ к уведомлениям для очереди</div>
+            <div class="modal-title" id="qaTitle">Очередь: как включить и как работает</div>
             <div class="${ok ? 'qa-ok' : 'qa-off'}">${ok ? '✅ Включено — всё готово' : '❌ Пока выключено'}</div>
             ${qa === 'test' ? '<div class="qa-note">Очередь сейчас в тестировании. Если вы тестер, а видите «В тестировании» — попросите главного администратора отметить вас в «Сотрудники» → «Тестеры очереди».</div>' : ''}
             <ol class="qa-steps">
@@ -6239,9 +6244,25 @@ function submitReport(isNoComment) {
                 ${brand === 'xiaomi' ? '<li class="qa-brand"><b>Xiaomi / Redmi / POCO:</b> в «О приложении» включите <b>«Автозапуск»</b>, а в «Контроль активности» выберите <b>«Нет ограничений»</b> — иначе MIUI выключает доступ сам.</li>' : ''}
                 ${brand === 'samsung' ? '<li class="qa-brand"><b>Samsung:</b> в «О приложении» → «Батарея» выберите <b>«Без ограничений»</b>, иначе доступ может отключаться ночью.</li>' : ''}
                 ${brand === 'huawei' ? '<li class="qa-brand"><b>Huawei / Honor:</b> Настройки → Батарея → «Запуск приложений» → X5 Planer → <b>«Управлять вручную»</b>, включите все три переключателя.</li>' : ''}
+                ${brand === 'oppo' ? '<li class="qa-brand"><b>Realme / OPPO / OnePlus:</b> в «О приложении» → «Использование батареи» включите <b>«Разрешить фоновую активность»</b> и <b>«Разрешить автозапуск»</b>. Если доступ к уведомлениям серый — там же ⋮ → «Разрешить ограниченные настройки».</li>' : ''}
+                ${brand === 'vivo' ? '<li class="qa-brand"><b>Vivo / iQOO:</b> Настройки → Батарея → «Фоновое энергопотребление» → X5 Planer → <b>«Разрешить»</b>. В «i Менеджер» → «Автозапуск» включите X5 Planer.</li>' : ''}
+                ${brand === 'transsion' ? '<li class="qa-brand"><b>Tecno / Infinix / itel:</b> откройте «Phone Master» → «Автозапуск» и включите X5 Planer. В «О приложении» → «Батарея» выберите <b>«Не оптимизировать»</b> / «Без ограничений».</li>' : ''}
+                ${brand === 'other' ? '<li class="qa-brand"><b>Чтобы доступ не выключался сам:</b> в «О приложении» → «Батарея» выберите <b>«Без ограничений»</b> (или «Не оптимизировать»).</li>' : ''}
                 <li><b>Проверьте:</b> вернитесь в приложение — вверху загорится ✅. С 09:00 нажмите «Я на линии» — вы появитесь в очереди. Пришёл заказ в «X5 Курьер» — уйдёте в конец сами (или нажмите «Выпал заказ»).</li>
             </ol>
-            <button class="btn-nav" style="width:100%; padding: 12px; margin-top: 6px;" onclick="document.getElementById('qaGuide').style.display='none'">Готово</button>`;
+            <details class="qa-how" open>
+                <summary>Как работает очередь</summary>
+                <ul>
+                    <li><b>Кто первый:</b> тот, кто дольше всех без заказа. Очередь идёт по времени последнего заказа.</li>
+                    <li><b>Как встать:</b> нажмите «Я на линии» — вы в очереди своего полигона. Работает с 09:00 до 21:00, в 21:00 список очищается.</li>
+                    <li><b>Пришёл заказ:</b> когда «X5 Курьер» присылает «На вас назначен новый заказ», вы сами уходите в конец. Уведомление не пришло — нажмите «Выпал заказ».</li>
+                    <li><b>«Вы следующий!»</b> — придёт уведомление, когда вы станете вторым.</li>
+                    <li><b>Пауза:</b> отошли — нажмите «Пауза», вас не будет видно. «Вернуться» — встанете в конец.</li>
+                    <li><b>После 20:10</b> гео не проверяется, но в очереди вы остаётесь до 21:00.</li>
+                    <li><b>Нет интернета:</b> в шторке будет «Вы после …» по последним данным.</li>
+                </ul>
+            </details>
+            <button class="btn-nav" style="width:100%; padding: 12px; margin-top: 10px;" onclick="document.getElementById('qaGuide').style.display='none'">Готово</button>`;
     }
     function openNotifAccess() { try { window.AndroidApp.openNotificationAccessSettings(); } catch (e) { showToast('Доступно только в приложении', 'blue'); } }
     document.addEventListener('visibilitychange', () => {
