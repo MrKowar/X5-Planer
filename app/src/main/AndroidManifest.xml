@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Гео+: сброс кэша A-GPS при глушении -->
+    <uses-permission android:name="android.permission.ACCESS_LOCATION_EXTRA_COMMANDS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
 
@@ -46,6 +48,32 @@
         <service
             android:name=".GeoTrackingService"
             android:foregroundServiceType="location"
+            android:exported="false" />
+        <!-- После обновления — уведомление «Нажмите, чтобы открыть» -->
+        <receiver
+            android:name=".UpdatedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <!-- Живая очередь: слушает уведомления «X5 Курьер» (доступ к уведомлениям курьер даёт сам) -->
+        <service
+            android:name=".QueueListenerService"
+            android:exported="true"
+            android:label="X5 Planer — очередь"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <!-- Импульс: напоминание в 20:00 -->
+        <receiver
+            android:name=".ImpulseReminderReceiver"
+            android:exported="false" />
+        <!-- Результат установки обновления (PackageInstaller) -->
+        <receiver
+            android:name=".UpdateInstallReceiver"
             android:exported="false" />
         <!-- Добавляем FileProvider для установки APK -->
         <provider
