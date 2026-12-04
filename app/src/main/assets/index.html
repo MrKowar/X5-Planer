@@ -403,6 +403,16 @@
 .qa-steps .gp-btn { margin-top: 8px; }
 .qa-sub { display: block; margin-top: 6px; color: #475569; font-size: 13px; }
 .qa-brand { background: #F8FAFC; border-radius: 10px; padding: 8px 10px; }
+/* Импульс: заказы по дням */
+.imp-quick3 { grid-template-columns: 1.3fr 1fr auto !important; }
+.imp-log { margin-top: 10px; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; }
+.imp-log-row { display: grid; grid-template-columns: 1fr auto 32px; align-items: center; gap: 8px; padding: 8px 12px; font-size: 14px; border-top: 1px solid #EEF2F7; }
+.imp-log-row:first-child { border-top: 0; }
+.imp-log-row b { color: #059669; }
+.imp-log-row.base { color: #64748B; }
+.imp-log-row.base b { color: #475569; }
+.imp-log-row.total { background: #F8FAFC; font-weight: 700; }
+.imp-log-row.total b { color: #0F172A; }
 /* Выбор полигона у главного админа в отчётах о сбоях */
 .geo-polysel { width: 100%; min-height: 44px; margin: 0 0 10px; padding: 0 12px; border-radius: 10px; border: 1px solid #CBD5E1; background: #fff; font-size: 16px; }
 .geo-user-poly { display: block; font-weight: 500; font-size: 12px; color: #64748B; }
@@ -2383,6 +2393,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
             cl.innerHTML = `<ul>
                 <li><b>📍 Сбои снова записываются:</b> починили отправку сбоев геолокации — накопившиеся на телефоне дойдут сами.</li>
                 <li><b>👥 Очередь:</b> пошаговая инструкция, как включить доступ к уведомлениям («Очередь» или «Настройки» → «Как включить»).</li>
+                <li><b>⚡ Импульс:</b> вносите заказы за каждый день — приложение само сложит их и покажет, сколько сделано всего и сколько осталось.</li>
             </ul>`;
             // Здесь только изменения ЭТОЙ версии — старые пункты удаляем при каждом выпуске
             document.getElementById('changelogModal').style.display = 'flex';
@@ -6284,7 +6295,7 @@ function submitReport(isNoComment) {
         if (!imp || !imp.waves || !imp.waves.length) return null;
         let waves = imp.waves.slice().sort((a, b) => a.orders - b.orders);
         let goalW = imp.waves[imp.goal] || waves[waves.length - 1];
-        let done = +imp.done || 0;
+        let done = impulseTotal(imp);
         let today = getTodayDateStr();
         let updatedToday = imp.updatedDate === today;
         // Отчитался сегодня — норма уже на завтра; не отчитался — сегодня тоже считается
@@ -6309,8 +6320,8 @@ function submitReport(isNoComment) {
                 <span><b>Импульс · цель ${c.goal.orders} → ${rub(c.goal.pay)}</b><small>${normText} · сделано ${c.done} · осталось ${c.left} · дней ${c.daysLeft}</small></span></div>
             <div class="imp-bar"><i style="width:${c.pct}%"></i></div>
             <div class="imp-quick">
-                <input type="number" inputmode="numeric" min="0" id="impQuickDone" class="gp-input" placeholder="Всего заказов за период" value="">
-                <button class="gp-btn" style="margin:0; width:auto;" onclick="saveImpulseDone(document.getElementById('impQuickDone').value)">Внести</button>
+                <input type="number" inputmode="numeric" min="0" id="impQuickDone" class="gp-input" placeholder="${imp.daily && imp.daily[today] !== undefined ? 'Сегодня уже ' + imp.daily[today] + ' — исправить' : 'Заказов за сегодня'}" value="">
+                <button class="gp-btn" style="margin:0; width:auto;" onclick="saveImpulseDone(document.getElementById('impQuickDone').value)">Добавить</button>
             </div>
             ${c.updatedToday ? '' : '<div class="gp-help" style="margin-top:6px;">Сегодня ещё не вносили</div>'}`;
     }
@@ -6321,12 +6332,51 @@ function submitReport(isNoComment) {
         try { window.AndroidApp.setImpulseReminder(hasMainSub() && imp ? imp.from : '', imp ? imp.to : '', imp ? (imp.updatedDate || '') : ''); } catch (e) {}
     }
 
-    function saveImpulseDone(val) {
+    // Заказы вносятся за день: impulse.daily = { 'YYYY-MM-DD': N }. Итог = base + сумма по дням.
+    // base — то, что было внесено раньше одним общим числом (до перехода на учёт по дням).
+    // Повторный ввод за тот же день заменяет число этого дня, а не прибавляет его второй раз.
+    function impulseTotal(imp) {
+        if (!imp) return 0;
+        if (!imp.daily) return +imp.done || 0;
+        return (+imp.base || 0) + Object.values(imp.daily).reduce((s, n) => s + (+n || 0), 0);
+    }
+    function saveImpulseDone(val, dateStr) {
         let n = parseInt(val, 10);
-        if (!(n >= 0)) { showToast('Введите общее количество заказов за период', 'red'); return; }
-        db.ref(`users_schedules/${myUserKey()}/impulse`).update({ done: n, updatedAt: Date.now(), updatedDate: getTodayDateStr() })
-            .then(() => showToast('Прогресс сохранён', 'green'))
+        if (!(n >= 0)) { showToast('Введите, сколько заказов сделали за день', 'red'); return; }
+        let imp = myImpulse() || {};
+        let day = dateStr || getTodayDateStr();
+        let daily = Object.assign({}, imp.daily || {});
+        let base = imp.daily ? (+imp.base || 0) : (+imp.done || 0); // старое общее число становится базой
+        let had = daily[day];
+        daily[day] = n;
+        let total = base + Object.values(daily).reduce((s, x) => s + (+x || 0), 0);
+        let upd = { daily, base, done: total, updatedAt: Date.now() };
+        if (day === getTodayDateStr()) upd.updatedDate = day;
+        db.ref(`users_schedules/${myUserKey()}/impulse`).update(upd)
+            .then(() => showToast(had !== undefined ? `За ${geoDayLabel(day)} исправлено: ${n}. Всего ${total}` : `+${n} за ${geoDayLabel(day)}. Всего ${total}`, 'green'))
             .catch(e => showToast('Не удалось сохранить: ' + e.message, 'red'));
+    }
+    function removeImpulseDay(day) {
+        let imp = myImpulse();
+        if (!imp || !imp.daily || imp.daily[day] === undefined) return;
+        if (!confirm(`Убрать заказы за ${geoDayLabel(day)}?`)) return;
+        let daily = Object.assign({}, imp.daily);
+        delete daily[day];
+        let total = (+imp.base || 0) + Object.values(daily).reduce((s, x) => s + (+x || 0), 0);
+        let upd = { daily: Object.keys(daily).length ? daily : null, done: total, updatedAt: Date.now() };
+        if (!Object.keys(daily).length) upd.daily = {}; // пустой объект Firebase не хранит — итог останется base
+        if (day === getTodayDateStr() && imp.updatedDate === day) upd.updatedDate = null;
+        db.ref(`users_schedules/${myUserKey()}/impulse`).update(upd).then(() => showToast('Убрано', 'green'));
+    }
+
+    function impulseDaysList(imp) {
+        let days = Object.entries(imp.daily || {}).sort((a, b) => b[0].localeCompare(a[0]));
+        let base = imp.daily ? (+imp.base || 0) : (+imp.done || 0);
+        if (!days.length && !base) return '';
+        return `<div class="imp-log">${days.map(([d, n]) => `<div class="imp-log-row"><span>${geoDayLabel(d)}</span><b>+${n}</b>
+                <button class="gp-textbtn" onclick="removeImpulseDay('${d}')" aria-label="Убрать">✕</button></div>`).join('')}
+            ${base ? `<div class="imp-log-row base"><span>Внесено раньше одним числом</span><b>${base}</b><span></span></div>` : ''}
+            <div class="imp-log-row total"><span>Всего</span><b>${impulseTotal(imp)}</b><span></span></div></div>`;
     }
 
     function renderImpulse() {
@@ -6349,10 +6399,13 @@ function submitReport(isNoComment) {
                 <div class="imp-bar" style="grid-column: 1 / -1;"><i style="width:${c.pct}%"></i></div>
                 <div class="gp-help" style="grid-column: 1 / -1;">Сейчас: ${c.reached ? `${c.reached.orders} → ${rub(c.reached.pay)}` : 'ни одной волны'}${c.next ? ` · до ${c.next.orders} ещё ${c.next.orders - c.done}` : ''}</div>
             </div>` : ''}
-            <div class="gp-sub">Сделано всего за период</div>
-            <div class="imp-quick"><input type="number" inputmode="numeric" min="0" id="impDone" class="gp-input" value="${saved ? (saved.done || 0) : ''}" placeholder="Например, 142">
-                <button class="gp-btn" style="margin:0; width:auto;" onclick="saveImpulseDone(document.getElementById('impDone').value)">Сохранить</button></div>
-            ${saved && saved.updatedAt ? `<div class="gp-help" style="margin-top:4px;">Обновлено ${formatBlockTime(saved.updatedAt)}</div>` : ''}
+            <div class="gp-sub">Заказы за день — сложатся в итог сами</div>
+            <div class="imp-quick imp-quick3">
+                <input type="date" id="impDay" class="gp-input" value="${getTodayDateStr()}" max="${getTodayDateStr()}" aria-label="День">
+                <input type="number" inputmode="numeric" min="0" id="impDone" class="gp-input" placeholder="Заказов" aria-label="Заказов за день">
+                <button class="gp-btn" style="margin:0; width:auto;" onclick="saveImpulseDone(document.getElementById('impDone').value, document.getElementById('impDay').value)">Добавить</button></div>
+            <div class="gp-help" style="margin-top:4px;">Ошиблись — внесите тот же день ещё раз, число заменится.</div>
+            ${saved ? impulseDaysList(saved) : ''}
 
             <div class="gp-sub">Период</div>
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
