@@ -872,11 +872,37 @@ public class MainActivity extends AppCompatActivity {
 
         @android.webkit.JavascriptInterface
         public void openNotificationAccessSettings() {
+            // Android 11+: сразу экран переключателя именно X5 Planer, а не общий список
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                try {
+                    Intent i = new Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS);
+                    i.putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                            new android.content.ComponentName(MainActivity.this, QueueListenerService.class).flattenToString());
+                    startActivity(i);
+                    return;
+                } catch (Exception ignored) {}
+            }
             try {
                 startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
             } catch (Exception e) {
                 startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));
             }
+        }
+
+        // «О приложении» X5 Planer — там в меню ⋮ есть «Разрешить ограниченные настройки» (Android 13+)
+        @android.webkit.JavascriptInterface
+        public void openAppDetailsSettings() {
+            try {
+                startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+            } catch (Exception e) {
+                startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));
+            }
+        }
+
+        // Версия Android и марка телефона — чтобы показать инструкцию под конкретный телефон
+        @android.webkit.JavascriptInterface
+        public String getDeviceInfo() {
+            return Build.VERSION.SDK_INT + "|" + Build.MANUFACTURER;
         }
 
         // ---------- Импульс: напоминание в 20:00 ----------

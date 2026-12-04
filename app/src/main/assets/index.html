@@ -390,6 +390,22 @@
   filter: drop-shadow(0 0 23px var(--animation-color));
 }
 
+/* Инструкция по доступу к уведомлениям */
+.qa-guide { width: calc(100vw - 32px); max-width: 420px; box-sizing: border-box; max-height: 88vh; overflow-y: auto; overflow-x: hidden; text-align: left; }
+.qa-guide .modal-title { font-size: 18px; line-height: 1.3; overflow-wrap: anywhere; }
+.qa-guide .gp-btn { width: 100%; min-height: 46px; border: 0; border-radius: 12px; background: #2563EB; color: #fff; font-size: 15px; font-weight: 700; }
+.qa-guide .gp-btn.q-ghost { background: #EFF6FF; color: #1D4ED8; }
+.qa-ok, .qa-off { padding: 10px 12px; border-radius: 12px; font-weight: 700; font-size: 14px; margin: 4px 0 10px; }
+.qa-ok { background: #ECFDF5; color: #047857; }
+.qa-off { background: #FEF2F2; color: #B91C1C; }
+.qa-note { padding: 10px 12px; border-radius: 12px; background: #FFF7ED; color: #9A3412; font-size: 13px; margin-bottom: 8px; }
+.qa-steps { padding-left: 20px; margin: 0; display: grid; gap: 14px; font-size: 14px; line-height: 1.45; }
+.qa-steps .gp-btn { margin-top: 8px; }
+.qa-sub { display: block; margin-top: 6px; color: #475569; font-size: 13px; }
+.qa-brand { background: #F8FAFC; border-radius: 10px; padding: 8px 10px; }
+/* Выбор полигона у главного админа в отчётах о сбоях */
+.geo-polysel { width: 100%; min-height: 44px; margin: 0 0 10px; padding: 0 12px; border-radius: 10px; border: 1px solid #CBD5E1; background: #fff; font-size: 16px; }
+.geo-user-poly { display: block; font-weight: 500; font-size: 12px; color: #64748B; }
 /* === УНИВЕРСАЛЬНАЯ БЛОКИРОВКА: матовая плашка поверх раздела или кнопки (lockFeature) === */
 #mainScreen { overflow-x: clip; }
 .lf-host { position: relative !important; }
@@ -1036,6 +1052,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         <div class="card" style="display:flex; flex-direction:column; background: #fff; border: 1px solid #e0e0e0; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-radius: 12px; padding: 24px; margin-top: 16px;">
             <h3 style="margin-top:0; border-bottom: 2px solid var(--danger); padding-bottom: 12px; color: #222;">📍 Сбои геолокации</h3>
             <div style="font-size: 12px; color: #666; margin-bottom: 10px;">Записываются автоматически у курьеров на линии. Сбои, идущие подряд, собраны в один отрезок; нажмите на сотрудника, чтобы увидеть время.</div>
+            <select id="geoIncidentsPoly" class="geo-polysel" onchange="loadGeoIncidents()" style="display:none;" aria-label="Полигон"></select>
             <div class="geo-datebar">
                 <button class="geo-datebtn" onclick="shiftGeoDate('geoIncidentsDate', -1, loadGeoIncidents)" aria-label="Предыдущий день">‹</button>
                 <input type="date" id="geoIncidentsDate" onchange="loadGeoIncidents()">
@@ -1117,6 +1134,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
                 <button id="geoTopDayBtn" class="geo-seg-btn active" onclick="setGeoTopPeriod('day')">За день</button>
                 <button id="geoTopWeekBtn" class="geo-seg-btn" onclick="setGeoTopPeriod('week')">За неделю</button>
             </div>
+            <select id="geoTopPoly" class="geo-polysel" onchange="loadGeoTop()" style="display:none;" aria-label="Полигон"></select>
             <div class="geo-datebar">
                 <button class="geo-datebtn" onclick="shiftGeoTop(-1)" aria-label="Назад">‹</button>
                 <div id="geoTopLabel" class="geo-toplabel"></div>
@@ -1206,7 +1224,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
             </label>
             <div class="st-row" style="cursor: default;">
                 <span><b>Доступ к уведомлениям</b><small id="stAccessText">Нужен для живой очереди: X5 Planer видит только уведомление «На вас назначен новый заказ» из «X5 Курьер».</small></span>
-                <button class="gp-textbtn" style="color: var(--gp-primary);" onclick="openNotifAccess()">Открыть</button>
+                <button class="gp-textbtn" style="color: var(--gp-primary);" onclick="openQueueAccessGuide()">Как включить</button>
             </div>
         </section>
     </div>
@@ -1811,7 +1829,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
     let rainyDays = [];
     let profitableDays = {};
     const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
-    const APP_VERSION = 24
+    const APP_VERSION = 25
     ; // Обновлена версия для вызова модалки
         function saveOfflineCache(key, data) {
         try {
@@ -2363,7 +2381,8 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         } else if (lastSeenVersion < APP_VERSION) {
             let cl = document.getElementById('changelogContent');
             cl.innerHTML = `<ul>
-                <li><b>🗺 Границы полигонов:</b> можно заходить на соседние полигоны — они видны на карте серым пунктиром.</li>
+                <li><b>📍 Сбои снова записываются:</b> починили отправку сбоев геолокации — накопившиеся на телефоне дойдут сами.</li>
+                <li><b>👥 Очередь:</b> пошаговая инструкция, как включить доступ к уведомлениям («Очередь» или «Настройки» → «Как включить»).</li>
             </ul>`;
             // Здесь только изменения ЭТОЙ версии — старые пункты удаляем при каждом выпуске
             document.getElementById('changelogModal').style.display = 'flex';
@@ -3809,18 +3828,44 @@ function submitReport(isNoComment) {
     let geoIncidentsRef = null;
     let geoIncidentsCb = null;
 
+    // Главный админ выбирает полигон (или «Все полигоны») независимо от того, на каком полигоне стоит сам
+    const GEO_ALL = '__all__';
+    function fillGeoPolySelect(id) {
+        let sel = document.getElementById(id);
+        if (!sel) return;
+        if (!isSuperadminUser()) { sel.style.display = 'none'; return; }
+        let cur = sel.value || GEO_ALL;
+        let names = activePolygonNames();
+        sel.innerHTML = `<option value="${GEO_ALL}">Все полигоны</option>` + names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        sel.value = (cur === GEO_ALL || names.includes(cur)) ? cur : GEO_ALL;
+        sel.style.display = '';
+    }
+    function geoScopePolys(id) {
+        if (!isSuperadminUser()) return [currentUser.polygon];
+        fillGeoPolySelect(id);
+        let v = document.getElementById(id).value;
+        return v === GEO_ALL ? activePolygonNames() : [v];
+    }
+    // Сбои за дни по полигонам: [{ ...сбой, polygon }]
+    function fetchGeoIncidents(polys, days) {
+        let jobs = [];
+        polys.forEach(p => days.forEach(d => jobs.push(db.ref(getPolyPath(p, `geo_incidents/${d}`)).once('value')
+            .then(s => Object.values(s.val() || {}).map(it => Object.assign({ polygon: p }, it))))));
+        return Promise.all(jobs).then(parts => normalizeGeoItems([].concat(...parts)));
+    }
+
+    let geoIncidentsLoadId = 0;
     function loadGeoIncidents() {
         if (!isAdmin) return;
         let d = document.getElementById('geoIncidentsDate').value;
         let list = document.getElementById('geoIncidentsList');
         let summary = document.getElementById('geoIncidentsSummary');
-        if (geoIncidentsRef) geoIncidentsRef.off('value', geoIncidentsCb);
+        if (geoIncidentsRef) { geoIncidentsRef.off('value', geoIncidentsCb); geoIncidentsRef = null; }
         if (!d) { summary.innerHTML = ''; list.innerHTML = '<p style="color:#888;">Выберите дату.</p>'; return; }
         list.innerHTML = '<p style="color:#888;">Загрузка...</p>';
-
-        geoIncidentsRef = db.ref(getPolyPath(currentUser.polygon, `geo_incidents/${d}`));
-        geoIncidentsCb = snap => {
-            let items = normalizeGeoItems(Object.values(snap.val() || {}));
+        let polys = geoScopePolys('geoIncidentsPoly');
+        let many = polys.length > 1;
+        let render = items => {
             if (!items.length) {
                 summary.innerHTML = '';
                 list.innerHTML = '<p style="color:#2e7d32;">✅ Сбоев геолокации за этот день нет.</p>';
@@ -3833,7 +3878,7 @@ function submitReport(isNoComment) {
                 <details class="geo-user">
                     <summary>
                         <div class="geo-user-head">
-                            <b>${escapeHtml(u.name)}</b>
+                            <b>${escapeHtml(u.name)}${many && u.items[0].polygon ? `<small class="geo-user-poly">${escapeHtml(u.items[0].polygon)}</small>` : ''}</b>
                             <span class="geo-user-meta">${u.count} ${geoPlural(u.count, 'сбой', 'сбоя', 'сбоев')} · ${geoDur(u.sec)}</span>
                         </div>
                         ${geoTimeline(u.items)}
@@ -3841,7 +3886,16 @@ function submitReport(isNoComment) {
                     ${geoIntervalRows(u.items)}
                 </details>`).join('');
         };
-        geoIncidentsRef.on('value', geoIncidentsCb);
+        if (polys.length === 1) {
+            // Один полигон — слушаем вживую, новые сбои появляются сразу
+            geoIncidentsRef = db.ref(getPolyPath(polys[0], `geo_incidents/${d}`));
+            geoIncidentsCb = snap => render(normalizeGeoItems(Object.values(snap.val() || {})));
+            geoIncidentsRef.on('value', geoIncidentsCb, e => { list.innerHTML = `<p style="color:var(--danger);">Не удалось загрузить: ${escapeHtml(e.message)}</p>`; });
+            return;
+        }
+        let loadId = ++geoIncidentsLoadId;
+        fetchGeoIncidents(polys, [d]).then(items => { if (loadId === geoIncidentsLoadId) render(items); })
+            .catch(e => { if (loadId === geoIncidentsLoadId) list.innerHTML = `<p style="color:var(--danger);">Не удалось загрузить: ${escapeHtml(e.message)}</p>`; });
     }
 
     // ---------- Общие помощники для отчётов о сбоях ----------
@@ -4005,14 +4059,13 @@ function submitReport(isNoComment) {
         let box = document.getElementById('geoTopContent');
         box.innerHTML = '<p style="color:#888;">Считаем...</p>';
         let loadId = ++geoTopLoadId;
-        Promise.all(days.map(d => db.ref(getPolyPath(currentUser.polygon, `geo_incidents/${d}`)).once('value')))
-            .then(snaps => {
+        let polys = geoScopePolys('geoTopPoly');
+        fetchGeoIncidents(polys, days)
+            .then(items => {
                 if (loadId !== geoTopLoadId) return;
-                let items = [];
-                snaps.forEach(s => items.push(...normalizeGeoItems(Object.values(s.val() || {}))));
                 // Место в топе — по числу сбоев, при равенстве — по времени вне зоны
                 geoTopRows = groupGeoByUser(items).sort((a, b) => b.count - a.count || b.sec - a.sec)
-                    .map(u => ({ name: u.name, key: u.key, count: u.count, sec: u.sec }));
+                    .map(u => Object.assign({ name: u.name, key: u.key, count: u.count, sec: u.sec }, polys.length > 1 && u.items[0].polygon ? { polygon: u.items[0].polygon } : {}));
                 box.innerHTML = renderGeoTopList(geoTopRows, null);
                 document.getElementById('geoTopPublishBtn').style.display = (isAdmin && geoTopRows.length) ? 'block' : 'none';
                 box.innerHTML = renderGeoTopList(geoTopRows, myUserKey());
@@ -4027,7 +4080,7 @@ function submitReport(isNoComment) {
         return `<div class="geo-top">${rows.map((r, i) => `
             <div class="geo-top-row${i < 3 ? ' podium' : ''}${r.key === highlightKey ? ' me' : ''}" style="--w:${(r.count / max * 100).toFixed(1)}%; --i:${i};">
                 <span class="geo-top-place">${medals[i] || (i + 1)}</span>
-                <span class="geo-top-name">${escapeHtml(r.name)}${r.key === highlightKey ? ' (вы)' : ''}</span>
+                <span class="geo-top-name">${escapeHtml(r.name)}${r.key === highlightKey ? ' (вы)' : ''}${r.polygon ? `<small class="geo-user-poly">${escapeHtml(r.polygon)}</small>` : ''}</span>
                 <span class="geo-top-val"><b>${r.count}</b> · ${geoDur(r.sec)}</span>
             </div>`).join('')}</div>`;
     }
@@ -4035,15 +4088,19 @@ function submitReport(isNoComment) {
     function publishGeoTop() {
         if (!isAdmin || !geoTopRows.length) return;
         let days = geoTopDays();
+        let polys = geoScopePolys('geoTopPoly');
+        let scope = polys.length > 1 ? 'все полигоны' : polys[0];
         let post = {
             period: geoTopPeriod,
-            label: geoTopLabel(days),
+            label: geoTopLabel(days) + (isSuperadminUser() ? ` · ${scope}` : ''),
             rows: geoTopRows.slice(0, 10),
             by: `${currentUser.firstName} ${currentUser.lastName}`,
             at: Date.now()
         };
-        db.ref(getPolyPath(currentUser.polygon, 'geo_tops/latest')).set(post)
-            .then(() => showToast('Топ сбоев опубликован — его увидят все сотрудники полигона', 'green'))
+        // Общий топ по всем полигонам публикуется на каждом из них
+        if (polys.length > 1 && !confirm(`Опубликовать общий топ на всех полигонах (${polys.length})?`)) return;
+        Promise.all(polys.map(p => db.ref(getPolyPath(p, 'geo_tops/latest')).set(post)))
+            .then(() => showToast(polys.length > 1 ? 'Топ сбоев опубликован на всех полигонах' : `Топ сбоев опубликован — его увидят сотрудники полигона «${polys[0]}»`, 'green'))
             .catch(e => showToast('Не удалось опубликовать: ' + e.message, 'red'));
     }
 
@@ -6125,13 +6182,60 @@ function submitReport(isNoComment) {
         if (!(window.AndroidApp && window.AndroidApp.isNotificationAccessGranted)) { box.innerHTML = ''; return; }
         let ok = false;
         try { ok = window.AndroidApp.isNotificationAccessGranted(); } catch (e) {}
-        box.innerHTML = ok ? '' : `<div class="gp-expired" style="margin: 0 0 12px; display:grid; gap: 8px;">
+        box.innerHTML = ok ? '<div class="qa-ok">✅ Доступ к уведомлениям включён — очередь двигается сама</div>'
+            : `<div class="gp-expired" style="margin: 0 0 12px; display:grid; gap: 8px;">
             <span>Чтобы очередь двигалась сама, разрешите X5 Planer видеть уведомления. Читается только «На вас назначен новый заказ» из «X5 Курьер».</span>
-            <button class="gp-btn" style="margin:0;" onclick="openNotifAccess()">Разрешить доступ</button></div>`;
+            <button class="gp-btn" style="margin:0;" onclick="openQueueAccessGuide()">Как включить — по шагам</button></div>`;
+    }
+
+    // ---------- ИНСТРУКЦИЯ: доступ к уведомлениям для очереди ----------
+    // Частая беда: на Android 13+ приложениям не из Google Play переключатель серый («Ограниченная настройка»).
+    // Сначала нужно «Разрешить ограниченные настройки» в «О приложении», потом включать доступ.
+    function deviceInfo() {
+        try { let [sdk, man] = (window.AndroidApp.getDeviceInfo() || '').split('|'); return { sdk: +sdk || 0, man: (man || '').toLowerCase() }; }
+        catch (e) { return { sdk: 0, man: '' }; }
+    }
+    function openAppDetails() { try { window.AndroidApp.openAppDetailsSettings(); } catch (e) { showToast('Откройте: Настройки → Приложения → X5 Planer', 'blue'); } }
+    function openQueueAccessGuide() {
+        let m = document.getElementById('qaGuide');
+        if (!m) {
+            document.body.insertAdjacentHTML('beforeend', `<div id="qaGuide" class="modal-overlay" style="z-index:3200;" onclick="if(event.target===this) this.style.display='none'">
+                <div class="modal-content qa-guide" role="dialog" aria-labelledby="qaTitle"><div id="qaBody"></div></div></div>`);
+            m = document.getElementById('qaGuide');
+        }
+        renderQueueAccessGuide();
+        m.style.display = 'flex';
+    }
+    function renderQueueAccessGuide() {
+        let body = document.getElementById('qaBody');
+        if (!body) return;
+        let ok = false;
+        try { ok = window.AndroidApp.isNotificationAccessGranted(); } catch (e) {}
+        let d = deviceInfo();
+        let brand = /xiaomi|redmi|poco/.test(d.man) ? 'xiaomi' : /samsung/.test(d.man) ? 'samsung' : /huawei|honor/.test(d.man) ? 'huawei' : '';
+        let restricted = !d.sdk || d.sdk >= 33;
+        let qa = queueAccess();
+        body.innerHTML = `
+            <div class="modal-title" id="qaTitle">Доступ к уведомлениям для очереди</div>
+            <div class="${ok ? 'qa-ok' : 'qa-off'}">${ok ? '✅ Включено — всё готово' : '❌ Пока выключено'}</div>
+            ${qa === 'test' ? '<div class="qa-note">Очередь сейчас в тестировании. Если вы тестер, а видите «В тестировании» — попросите главного администратора отметить вас в «Сотрудники» → «Тестеры очереди».</div>' : ''}
+            <ol class="qa-steps">
+                <li><b>Откройте доступ к уведомлениям</b> и включите переключатель <b>X5 Planer</b>, затем «Разрешить».
+                    <button class="gp-btn" onclick="openNotifAccess()">Открыть доступ к уведомлениям</button></li>
+                ${restricted ? `<li><b>Переключатель серый или написано «Ограниченная настройка»?</b> Так Android защищает приложения не из Google Play. Сделайте так:
+                    <span class="qa-sub">1) Нажмите кнопку ниже — откроется «О приложении» X5 Planer.<br>2) В правом верхнем углу нажмите <b>⋮</b> (три точки) → <b>«Разрешить ограниченные настройки»</b>, подтвердите отпечатком или PIN.<br>3) Вернитесь сюда и снова нажмите «Открыть доступ к уведомлениям».</span>
+                    <button class="gp-btn q-ghost" onclick="openAppDetails()">Открыть «О приложении»</button></li>` : ''}
+                ${brand === 'xiaomi' ? '<li class="qa-brand"><b>Xiaomi / Redmi / POCO:</b> в «О приложении» включите <b>«Автозапуск»</b>, а в «Контроль активности» выберите <b>«Нет ограничений»</b> — иначе MIUI выключает доступ сам.</li>' : ''}
+                ${brand === 'samsung' ? '<li class="qa-brand"><b>Samsung:</b> в «О приложении» → «Батарея» выберите <b>«Без ограничений»</b>, иначе доступ может отключаться ночью.</li>' : ''}
+                ${brand === 'huawei' ? '<li class="qa-brand"><b>Huawei / Honor:</b> Настройки → Батарея → «Запуск приложений» → X5 Planer → <b>«Управлять вручную»</b>, включите все три переключателя.</li>' : ''}
+                <li><b>Проверьте:</b> вернитесь в приложение — вверху загорится ✅. С 09:00 нажмите «Я на линии» — вы появитесь в очереди. Пришёл заказ в «X5 Курьер» — уйдёте в конец сами (или нажмите «Выпал заказ»).</li>
+            </ol>
+            <button class="btn-nav" style="width:100%; padding: 12px; margin-top: 6px;" onclick="document.getElementById('qaGuide').style.display='none'">Готово</button>`;
     }
     function openNotifAccess() { try { window.AndroidApp.openNotificationAccessSettings(); } catch (e) { showToast('Доступно только в приложении', 'blue'); } }
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && currentTabName === 'queue') renderQueueAccess();
+        if (document.visibilityState === 'visible') { let g = document.getElementById('qaGuide'); if (g && g.style.display !== 'none') renderQueueAccessGuide(); }
         if (document.visibilityState === 'visible' && currentTabName === 'settings') renderSettings();
     });
 

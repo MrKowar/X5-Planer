@@ -11,3 +11,9 @@
 -keep class androidx.work.impl.** { *; }
 -keep class androidx.room.** { *; }
 -dontwarn androidx.room.paging.**
+# WorkManager создаёт свои классы (InputMerger, Worker'ы) по имени через рефлексию — без этого
+# фоновая досылка сбоев (SyncWorker) молча не запускалась в v23–v24
+-keep class androidx.work.** { *; }
+-keep class * extends androidx.work.ListenableWorker { public <init>(android.content.Context, androidx.work.WorkerParameters); }
+-keep class * extends androidx.work.InputMerger { public <init>(); }
+-keep class com.example.x5planer.** { *; }
