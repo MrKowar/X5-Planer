@@ -445,6 +445,9 @@
 .bk-nav button[aria-disabled="true"] { opacity: .35; cursor: default; }
 .bk-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .bk-skip { margin-top: 10px; background: none; border: 0; color: #d4d4d8; font-size: 13px; text-decoration: underline; cursor: pointer; }
+/* Правила планирования */
+.pr-num { display: grid; grid-template-columns: 1fr 90px; gap: 6px 10px; align-items: center; padding: 6px 2px 12px; font-size: 14px; }
+.pr-num small { grid-column: 1 / -1; color: #64748B; font-size: 12px; }
 /* Импульс: заказы по дням */
 .imp-quick3 { grid-template-columns: 1.3fr 1fr auto !important; }
 .imp-log { margin-top: 10px; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; }
@@ -1036,8 +1039,8 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
             </label>
         </div>
 
-        <div style="background: white; padding: 12px; border-radius: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
-            <div style="font-size: 14px; font-weight: bold; color: #444;">Хочу 5 смен в неделю:</div>
+        <div id="fifthShiftRow" style="background: white; padding: 12px; border-radius: 8px; margin-bottom: 12px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+            <div id="fifthShiftLabel" style="font-size: 14px; font-weight: bold; color: #444;">Хочу 5 смен в неделю:</div>
             <label class="switch" style="position: relative; display: inline-block; width: 40px; height: 24px;">
                 <input type="checkbox" id="fifthShiftToggle" onchange="toggleFifthShiftPreference(this)" style="opacity: 0; width: 0; height: 0;">
                 <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px;" class="slider"></span>
@@ -1057,7 +1060,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
                 <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
             </div>
             <div id="calendarGrid" class="days-grid"></div>
-            <div style="text-align: center; color: #999; font-size: 12px; margin-top: 16px;">Точки внизу показывают количество занятых слотов.</div>
+            <div id="slotsHint" style="text-align: center; color: #999; font-size: 12px; margin-top: 16px;">Точки внизу показывают количество занятых слотов.</div>
         </div>
         <button onclick="saveData()" style="margin-top: 10px; margin-bottom: 20px;">Отправить заявку</button>
     </div>
@@ -1901,7 +1904,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
     let rainyDays = [];
     let profitableDays = {};
     const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
-    const APP_VERSION = 27
+    const APP_VERSION = 28
     ; // Обновлена версия для вызова модалки
         function saveOfflineCache(key, data) {
         try {
@@ -2383,6 +2386,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
             globalUsersData = data;
             if (isAdmin) loadEmployees();
             if (role === 'superadmin') { renderBlockUserSelect(); renderTestersPanel(); syncAdminUids(); }
+            if (isAdmin && !document.getElementById('planRulesPanel')) renderPlanRulesPanel();
             updateGeoPlusFromUsers();
             renderImpulseCard();
             syncImpulseNative();
@@ -2392,6 +2396,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         checkOnboardingAndChangelog(role);
 
         let poly = currentUser.polygon;
+        listenPlanRules();
         attachListener(getPolyPath(poly, `slot_limits`), 'value', snap => { slotLimitsData = snap.val() || {}; saveOfflineCache('offline_slotLimits', slotLimitsData); renderCalendar(); renderWeeklySchedule(); });        attachListener(getPolyPath(poly, `profitable_days`), 'value', snap => { profitableDays = snap.val() || {}; renderCalendar(); renderProfitableList(); });
         attachListener(getPolyPath(poly, `fifth_shift_history`), 'value', snap => { fifthShiftHistoryData = snap.val() || {}; });
        attachListener(getPolyPath(poly, `unlimited_weeks`), 'value', snap => {
@@ -2404,6 +2409,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
             // СОХРАНЯЕМ ГРАФИК В ПАМЯТЬ ТЕЛЕФОНА
             saveOfflineCache('offline_globalSchedule', globalSchedule);
             renderWeeklySchedule();
+            maybeRebalanceReserve();
             syncShiftDatesToNative(userKey);
             checkEveningReport(userKey);
         });
@@ -2449,6 +2455,10 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
     // Здесь только изменения ЭТОЙ версии — старые пункты удаляем при каждом выпуске.
     // История версий: первая — текущая. Каждая версия — своя страница книжки.
     const CHANGELOG = [
+        { v: 28, date: '07.12', items: [
+            ['🗓', 'Без лимитов по умолчанию', 'Мест в день и смен в неделю не ограничено. Ограничения может включить админ полигона.'],
+            ['⚡', 'Импульс → заявки', 'Отмеченные рабочие дни сами попадают в заявки и встают в слот.'],
+            ['😴', 'Выходные в Импульсе', 'Норма — на ближайший рабочий день, в выходной напоминаний нет.'] ] },
         { v: 27, date: '05.12', items: [
             ['📖', '«Что нового» книжкой', 'Листайте за уголок — на каждой странице своя версия. Закрыть можно в любой момент.'] ] },
         { v: 26, date: '04.12', items: [
@@ -3146,6 +3156,146 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         }, { passive: true });
     })();
 
+    // ---------- ПРАВИЛА ПЛАНИРОВАНИЯ ПОЛИГОНА ----------
+    // polygons/<полигон>/plan_rules = { slotLimitOn, defaultSlots, weekLimitOn, weekMax }
+    // По умолчанию ограничений нет: все заявки встают в слот, смен в неделю — сколько угодно.
+    // Админ включает ограничения на своём полигоне, главный админ — на любом.
+    // slotLimitOn: места в день ограничены (по умолчанию defaultSlots, на отдельные дни — «Места 👑»); лишние — в резерве.
+    // weekLimitOn: не больше weekMax смен в неделю, ещё одна — по очереди «Хочу N+1 смен».
+    const PLAN_DEFAULTS = { slotLimitOn: false, defaultSlots: 3, weekLimitOn: false, weekMax: 4 };
+    let planRules = Object.assign({}, PLAN_DEFAULTS);
+    function normPlanRules(r) {
+        r = Object.assign({}, PLAN_DEFAULTS, r || {});
+        r.defaultSlots = Math.max(0, parseInt(r.defaultSlots, 10) || 0);
+        r.weekMax = Math.max(1, parseInt(r.weekMax, 10) || 4);
+        r.slotLimitOn = !!r.slotLimitOn; r.weekLimitOn = !!r.weekLimitOn;
+        return r;
+    }
+    function slotLimitFor(dateStr, rules, limits) {
+        rules = rules || planRules; limits = limits || slotLimitsData;
+        if (!rules.slotLimitOn) return Infinity;
+        let v = limits[dateStr];
+        return (v === undefined || v === null || v === '') ? rules.defaultSlots : +v;
+    }
+    function listenPlanRules() {
+        attachListener(getPolyPath(currentUser.polygon, 'plan_rules'), 'value', snap => {
+            planRules = normPlanRules(snap.val());
+            try { localStorage.setItem('offline_planRules', JSON.stringify(planRules)); } catch (e) {}
+            applyPlanRulesUi();
+            renderCalendar(); renderWeeklySchedule();
+            maybeRebalanceReserve();
+            if (document.getElementById('planRulesPanel') && planRulesTarget() === currentUser.polygon) renderPlanRulesPanel();
+        });
+    }
+    try { let c = JSON.parse(localStorage.getItem('offline_planRules') || 'null'); if (c) planRules = normPlanRules(c); } catch (e) {}
+
+    // Что видно на экране «Заявки» и «График» — зависит от включённых ограничений
+    function applyPlanRulesUi() {
+        let fifthRow = document.getElementById('fifthShiftRow');
+        if (fifthRow) {
+            fifthRow.style.display = planRules.weekLimitOn ? 'flex' : 'none';
+            let t = document.getElementById('fifthShiftLabel');
+            if (t) t.textContent = `Хочу ${planRules.weekMax + 1} смен в неделю:`;
+        }
+        if (!planRules.weekLimitOn) { let w = document.getElementById('fifthShiftWinnerWidget'); if (w) w.style.display = 'none'; }
+        let slotsLabel = document.getElementById('adminModeLabel');
+        if (slotsLabel) {
+            slotsLabel.style.display = planRules.slotLimitOn ? '' : 'none';
+            if (!planRules.slotLimitOn && currentMode === 'slots') { let first = document.querySelector('.mode-selector label'); if (first) setMode('shift', first); }
+        }
+        let hint = document.getElementById('slotsHint');
+        if (hint) hint.textContent = planRules.slotLimitOn ? 'Точки внизу показывают количество занятых слотов.' : 'Мест не ограничено — все заявки встают в график. Точки — сколько человек записалось.';
+        renderUnlimitedToggle();
+    }
+
+    // Лимита мест нет, а кто-то ещё висит в резерве (заявки, поданные при старых правилах) — ставим в слоты
+    let rebalanceRunning = false;
+    function maybeRebalanceReserve() {
+        if (planRules.slotLimitOn || rebalanceRunning || !currentUser.polygon) return;
+        let today = getTodayDateStr();
+        let un = (globalSchedule && globalSchedule.unplanned) || {};
+        if (!Object.keys(un).some(d => d >= today && (un[d] || []).length)) return;
+        rebalanceRunning = true;
+        rebalanceSchedule(currentUser.polygon, planRules).finally(() => { rebalanceRunning = false; });
+    }
+
+    // Панель «Правила планирования» во вкладке «Сотрудники»
+    function planRulesTarget() {
+        let sel = document.getElementById('prPoly');
+        return (isSuperadminUser() && sel && sel.value) ? sel.value : currentUser.polygon;
+    }
+    let planRulesEdit = null;
+    function renderPlanRulesPanel() {
+        if (!isAdmin) return;
+        let emp = document.getElementById('employeesTab');
+        if (!emp) return;
+        let panel = document.getElementById('planRulesPanel');
+        if (!panel) {
+            emp.insertAdjacentHTML('afterbegin', `<section class="card gp-card" id="planRulesPanel" aria-labelledby="prRulesTitle">
+                <header class="gp-head">
+                    <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18M8 2v4M16 2v4M8 14h3M8 17h6"/></svg></span>
+                    <div class="gp-head-text"><h3 id="prRulesTitle">Правила планирования</h3><p id="prRulesSub"></p></div>
+                </header>
+                <div id="prRulesBody"></div>
+            </section>`);
+            panel = document.getElementById('planRulesPanel');
+        }
+        let poly = planRulesTarget();
+        document.getElementById('prRulesSub').textContent = isSuperadminUser() ? 'Можно менять на любом полигоне' : `Полигон «${currentUser.polygon}»`;
+        let load = poly === currentUser.polygon ? Promise.resolve(planRules)
+            : db.ref(getPolyPath(poly, 'plan_rules')).once('value').then(s => normPlanRules(s.val()));
+        load.then(r => {
+            planRulesEdit = Object.assign({}, r);
+            let polys = isSuperadminUser() ? activePolygonNames() : [];
+            document.getElementById('prRulesBody').innerHTML = `
+                ${polys.length ? `<select id="prPoly" class="geo-polysel" onchange="renderPlanRulesPanel()" aria-label="Полигон">${polys.map(n => `<option value="${escapeHtml(n)}"${n === poly ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('')}</select>` : ''}
+                <label class="st-row" for="prSlotOn"><span><b>Ограничить места в день</b><small>Выключено — все заявки встают в слот. Включено — сверх лимита попадают в резерв.</small></span>
+                    <input type="checkbox" id="prSlotOn" class="st-switch" ${r.slotLimitOn ? 'checked' : ''} onchange="planRulesEdit.slotLimitOn=this.checked; document.getElementById('prSlotsRow').style.display=this.checked?'':'none'"></label>
+                <div id="prSlotsRow" class="pr-num" style="${r.slotLimitOn ? '' : 'display:none;'}"><span>Мест в день по умолчанию</span>
+                    <input type="number" inputmode="numeric" min="0" max="50" class="gp-input" value="${r.defaultSlots}" onchange="planRulesEdit.defaultSlots=+this.value">
+                    <small>На отдельные дни — режим «Места 👑» в календаре «Заявки»</small></div>
+                <label class="st-row" for="prWeekOn"><span><b>Ограничить смены в неделю</b><small>Выключено — каждый берёт сколько хочет. Включено — лимит, а ещё одна смена по очереди.</small></span>
+                    <input type="checkbox" id="prWeekOn" class="st-switch" ${r.weekLimitOn ? 'checked' : ''} onchange="planRulesEdit.weekLimitOn=this.checked; document.getElementById('prWeekRow').style.display=this.checked?'':'none'"></label>
+                <div id="prWeekRow" class="pr-num" style="${r.weekLimitOn ? '' : 'display:none;'}"><span>Смен в неделю</span>
+                    <input type="number" inputmode="numeric" min="1" max="7" class="gp-input" value="${r.weekMax}" onchange="planRulesEdit.weekMax=+this.value"></div>
+                <button class="gp-btn" onclick="savePlanRules()">Сохранить правила</button>`;
+        });
+    }
+    function savePlanRules() {
+        if (!isAdmin || !planRulesEdit) return;
+        let poly = planRulesTarget();
+        if (!isSuperadminUser() && poly !== currentUser.polygon) { showToast('Можно менять только свой полигон', 'red'); return; }
+        let rules = normPlanRules(planRulesEdit);
+        db.ref(getPolyPath(poly, 'plan_rules')).set(Object.assign({}, rules, { by: `${currentUser.firstName} ${currentUser.lastName}`, at: firebase.database.ServerValue.TIMESTAMP }))
+            .then(() => rebalanceSchedule(poly, rules))
+            .then(moved => showToast(`Правила сохранены${moved ? ` · из резерва в слоты: ${moved}` : ''}`, 'green'))
+            .catch(e => showToast('Не удалось сохранить: ' + e.message, 'red'));
+    }
+    // Лимит ослабили — тех, кто ждал в резерве, ставим в свободные слоты (на сегодня и вперёд)
+    function rebalanceSchedule(poly, rules) {
+        let today = getTodayDateStr();
+        return db.ref(getPolyPath(poly, 'slot_limits')).once('value').then(ls => {
+            let limits = ls.val() || {};
+            let moved = 0;
+            return new Promise(resolve => {
+                db.ref(getPolyPath(poly, 'final_schedule')).transaction(cur => {
+                    moved = 0;
+                    let s = cur || {};
+                    if (!s.approved) s.approved = {};
+                    if (!s.unplanned) s.unplanned = {};
+                    Object.keys(s.unplanned).forEach(d => {
+                        if (d < today) return;
+                        let ap = s.approved[d] || [], un = (s.unplanned[d] || []).slice();
+                        let lim = slotLimitFor(d, rules, limits);
+                        while (ap.length < lim && un.length) { ap.push(un.shift()); moved++; }
+                        s.approved[d] = ap; s.unplanned[d] = un;
+                    });
+                    return s;
+                }, () => resolve(moved));
+            });
+        });
+    }
+
     function setMode(mode, element) {
         currentMode = mode;
         document.querySelectorAll('.mode-selector label').forEach(lbl => {
@@ -3170,8 +3320,8 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         }
 
         if (currentMode === 'slots') {
-            if (!isAdmin) return;
-            let currentLimit = slotLimitsData[dateStr] || 3;
+            if (!isAdmin || !planRules.slotLimitOn) return;
+            let currentLimit = slotLimitFor(dateStr);
             let newLimit = prompt(`Управление слотами на ${dateStr}\n\nТекущее количество мест: ${currentLimit}\nВведите новое число мест:`, currentLimit);
             if (newLimit !== null && newLimit.trim() !== "") {
                 let parsed = parseInt(newLimit);
@@ -3199,10 +3349,10 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
                let shiftsInWeek = currentUser.selectedDates.filter(d => getWeekKey(d) === targetWeek).length;
                 let isUnlimitedWeek = !!unlimitedWeeksData[targetWeek];
 
-                // Проверяем лимиты ТОЛЬКО если неделя не безлимитная
-                if (!isUnlimitedWeek) {
+                // Проверяем лимиты ТОЛЬКО если админ включил лимит смен в неделю и неделя не безлимитная
+                if (planRules.weekLimitOn && !isUnlimitedWeek) {
                     let extraShiftAllowed = (currentUser.extraShiftsAllowed && currentUser.extraShiftsAllowed[targetWeek]) ? currentUser.extraShiftsAllowed[targetWeek] : 0;
-                    let maxAllowed = 4 + extraShiftAllowed;
+                    let maxAllowed = planRules.weekMax + extraShiftAllowed;
 
                     let userKey = currentUser.firstName + "_" + currentUser.lastName;
                     let isWinner = (fifthShiftHistoryData[targetWeek] === userKey);
@@ -3211,7 +3361,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
                     }
 
                     if (shiftsInWeek >= maxAllowed) {
-                        if (isWinner || shiftsInWeek >= 5) {
+                        if (isWinner || shiftsInWeek >= planRules.weekMax + 1) {
                             showToast(`Вы достигли максимального лимита смен на этой неделе (${maxAllowed}).`);
                         } else {
                             handleFifthShiftRequest(dateStr, element);
@@ -3256,7 +3406,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
                 return;
             }
 
-            if (confirm("Вы хотите взять 5 смен. Включить настройку «Хочу 5 смен» для участия в очереди?")) {
+            if (confirm(`Вы хотите взять ${planRules.weekMax + 1} смен. Включить настройку «Хочу ${planRules.weekMax + 1} смен» для участия в очереди?`)) {
                 document.getElementById('fifthShiftToggle').checked = true;
                 toggleFifthShiftPreference(document.getElementById('fifthShiftToggle'));
             }
@@ -3265,6 +3415,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
 
    function resolveFifthShiftQueue() {
     if (!globalUsersData || Object.keys(globalUsersData).length === 0) return;
+    if (!planRules.weekLimitOn) { let w = document.getElementById('fifthShiftWinnerWidget'); if (w) w.style.display = 'none'; return; } // лимита нет — очередь не нужна
 
     let d = getMoscowNow();
     let dayOfWeek = d.getUTCDay();
@@ -3507,14 +3658,15 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
             }
 
             // Новая система визуальных слотов (точек)
-            let limit = slotLimitsData[dateStr] || 3;
+            let limit = slotLimitFor(dateStr);
             let approvedWorkers = (globalSchedule.approved && globalSchedule.approved[dateStr]) ? globalSchedule.approved[dateStr] : [];
             let filledSlotsCount = approvedWorkers.length;
 
             let slots = document.createElement('div');
             slots.className = 'slots-container';
             let dotsHtml = '';
-            for (let k = 0; k < limit; k++) {
+            let dotsN = limit === Infinity ? Math.min(filledSlotsCount, 6) : limit; // без лимита — сколько записалось
+            for (let k = 0; k < dotsN; k++) {
                 dotsHtml += `<div class="slot-dot ${k < filledSlotsCount ? 'filled' : ''}"></div>`;
             }
             slots.innerHTML = dotsHtml;
@@ -3525,7 +3677,9 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         }
     }
 
-    function saveData() {
+    // opts.stay — не переключать на «График»; opts.onDone(schedule) — после сохранения графика
+    function saveData(opts) {
+    opts = (opts && opts.stay !== undefined) ? opts : {};
     const userKey = currentUser.firstName + "_" + currentUser.lastName;
     let poly = currentUser.polygon;
     let appVer = window.AndroidApp ? 'v' + window.AndroidApp.getAppVersion() : 'Старое/Веб';
@@ -3565,7 +3719,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         }
 
         selectedDates.forEach(dateStr => {
-            let limit = slotLimitsData[dateStr] || 3;
+            let limit = slotLimitFor(dateStr);
             if (!schedule.approved[dateStr]) schedule.approved[dateStr] = [];
             if (!schedule.unplanned[dateStr]) schedule.unplanned[dateStr] = [];
 
@@ -3579,7 +3733,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         });
 
         for (let dateStr in schedule.approved) {
-            let limit = slotLimitsData[dateStr] || 3;
+            let limit = slotLimitFor(dateStr);
             while (schedule.approved[dateStr].length < limit && schedule.unplanned[dateStr] && schedule.unplanned[dateStr].length > 0) {
                 schedule.approved[dateStr].push(schedule.unplanned[dateStr].shift());
             }
@@ -3599,13 +3753,14 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
 
         if (!navigator.onLine) {
             queueForNativeSync(schedulePath, globalSchedule);
-            showToast("Заявки сохранены (оффлайн)!");
-        } else {
+            if (!opts.onDone) showToast("Заявки сохранены (оффлайн)!");
+        } else if (!opts.onDone) {
             showToast("Заявки сохранены!");
         }
+        if (opts.onDone) opts.onDone(globalSchedule);
     });
 
-    switchTab('general');
+    if (!opts.stay) switchTab('general');
 }
 
 function setToggle(groupId, isYes) {
@@ -3942,7 +4097,7 @@ function submitReport(isNoComment) {
     function changeWeek(offset) { weekOffset += offset; renderWeeklySchedule(); renderUnlimitedToggle(); }
     function renderUnlimitedToggle() {
         let container = document.getElementById('adminUnlimitedContainer');
-        if (!isAdmin) {
+        if (!isAdmin || !planRules.weekLimitOn) {
             if (container) container.style.display = 'none';
             return;
         }
@@ -3982,18 +4137,18 @@ function submitReport(isNoComment) {
             let currentDay = new Date(monday); currentDay.setDate(monday.getDate() + i);
             let dateStr = `${currentDay.getFullYear()}-${(currentDay.getMonth()+1).toString().padStart(2, '0')}-${currentDay.getDate().toString().padStart(2, '0')}`;
             let dayName = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"][currentDay.getDay()];
-            let limit = slotLimitsData[dateStr] || 3;
+            let limit = slotLimitFor(dateStr);
             let approvedWorkers = (globalSchedule.approved && globalSchedule.approved[dateStr]) ? globalSchedule.approved[dateStr] : [];
             let reserveWorkers = (globalSchedule.unplanned && globalSchedule.unplanned[dateStr]) ? globalSchedule.unplanned[dateStr] : [];
 
-            daysHtml += `<div class="schedule-day"><div class="schedule-date"><span>📅 ${dayName}, ${currentDay.getDate()} ${monthNames[currentDay.getMonth()]}</span><span class="slot-info">Занято: ${approvedWorkers.length}/${limit}</span></div><div class="workers-container">`;
+            daysHtml += `<div class="schedule-day"><div class="schedule-date"><span>📅 ${dayName}, ${currentDay.getDate()} ${monthNames[currentDay.getMonth()]}</span><span class="slot-info">${limit === Infinity ? `Записано: ${approvedWorkers.length}` : `Занято: ${approvedWorkers.length}/${limit}`}</span></div><div class="workers-container">`;
             approvedWorkers.forEach(worker => {
                 let displayName = escapeHtml(worker.replace(/_/g, ' ')); let isMe = (worker === userKey);
                 let adminBtn = isAdmin ? `<span style="color:var(--danger); margin-left:8px; font-weight:bold; cursor:pointer;" onclick="adminRemoveWorker('${dateStr}', '${worker}')">✕</span>` : '';
                 let clickAction = (isMe && !isAdmin) ? `onclick="cancelShift('${dateStr}', '${worker}')"` : '';
                 daysHtml += `<div class="worker-badge ${isMe ? 'my-badge' : ''}" ${clickAction}><div class="worker-icon">${displayName.charAt(0)}</div>${displayName} ${adminBtn}</div>`;
             });
-            for (let j = 0; j < (limit - approvedWorkers.length); j++) daysHtml += `<div class="worker-badge empty-slot"><div class="worker-icon empty">?</div>Свободное место</div>`;
+            for (let j = 0; j < (limit === Infinity ? 0 : limit - approvedWorkers.length); j++) daysHtml += `<div class="worker-badge empty-slot"><div class="worker-icon empty">?</div>Свободное место</div>`;
             daysHtml += `</div>`;
 
             if (reserveWorkers.length > 0) {
@@ -4016,7 +4171,7 @@ function submitReport(isNoComment) {
 
         let approved = schedule.approved[dateStr] ? [...schedule.approved[dateStr]] : [];
         let unplanned = schedule.unplanned[dateStr] ? [...schedule.unplanned[dateStr]] : [];
-        let limit = slotLimitsData[dateStr] || 3;
+        let limit = slotLimitFor(dateStr);
 
         if (workerToRemove) {
             approved = approved.filter(w => w !== workerToRemove);
@@ -6592,8 +6747,12 @@ function submitReport(isNoComment) {
         let left = Math.max(0, goalW.orders - done);
         let reached = waves.filter(w => w.orders <= done).pop() || null;
         let next = waves.find(w => w.orders > done) || null;
+        // Норма — на ближайший рабочий день: выходные не считаются и ничего не требуют
+        let workToday = (imp.workDays || []).includes(today);
+        let nextDay = (imp.workDays || []).filter(d => d > today || (d === today && !updatedToday)).sort()[0] || null;
+        let normFor = !nextDay ? '' : nextDay === today ? 'на сегодня' : nextDay === geoAddDays(today, 1) ? 'на завтра' : 'на ' + geoDayLabel(nextDay);
         return { goal: goalW, done, left, daysLeft, norm: daysLeft ? Math.ceil(left / daysLeft) : null, reached, next, waves,
-                 pct: Math.min(100, Math.round(done / goalW.orders * 100)), updatedToday, finished: today > imp.to };
+                 pct: Math.min(100, Math.round(done / goalW.orders * 100)), updatedToday, finished: today > imp.to, workToday, nextDay, normFor };
     }
 
     function renderImpulseCard() {
@@ -6603,7 +6762,7 @@ function submitReport(isNoComment) {
         let today = getTodayDateStr();
         if (!hasMainSub() || !c || today < imp.from || today > imp.to) { box.style.display = 'none'; return; }
         box.style.display = '';
-        let normText = c.left === 0 ? 'Цель достигнута 🎉' : (c.norm ? `Норма ${c.updatedToday ? 'на завтра' : 'на сегодня'}: <b>${c.norm}</b>` : 'Рабочих дней не осталось');
+        let normText = c.left === 0 ? 'Цель достигнута 🎉' : (c.norm ? `${c.workToday ? '' : 'Сегодня выходной · '}Норма ${c.normFor}: <b>${c.norm}</b>` : 'Рабочих дней не осталось');
         box.innerHTML = `
             <div class="hc-row" onclick="switchTab('impulse')"><span class="hc-ico imp">⚡</span>
                 <span><b>Импульс · цель ${c.goal.orders} → ${rub(c.goal.pay)}</b><small>${normText} · сделано ${c.done} · осталось ${c.left} · дней ${c.daysLeft}</small></span></div>
@@ -6612,13 +6771,15 @@ function submitReport(isNoComment) {
                 <input type="number" inputmode="numeric" min="0" id="impQuickDone" class="gp-input" placeholder="${imp.daily && imp.daily[today] !== undefined ? 'Сегодня уже ' + imp.daily[today] + ' — исправить' : 'Заказов за сегодня'}" value="">
                 <button class="gp-btn" style="margin:0; width:auto;" onclick="saveImpulseDone(document.getElementById('impQuickDone').value)">Добавить</button>
             </div>
-            ${c.updatedToday ? '' : '<div class="gp-help" style="margin-top:6px;">Сегодня ещё не вносили</div>'}`;
+            ${c.updatedToday || !c.workToday ? '' : '<div class="gp-help" style="margin-top:6px;">Сегодня ещё не вносили</div>'}`;
     }
 
     function syncImpulseNative() {
         let imp = myImpulse();
         if (!(window.AndroidApp && window.AndroidApp.setImpulseReminder)) return;
         try { window.AndroidApp.setImpulseReminder(hasMainSub() && imp ? imp.from : '', imp ? imp.to : '', imp ? (imp.updatedDate || '') : ''); } catch (e) {}
+        // Напоминание в 20:00 — только в рабочие дни Импульса
+        try { if (window.AndroidApp.setImpulseWorkDays) window.AndroidApp.setImpulseWorkDays(JSON.stringify(imp ? (imp.workDays || []) : [])); } catch (e) {}
     }
 
     // Заказы вносятся за день: impulse.daily = { 'YYYY-MM-DD': N }. Итог = base + сумма по дням.
@@ -6683,7 +6844,7 @@ function submitReport(isNoComment) {
         let wd = d => ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][new Date(d + 'T12:00:00').getDay()];
         body.innerHTML = `
             ${c ? `<div class="imp-summary">
-                <div class="imp-norm"><span>${c.left === 0 ? 'Цель достигнута' : (c.updatedToday ? 'Норма на завтра' : 'Норма на сегодня')}</span><b>${c.left === 0 ? '🎉' : (c.norm ?? '—')}</b></div>
+                <div class="imp-norm"><span>${c.left === 0 ? 'Цель достигнута' : (c.normFor ? (c.workToday ? 'Норма ' : 'Выходной · норма ') + c.normFor : 'Норма')}</span><b>${c.left === 0 ? '🎉' : (c.norm ?? '—')}</b></div>
                 <div class="gp-sky-nums" style="margin:0;"><div><b>${c.done}</b><span>сделано</span></div><div><b>${c.left}</b><span>до цели</span></div><div><b>${c.daysLeft}</b><span>раб. дней</span></div></div>
                 <div class="imp-bar" style="grid-column: 1 / -1;"><i style="width:${c.pct}%"></i></div>
                 <div class="gp-help" style="grid-column: 1 / -1;">Сейчас: ${c.reached ? `${c.reached.orders} → ${rub(c.reached.pay)}` : 'ни одной волны'}${c.next ? ` · до ${c.next.orders} ещё ${c.next.orders - c.done}` : ''}</div>
@@ -6703,7 +6864,7 @@ function submitReport(isNoComment) {
             </div>
             <div class="gp-sub">Рабочие дни · отмечено ${impDraft.workDays.filter(d => d >= impDraft.from && d <= impDraft.to).length}</div>
             <div class="imp-days">${days.map(d => `<button type="button" class="imp-day${impDraft.workDays.includes(d) ? ' on' : ''}" aria-pressed="${impDraft.workDays.includes(d)}" onclick="toggleImpDay('${d}')"><small>${wd(d)}</small>${+d.slice(8)}</button>`).join('')}</div>
-            <div class="imp-chips"><button class="gp-textbtn" style="color: var(--gp-primary);" onclick="impFillDays('all')">Все дни</button><button class="gp-textbtn" style="color: var(--gp-primary);" onclick="impFillDays('schedule')">Из моего графика</button><button class="gp-textbtn" onclick="impFillDays('none')">Очистить</button></div>
+            <div class="imp-chips"><button class="gp-textbtn" style="color: var(--gp-primary);" onclick="impFillDays('weekdays')">Пн–Пт</button><button class="gp-textbtn" style="color: var(--gp-primary);" onclick="impFillDays('all')">Все дни</button><button class="gp-textbtn" style="color: var(--gp-primary);" onclick="impFillDays('schedule')">Из моего графика</button><button class="gp-textbtn" onclick="impFillDays('none')">Очистить</button></div>
 
             <div class="gp-sub">Волны · нажмите на свою цель</div>
             <div class="imp-waves">${impDraft.waves.map((w, i) => `
@@ -6718,6 +6879,38 @@ function submitReport(isNoComment) {
             <div class="gp-help">Выплата за волну заменяет предыдущую, не складывается.</div>
             <button class="gp-btn" onclick="saveImpulseSettings()">Сохранить настройки</button>`;
     }
+    // Рабочие дни Импульса сами попадают в «Заявки» и встают в слот (в резерв — только если места кончились).
+    // Прошедшие дни и дни отпуска не трогаем; при лимите смен в неделю лишние дни не добавляем.
+    function syncImpulseToRequests(workDays) {
+        let today = getTodayDateStr();
+        let sel = currentUser.selectedDates || (currentUser.selectedDates = []);
+        let vac = currentUser.vacationDates || [];
+        let added = [], skipped = [];
+        workDays.filter(d => d >= today && !sel.includes(d) && !vac.includes(d)).forEach(d => {
+            if (planRules.weekLimitOn) {
+                let wk = getWeekKey(d);
+                let extra = (currentUser.extraShiftsAllowed && currentUser.extraShiftsAllowed[wk]) || 0;
+                let max = unlimitedWeeksData[wk] ? Infinity : planRules.weekMax + extra + (fifthShiftHistoryData[wk] === myUserKey() ? 1 : 0);
+                if (sel.filter(x => getWeekKey(x) === wk).length >= max) { skipped.push(d); return; }
+            }
+            sel.push(d); added.push(d);
+        });
+        let mine = workDays.filter(d => d >= today && sel.includes(d));
+        if (!added.length) {
+            showToast(skipped.length ? `Импульс сохранён. ${skipped.length} дн. не добавлены в заявки — лимит смен в неделю` : 'Импульс сохранён — рабочие дни уже в заявках', 'green');
+            return;
+        }
+        renderCalendar();
+        saveData({ stay: true, onDone: sch => {
+            let me = myUserKey(), inSlot = 0, inReserve = 0;
+            mine.forEach(d => {
+                if ((sch.approved && (sch.approved[d] || []).includes(me))) inSlot++;
+                else if ((sch.unplanned && (sch.unplanned[d] || []).includes(me))) inReserve++;
+            });
+            showToast(`Импульс сохранён. В заявки добавлено ${added.length} дн.: в слоте ${inSlot}${inReserve ? `, в резерве ${inReserve} (нет мест)` : ''}${skipped.length ? ` · ${skipped.length} не влезли в лимит недели` : ''}`, 'green');
+        } });
+    }
+
     function toggleImpDay(d) {
         let i = impDraft.workDays.indexOf(d);
         if (i >= 0) impDraft.workDays.splice(i, 1); else impDraft.workDays.push(d);
@@ -6726,6 +6919,7 @@ function submitReport(isNoComment) {
     function impFillDays(mode) {
         let days = datesBetween(impDraft.from, impDraft.to);
         if (mode === 'all') impDraft.workDays = days;
+        else if (mode === 'weekdays') impDraft.workDays = days.filter(d => { let w = new Date(d + 'T12:00:00').getDay(); return w !== 0 && w !== 6; });
         else if (mode === 'none') impDraft.workDays = [];
         else {
             let me = myUserKey();
@@ -6745,7 +6939,7 @@ function submitReport(isNoComment) {
         let workDays = impDraft.workDays.filter(d => d >= impDraft.from && d <= impDraft.to).sort();
         if (!workDays.length) { showToast('Отметьте рабочие дни', 'red'); return; }
         db.ref(`users_schedules/${myUserKey()}/impulse`).update({ from: impDraft.from, to: impDraft.to, workDays, waves, goal })
-            .then(() => { impDraft = null; showToast('Импульс сохранён', 'green'); })
+            .then(() => { impDraft = null; syncImpulseToRequests(workDays); })
             .catch(e => showToast('Не удалось сохранить: ' + e.message, 'red'));
     }
 

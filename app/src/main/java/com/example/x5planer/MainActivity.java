@@ -907,6 +907,12 @@ public class MainActivity extends AppCompatActivity {
 
         // ---------- Импульс: напоминание в 20:00 ----------
         @android.webkit.JavascriptInterface
+        public void setImpulseWorkDays(String jsonArray) {
+            getSharedPreferences(ImpulseReminderReceiver.PREFS, MODE_PRIVATE).edit()
+                    .putString("work_days", jsonArray == null ? "[]" : jsonArray).apply();
+        }
+
+        @android.webkit.JavascriptInterface
         public void setImpulseReminder(String from, String to, String updatedDate) {
             getSharedPreferences(ImpulseReminderReceiver.PREFS, MODE_PRIVATE).edit()
                     .putString("from", from == null ? "" : from)

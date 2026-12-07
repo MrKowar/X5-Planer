@@ -31,7 +31,10 @@ public class ImpulseReminderReceiver extends BroadcastReceiver {
         String from = p.getString("from", ""), to = p.getString("to", "");
         boolean inPeriod = !from.isEmpty() && today.compareTo(from) >= 0 && today.compareTo(to) <= 0;
         boolean updatedToday = today.equals(p.getString("updated_date", ""));
-        if (inPeriod && !updatedToday && MainActivity.appRemindersEnabled(context) && canNotify(context)) {
+        // Выходной по Импульсу — не напоминаем (список пуст — значит старая версия, напоминаем как раньше)
+        String workDays = p.getString("work_days", "[]");
+        boolean workDay = workDays.length() <= 2 || workDays.contains("\"" + today + "\"");
+        if (inPeriod && workDay && !updatedToday && MainActivity.appRemindersEnabled(context) && canNotify(context)) {
             Intent open = new Intent(context, MainActivity.class);
             open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             PendingIntent pi = PendingIntent.getActivity(context, 61, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
