@@ -10,6 +10,7 @@ public class BootReceiver extends BroadcastReceiver {
         // Как только телефон включился, заново планируем наши уведомления
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
             MainActivity.scheduleEveningReminders(context);
+            ImpulseReminderReceiver.schedule(context);
         }
     }
 }
