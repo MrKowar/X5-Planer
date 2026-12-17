@@ -48,14 +48,11 @@ public class ShiftMarketWorker extends Worker {
                 .putBoolean("notify", notify);
         // Первый запуск — старые объявления не присылаем
         if (p.getLong("last_seen", 0) == 0) e.putLong("last_seen", System.currentTimeMillis());
+        if (p.getLong("chat_seen", 0) == 0) e.putLong("chat_seen", System.currentTimeMillis());
         e.apply();
-        WorkManager wm = WorkManager.getInstance(ctx);
-        if (notify) {
-            wm.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP,
-                    new PeriodicWorkRequest.Builder(ShiftMarketWorker.class, 15, TimeUnit.MINUTES).build());
-        } else {
-            wm.cancelUniqueWork(WORK);
-        }
+        // Проверка идёт всегда: сообщения чата приходят даже при выключенных уведомлениях об объявлениях
+        WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP,
+                new PeriodicWorkRequest.Builder(ShiftMarketWorker.class, 15, TimeUnit.MINUTES).build());
     }
 
     private static Set<String> set(String json) {
@@ -69,9 +66,10 @@ public class ShiftMarketWorker extends Worker {
     public Result doWork() {
         Context ctx = getApplicationContext();
         SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (!p.getBoolean("notify", false)) return Result.success();
         String me = p.getString("user_key", "");
         if (me.isEmpty()) return Result.success();
+        checkChats(ctx, p, me); // сообщения в чате обмена — приходят всегда
+        if (!p.getBoolean("notify", false)) return Result.success();
         Set<String> polys = set(p.getString("polys", "[]"));
         Set<String> myDates = set(p.getString("my_dates", "[]"));
         String ownPoly = p.getString("own_poly", "");
@@ -114,6 +112,27 @@ public class ShiftMarketWorker extends Worker {
         } catch (Exception e) {
             return Result.retry();
         }
+    }
+
+    // Новые сообщения: chat_index/<я>/<тема> = { at, from, name, text }
+    private void checkChats(Context ctx, SharedPreferences p, String me) {
+        try {
+            SecurityGuard.ensureSignedInBlocking();
+            long seen = p.getLong("chat_seen", System.currentTimeMillis());
+            DataSnapshot snap = Tasks.await(FirebaseDatabase.getInstance().getReference("chat_index").child(me)
+                    .orderByChild("at").startAt(seen + 1).get(), 30, TimeUnit.SECONDS);
+            long newest = seen;
+            int n = 0;
+            for (DataSnapshot c : snap.getChildren()) {
+                Long at = c.child("at").getValue(Long.class);
+                if (at != null && at > newest) newest = at;
+                if (me.equals(c.child("from").getValue(String.class))) continue;
+                String name = c.child("name").getValue(String.class);
+                String text = c.child("text").getValue(String.class);
+                notify(ctx, NOTIFY_BASE + 40 + (n++ % 10), "💬 " + (name != null ? name : "Сообщение"), text != null ? text : "Новое сообщение об обмене сменой");
+            }
+            p.edit().putLong("chat_seen", newest).apply();
+        } catch (Exception ignored) {}
     }
 
     private static String prettyDate(String d) {

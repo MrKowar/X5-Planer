@@ -470,6 +470,28 @@
 .mk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1px solid #EEF2F7; }
 .mk-row small { display: block; color: #64748B; font-size: 12.5px; }
 .mk-row.done { color: #166534; }
+/* Чат обмена сменами */
+.ch-box { width: calc(100vw - 24px); max-width: 440px; height: min(80vh, 640px); display: flex; flex-direction: column; box-sizing: border-box; padding: 14px; }
+.ch-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #E2E8F0; }
+.ch-head .modal-title { font-size: 17px; text-align: left; }
+.ch-sub { font-size: 12.5px; color: #64748B; margin-top: 2px; }
+.ch-list { flex: 1; overflow-y: auto; padding: 12px 2px; display: flex; flex-direction: column; gap: 8px; }
+.ch-msg { max-width: 80%; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: #F1F5F9; color: #0F172A; font-size: 14.5px; line-height: 1.35; align-self: flex-start; overflow-wrap: anywhere; }
+.ch-msg.mine { align-self: flex-end; background: #2563EB; color: #fff; border-radius: 14px 14px 4px 14px; }
+.ch-msg small { display: block; font-size: 11px; opacity: .65; margin-top: 3px; text-align: right; }
+.ch-input { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding-top: 10px; border-top: 1px solid #E2E8F0; }
+.ch-input .gp-btn { min-height: 46px; padding: 0 16px; border: 0; border-radius: 12px; background: #2563EB; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+.ch-input .gp-input { min-height: 46px; box-sizing: border-box; }
+.mk-btns { display: flex; align-items: center; gap: 6px; }
+.mk-chat { position: relative; font-size: 20px; min-width: 40px; min-height: 40px; }
+.mk-chat i, .mk-thread.unread::after { position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: #EF4444; }
+.mk-thread { position: relative; display: inline-block; margin: 6px 6px 0 0; padding: 6px 10px; border-radius: 999px; border: 1px solid #CBD5E1; background: #fff; font-size: 12.5px; cursor: pointer; }
+.mk-thread.unread { border-color: #EF4444; font-weight: 700; }
+.mk-thread.unread::after { content: ''; top: -2px; right: -2px; }
+html[data-theme="dark"] .ch-head, html[data-theme="dark"] .ch-input { border-color: #1F2A44; }
+html[data-theme="dark"] .ch-msg { background: #1E293B; color: #E5E7EB; }
+html[data-theme="dark"] .ch-msg.mine { background: #2563EB; color: #fff; }
+html[data-theme="dark"] .mk-thread { background: #111A2E; border-color: #334155; color: #E5E7EB; }
 /* Правила планирования */
 .pr-num { display: grid; grid-template-columns: 1fr 90px; gap: 6px 10px; align-items: center; padding: 6px 2px 12px; font-size: 14px; }
 .pr-num small { grid-column: 1 / -1; color: #64748B; font-size: 12px; }
@@ -1391,6 +1413,11 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
                 <span><b>Напоминания приложения</b><small>Отчёт за смену, «Импульс» в 20:00. Уведомления очереди и гео не отключаются.</small></span>
                 <input type="checkbox" id="stReminders" class="st-switch" onchange="setAppReminders(this.checked)">
             </label>
+            <div class="st-row" style="cursor: default; flex-wrap: wrap;">
+                <span><b>Мой ID курьера</b><small>Будет в скобках рядом с вашим именем — в графике, очереди и обмене сменами</small></span>
+                <div style="display:flex; gap:8px; width:100%; margin-top:8px;"><input type="text" id="stCourierId" class="gp-input" inputmode="numeric" maxlength="20" placeholder="Например, 123456" style="flex:1;">
+                    <button class="gp-btn" style="margin:0; width:auto;" onclick="saveCourierId()">Сохранить</button></div>
+            </div>
             <div class="st-row" style="cursor: default;">
                 <span><b>История обновлений</b><small>Что менялось в каждой версии — книжкой</small></span>
                 <button class="gp-textbtn" style="color: var(--gp-primary);" onclick="openChangelogBook()">Открыть</button>
@@ -2551,7 +2578,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         document.getElementById('tabMyGeo').style.display = 'block';
         document.getElementById('tabGeoTop').style.display = 'block'; // «Топ сбоев» — у всех, публикуют только админы
         ['tabQueue', 'tabImpulse', 'tabSettings', 'tabSubscription', 'tabUpdatePoll', 'tabBenefit', 'tabMarket'].forEach(id => document.getElementById(id).style.display = 'block');
-        marketListening = false; listenMarket();
+        marketListening = false; listenMarket(); listenChatIndex();
         setTimeout(() => { autoGeoTops(); if (hasGeoPlus()) loadBenefit(); syncMarketNative(); }, 15000);
         // Открыли из уведомления «Отдают смену» — сразу на нужную вкладку
         setTimeout(() => { try { let t = window.AndroidApp && window.AndroidApp.takeOpenTab ? window.AndroidApp.takeOpenTab() : ''; if (t) switchTab(t); } catch (e) {} }, 900);
@@ -4284,7 +4311,7 @@ function submitReport(isNoComment) {
 
             daysHtml += `<div class="schedule-day"><div class="schedule-date"><span>📅 ${dayName}, ${currentDay.getDate()} ${monthNames[currentDay.getMonth()]}</span><span class="slot-info">${limit === Infinity ? `Записано: ${approvedWorkers.length}` : `Занято: ${approvedWorkers.length}/${limit}`}</span></div><div class="workers-container">`;
             approvedWorkers.forEach(worker => {
-                let displayName = escapeHtml(worker.replace(/_/g, ' ')); let isMe = (worker === userKey);
+                let displayName = escapeHtml(nameWithId(worker)); let isMe = (worker === userKey);
                 let adminBtn = isAdmin ? `<span style="color:var(--danger); margin-left:8px; font-weight:bold; cursor:pointer;" onclick="adminRemoveWorker('${dateStr}', '${worker}')">✕</span>` : '';
                 let clickAction = (isMe && !isAdmin) ? `onclick="cancelShift('${dateStr}', '${worker}')"` : '';
                 daysHtml += `<div class="worker-badge ${isMe ? 'my-badge' : ''}" ${clickAction}><div class="worker-icon">${displayName.charAt(0)}</div>${displayName} ${adminBtn}</div>`;
@@ -4294,7 +4321,7 @@ function submitReport(isNoComment) {
 
             if (reserveWorkers.length > 0) {
                 daysHtml += `<div class="conflict-section"><div class="conflict-title">В резерве (ждут места):</div><div class="workers-container">`;
-                reserveWorkers.forEach(worker => { let rn = escapeHtml(worker.replace(/_/g, ' ')); daysHtml += `<div class="worker-badge conflict"><div class="worker-icon conflict">${rn.charAt(0)}</div>${rn}</div>`; });                daysHtml += `</div></div>`;
+                reserveWorkers.forEach(worker => { let rn = escapeHtml(nameWithId(worker)); daysHtml += `<div class="worker-badge conflict"><div class="worker-icon conflict">${rn.charAt(0)}</div>${rn}</div>`; });                daysHtml += `</div></div>`;
             }
             daysHtml += `</div>`;
         }
@@ -4388,7 +4415,7 @@ function submitReport(isNoComment) {
 
             html += `<div style="padding: 16px; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; background: #f8f9fa; border: 1px solid #ced4da; border-radius: 8px;">
                         <div style="width: 100%; display: flex; justify-content: space-between;">
-                            <b style="font-size: 16px;">${escapeHtml(emp.firstName)} ${escapeHtml(emp.lastName)}</b>                            <span>${emp.role === 'admin' ? '⭐ (Админ)' : ''}</span>
+                            <b style="font-size: 16px;">${escapeHtml(nameWithId(key, emp.firstName + ' ' + emp.lastName))}</b>                            <span>${emp.role === 'admin' ? '⭐ (Админ)' : ''}</span>
                         </div>
                         <span style="font-size:12px; color:${verColor}; font-weight:bold; margin-top: 4px;">📱 Версия: ${ver}</span>
                         ${penaltyBadge}
@@ -4457,7 +4484,7 @@ function submitReport(isNoComment) {
                 <details class="geo-user">
                     <summary>
                         <div class="geo-user-head">
-                            <b>${escapeHtml(u.name)}${many && u.items[0].polygon ? `<small class="geo-user-poly">${escapeHtml(u.items[0].polygon)}</small>` : ''}</b>
+                            <b>${escapeHtml(nameWithId(u.key, u.name))}${many && u.items[0].polygon ? `<small class="geo-user-poly">${escapeHtml(u.items[0].polygon)}</small>` : ''}</b>
                             <span class="geo-user-meta">${u.count} ${geoPlural(u.count, 'сбой', 'сбоя', 'сбоев')} · ${geoDur(u.sec)}</span>
                         </div>
                         ${geoTimeline(u.items)}
@@ -4659,7 +4686,7 @@ function submitReport(isNoComment) {
         return `<div class="geo-top">${rows.map((r, i) => `
             <div class="geo-top-row${i < 3 ? ' podium' : ''}${r.key === highlightKey ? ' me' : ''}" style="--w:${(r.count / max * 100).toFixed(1)}%; --i:${i};">
                 <span class="geo-top-place">${medals[i] || (i + 1)}</span>
-                <span class="geo-top-name">${escapeHtml(r.name)}${r.key === highlightKey ? ' (вы)' : ''}${r.polygon ? `<small class="geo-user-poly">${escapeHtml(r.polygon)}</small>` : ''}</span>
+                <span class="geo-top-name">${escapeHtml(nameWithId(r.key, r.name))}${r.key === highlightKey ? ' (вы)' : ''}${r.polygon ? `<small class="geo-user-poly">${escapeHtml(r.polygon)}</small>` : ''}</span>
                 <span class="geo-top-val"><b>${r.count}</b> · ${geoDur(r.sec)}</span>
             </div>`).join('')}</div>`;
     }
@@ -6706,20 +6733,25 @@ function submitReport(isNoComment) {
             </div>
 
             <div class="gp-sub">Отдают смены</div>
-            ${gives.length ? gives.map(o => `<div class="mk-row"><span><b>${dayL(o.date)}</b><small>${escapeHtml(o.poly)} · ${escapeHtml(o.name || '')}</small></span>
-                <button class="gp-btn" style="margin:0; width:auto;" onclick="takeShift('${o.id}')">Взять</button></div>`).join('')
+            ${gives.length ? gives.map(o => `<div class="mk-row"><span><b>${dayL(o.date)}</b><small>${escapeHtml(o.poly)} · ${escapeHtml(nameWithId(o.userKey, o.name, o.courierId))}</small></span>
+                <span class="mk-btns">${chatBtn(o.id, me)}<button class="gp-btn" style="margin:0; width:auto;" onclick="takeShift('${o.id}')">Взять</button></span></div>`).join('')
                 : `<div class="gp-help">${myMarketPolys().length ? 'Пока никто не отдаёт смены на ваших полигонах.' : 'Отметьте полигоны выше — здесь появятся смены, которые отдают.'}</div>`}
 
-            ${wants.length ? `<div class="gp-sub">Готовы выйти в ваши дни</div>${wants.map(o => `<div class="mk-row"><span><b>${dayL(o.date)}</b><small>${escapeHtml(o.name || '')} хочет взять смену</small></span>
-                <button class="gp-btn q-ghost" style="margin:0; width:auto;" onclick="giveToWant('${o.id}')">Отдать ему</button></div>`).join('')}` : ''}
+            ${wants.length ? `<div class="gp-sub">Готовы выйти в ваши дни</div>${wants.map(o => `<div class="mk-row"><span><b>${dayL(o.date)}</b><small>${escapeHtml(nameWithId(o.userKey, o.name, o.courierId))} хочет взять смену</small></span>
+                <span class="mk-btns">${chatBtn(o.id, me)}<button class="gp-btn q-ghost" style="margin:0; width:auto;" onclick="giveToWant('${o.id}')">Отдать ему</button></span></div>`).join('')}` : ''}
 
-            ${mine.length ? `<div class="gp-sub">Мои объявления</div>${mine.map(o => `<div class="mk-row"><span><b>${dayL(o.date)}</b><small>${o.type === 'give' ? 'Отдаю смену · ' + escapeHtml(o.poly) : 'Могу выйти · ' + escapeHtml((o.polys || []).join(', '))}</small></span>
+            ${mine.length ? `<div class="gp-sub">Мои объявления</div>${mine.map(o => `<div class="mk-row"><span><b>${dayL(o.date)}</b><small>${o.type === 'give' ? 'Отдаю смену · ' + escapeHtml(o.poly) : 'Могу выйти · ' + escapeHtml((o.polys || []).join(', '))}</small>
+                ${threadsForOffer(o.id).map(t => `<button class="mk-thread${chatUnread(t.thread) ? ' unread' : ''}" onclick="openChat('${o.id}', ${escapeHtml(JSON.stringify(t.peer))})">💬 ${escapeHtml(t.name || t.peer)}${chatUnread(t.thread) ? ' · новое' : ''}</button>`).join('')}</span>
                 <button class="gp-textbtn" onclick="closeOffer('${o.id}')">Снять</button></div>`).join('')}` : ''}
 
             ${taken.length ? `<div class="gp-sub">Договорились</div>${taken.map(o => {
                 let iTook = o.takenBy === me;
                 return `<div class="mk-row done"><span><b>${dayL(o.date)}</b><small>${iTook ? `Вы работаете на «${escapeHtml(o.poly)}» вместо ${escapeHtml(o.name || '')}` : `Вашу смену взял(а) ${escapeHtml(o.takenName || '')}`}</small></span><span>✅</span></div>`;
             }).join('')}` : ''}`;
+    }
+    function chatBtn(offerId, me) {
+        let t = `${offerId}__${me}`;
+        return `<button class="gp-textbtn mk-chat${chatUnread(t) ? ' unread' : ''}" onclick="openChat('${offerId}', ${escapeHtml(JSON.stringify(me))})" aria-label="Написать">💬${chatUnread(t) ? '<i></i>' : ''}</button>`;
     }
     function saveMarket(upd) {
         return db.ref(`users_schedules/${myUserKey()}/market`).update(upd).then(syncMarketNative).catch(e => showToast('Не удалось: ' + e.message, 'red'));
@@ -6731,7 +6763,7 @@ function submitReport(isNoComment) {
         let date = document.getElementById('mkGiveDate').value;
         if (!date) return;
         if (marketOffers(o => o.userKey === myUserKey() && o.date === date && o.type === 'give' && o.status === 'open').length) { showToast('Эта смена уже выставлена', 'blue'); return; }
-        db.ref('shift_market').push({ type: 'give', poly: currentUser.polygon, date, userKey: myUserKey(), name: `${currentUser.firstName} ${currentUser.lastName}`,
+        db.ref('shift_market').push({ type: 'give', poly: currentUser.polygon, date, userKey: myUserKey(), name: `${currentUser.firstName} ${currentUser.lastName}`, courierId: courierIdOf(myUserKey()) || null,
                                       status: 'open', createdAt: firebase.database.ServerValue.TIMESTAMP })
             .then(() => showToast('Смена выставлена — её увидят те, кто готов работать на вашем полигоне', 'green'));
     }
@@ -6740,7 +6772,7 @@ function submitReport(isNoComment) {
         let polys = myMarketPolys();
         if (!date) return;
         if (!polys.length) { showToast('Сначала отметьте полигоны, где готовы работать', 'blue'); return; }
-        db.ref('shift_market').push({ type: 'want', polys, date, userKey: myUserKey(), name: `${currentUser.firstName} ${currentUser.lastName}`,
+        db.ref('shift_market').push({ type: 'want', polys, date, userKey: myUserKey(), name: `${currentUser.firstName} ${currentUser.lastName}`, courierId: courierIdOf(myUserKey()) || null,
                                       status: 'open', createdAt: firebase.database.ServerValue.TIMESTAMP })
             .then(() => showToast('Готово — у кого смена в этот день на этих полигонах, увидят вас', 'green'));
     }
@@ -6819,9 +6851,10 @@ function submitReport(isNoComment) {
         let box = document.getElementById('marketCard');
         if (!box) { host.insertAdjacentHTML('beforeend', '<div id="marketCard" class="card hc" style="display:none;"></div>'); box = document.getElementById('marketCard'); }
         let n = marketOffers(relevantGive).length + marketOffers(relevantWant).length;
-        if (!n) { box.style.display = 'none'; return; }
+        let unread = unreadChats();
+        if (!n && !unread) { box.style.display = 'none'; return; }
         box.style.display = '';
-        box.innerHTML = `<div class="hc-row" onclick="switchTab('market')"><span class="hc-ico">🔄</span><span><b>Обмен сменами: ${n} ${geoPlural(n, 'предложение', 'предложения', 'предложений')}</b><small>Отдают смены или готовы выйти в ваш день</small></span>
+        box.innerHTML = `<div class="hc-row" onclick="switchTab('market')"><span class="hc-ico">🔄</span><span><b>Обмен сменами${n ? `: ${n} ${geoPlural(n, 'предложение', 'предложения', 'предложений')}` : ''}</b><small>${unread ? `💬 Новых сообщений: ${unread}` : 'Отдают смены или готовы выйти в ваш день'}</small></span>
             <button class="gp-textbtn" style="color: var(--gp-primary);">Открыть</button></div>`;
     }
     // Телефону — где человек готов работать, чтобы присылать уведомления, даже когда приложение закрыто
@@ -6829,6 +6862,97 @@ function submitReport(isNoComment) {
         if (!(window.AndroidApp && window.AndroidApp.setMarketPrefs)) return;
         let m = myMarket();
         try { window.AndroidApp.setMarketPrefs(JSON.stringify(myMarketPolys()), currentUser.polygon || '', myUserKey(), m.notify !== false, JSON.stringify(myShiftDates())); } catch (e) {}
+    }
+
+    // ---------- ID КУРЬЕРА: курьер вписывает свой рабочий номер, он показывается в скобках рядом с именем ----------
+    function courierIdOf(key) { let u = (globalUsersData || {})[key]; return u && u.courierId ? String(u.courierId) : ''; }
+    function nameWithId(key, name, idFallback) {
+        name = name || String(key || '').replace(/_/g, ' ');
+        let id = courierIdOf(key) || idFallback || '';
+        return id ? `${name} (${id})` : name;
+    }
+    function saveCourierId() {
+        let v = (document.getElementById('stCourierId').value || '').trim().replace(/\s+/g, '').slice(0, 20);
+        if (v && !/^[0-9A-Za-zА-Яа-я_-]+$/.test(v)) { showToast('ID — только цифры и буквы', 'red'); return; }
+        db.ref(`users_schedules/${myUserKey()}/courierId`).set(v || null)
+            .then(() => showToast(v ? `ID сохранён: ${v}` : 'ID убран', 'green'))
+            .catch(e => showToast('Не удалось: ' + e.message, 'red'));
+    }
+
+    // ---------- ЧАТ ПО ОБМЕНУ СМЕНОЙ ----------
+    // shift_chats/<offerId>/<peerKey>/<msgId> = { from, name, text, at } — переписка автора объявления и одного откликнувшегося (peerKey).
+    // chat_index/<userKey>/<offerId>__<peerKey> = { at, from, name, text, offerId, peer } — последнее сообщение для получателя:
+    // по нему считаются непрочитанные и телефон присылает уведомление, даже когда приложение закрыто.
+    let chatIndex = {}, chatOpen = null, chatRef = null, chatCb = null;
+    function listenChatIndex() {
+        attachListener(`chat_index/${myUserKey()}`, 'value', snap => {
+            chatIndex = snap.val() || {};
+            if (currentTabName === 'market') renderMarket();
+            renderMarketCard();
+        });
+    }
+    function chatSeenAt(thread) { try { return +localStorage.getItem('chatSeen_' + thread) || 0; } catch (e) { return 0; } }
+    function chatUnread(thread) { let e = chatIndex[thread]; return !!(e && e.from !== myUserKey() && e.at > chatSeenAt(thread)); }
+    function unreadChats() { return Object.keys(chatIndex).filter(chatUnread).length; }
+    // Переписки по моему объявлению: кто мне писал
+    function threadsForOffer(offerId) {
+        return Object.entries(chatIndex).filter(([t, e]) => e && e.offerId === offerId).map(([t, e]) => Object.assign({ thread: t }, e));
+    }
+    function openChat(offerId, peerKey) {
+        let o = marketData[offerId];
+        if (!o) return;
+        let me = myUserKey();
+        let otherKey = o.userKey === me ? peerKey : o.userKey;
+        let otherName = o.userKey === me ? ((chatIndex[`${offerId}__${peerKey}`] || {}).name || peerKey.replace(/_/g, ' ')) : nameWithId(o.userKey, o.name, o.courierId);
+        chatOpen = { offerId, peerKey, otherKey, otherName, thread: `${offerId}__${peerKey}` };
+        let m = document.getElementById('chatModal');
+        if (!m) {
+            document.body.insertAdjacentHTML('beforeend', `<div id="chatModal" class="modal-overlay" style="z-index:3300;" onclick="if(event.target===this) closeChat()">
+                <div class="modal-content ch-box" role="dialog" aria-labelledby="chTitle">
+                    <div class="ch-head"><div><div class="modal-title" id="chTitle" style="margin:0;"></div><div class="ch-sub" id="chSub"></div></div>
+                        <button class="bk-x" style="background:#E2E8F0; color:#0F172A;" onclick="closeChat()" aria-label="Закрыть">✕</button></div>
+                    <div class="ch-list" id="chList"></div>
+                    <div class="ch-input"><input type="text" id="chText" class="gp-input" maxlength="500" placeholder="Сообщение" enterkeyhint="send" onkeydown="if(event.key==='Enter') sendChat()">
+                        <button class="gp-btn" style="margin:0; width:auto;" onclick="sendChat()">Отправить</button></div>
+                </div></div>`);
+            m = document.getElementById('chatModal');
+        }
+        document.getElementById('chTitle').textContent = otherName;
+        document.getElementById('chSub').textContent = `${o.type === 'give' ? 'Отдаёт смену' : 'Может выйти'} · ${geoDayLabel(o.date)}${o.poly ? ' · ' + o.poly : ''}`;
+        m.style.display = 'flex';
+        if (chatRef) chatRef.off('value', chatCb);
+        chatRef = db.ref(`shift_chats/${offerId}/${peerKey}`);
+        chatCb = snap => {
+            let msgs = Object.values(snap.val() || {}).sort((a, b) => (a.at || 0) - (b.at || 0));
+            let list = document.getElementById('chList');
+            list.innerHTML = msgs.length ? msgs.map(x => `<div class="ch-msg${x.from === me ? ' mine' : ''}"><div>${escapeHtml(x.text)}</div><small>${formatBlockTime(x.at)}</small></div>`).join('')
+                : '<div class="gp-help" style="text-align:center; padding: 20px 0;">Напишите, чтобы договориться о смене</div>';
+            list.scrollTop = list.scrollHeight;
+            try { localStorage.setItem('chatSeen_' + chatOpen.thread, String(Date.now())); } catch (e) {}
+            renderMarketCard();
+        };
+        chatRef.on('value', chatCb);
+        setTimeout(() => document.getElementById('chText').focus(), 100);
+    }
+    function closeChat() {
+        if (chatRef) { chatRef.off('value', chatCb); chatRef = null; }
+        chatOpen = null;
+        let m = document.getElementById('chatModal'); if (m) m.style.display = 'none';
+        if (currentTabName === 'market') renderMarket();
+    }
+    function sendChat() {
+        if (!chatOpen) return;
+        let input = document.getElementById('chText');
+        let text = input.value.trim();
+        if (!text) return;
+        let me = myUserKey(), myName = nameWithId(me, `${currentUser.firstName} ${currentUser.lastName}`);
+        let TS = firebase.database.ServerValue.TIMESTAMP;
+        let c = chatOpen;
+        input.value = '';
+        db.ref(`shift_chats/${c.offerId}/${c.peerKey}`).push({ from: me, name: myName, text, at: TS })
+            .then(() => db.ref(`chat_index/${c.otherKey}/${c.thread}`).set({ at: TS, from: me, name: myName, text: text.slice(0, 120), offerId: c.offerId, peer: c.peerKey }))
+            .then(() => db.ref(`chat_index/${me}/${c.thread}`).update({ at: TS, from: me, offerId: c.offerId, peer: c.peerKey, name: c.otherName, text: text.slice(0, 120) }))
+            .catch(e => showToast('Не отправилось: ' + e.message, 'red'));
     }
 
     // =====================================================================
@@ -7039,20 +7163,20 @@ function submitReport(isNoComment) {
             ${isAfterDayEnd() ? '<button class="gp-btn" onclick="joinQueue()">Встать в очередь</button>' : ''}`;
         else if (mine.status === 'paused') mineBox.innerHTML = `<div class="q-me paused"><b>Вы на паузе</b><span>${mine.pausedBy ? 'Поставил: ' + escapeHtml(mine.pausedBy) : 'В очереди вас не видно'}</span></div>
             <div class="q-btns"><button class="gp-btn" onclick="setQueueStatus(myUserKey(), 'active')">Вернуться в очередь</button><button class="gp-btn q-ghost" onclick="leaveQueue(true)">Выйти</button></div>`;
-        else mineBox.innerHTML = `<div class="q-me"><b>${pos ? `Вы ${pos}-й` : 'Вы в очереди'}</b><span>${pos > 1 ? 'Перед вами: ' + escapeHtml(q[pos - 2].name || '') : (pos === 1 ? 'Следующий заказ — ваш' : '')}</span></div>
+        else mineBox.innerHTML = `<div class="q-me"><b>${pos ? `Вы ${pos}-й` : 'Вы в очереди'}</b><span>${pos > 1 ? 'Перед вами: ' + escapeHtml(nameWithId(q[pos - 2].key, q[pos - 2].name)) : (pos === 1 ? 'Следующий заказ — ваш' : '')}</span></div>
             <button class="gp-btn" onclick="markOrderManually()">Выпал заказ</button>
             <div class="q-btns"><button class="gp-btn q-ghost" onclick="setQueueStatus(myUserKey(), 'paused')">Пауза</button><button class="gp-btn q-ghost" onclick="leaveQueue(true)">Выйти из очереди</button></div>`;
         let admin = isAdmin;
         list.innerHTML = q.length ? q.map((e, i) => `
             <div class="q-row${e.key === me ? ' me' : ''}">
                 <span class="q-num">${i + 1}</span>
-                <span class="q-name">${escapeHtml(e.name || e.key.replace(/_/g, ' '))}${e.key === me ? ' (вы)' : ''}</span>
+                <span class="q-name">${escapeHtml(nameWithId(e.key, e.name))}${e.key === me ? ' (вы)' : ''}</span>
                 <span class="q-sub">${!started ? 'Ожидает старта' : (e.lastOrderAt ? 'заказ в ' + queueTime(e.lastOrderAt) : 'ещё без заказов')}${e.orders ? ' · ' + e.orders + ' ' + geoPlural(e.orders, 'заказ', 'заказа', 'заказов') : ''}</span>
                 ${admin && e.key !== me ? `<span class="q-admin"><button class="gp-textbtn" style="color: var(--gp-warn);" onclick="setQueueStatus(${escapeHtml(JSON.stringify(e.key))}, 'paused', true)">Пауза</button><button class="gp-textbtn" onclick="removeFromQueue(${escapeHtml(JSON.stringify(e.key))})">Снять</button></span>` : ''}
             </div>`).join('') : '<div class="gp-help">В очереди пока никого.</div>';
         let paused = open ? Object.entries(queueData).filter(([k, v]) => !k.startsWith('_') && v && v.status === 'paused') : [];
         pausedBox.innerHTML = paused.length ? `<div class="gp-sub">На паузе</div><div class="q-list">${paused.map(([k, v]) => `
-            <div class="q-row paused"><span class="q-num">⏸</span><span class="q-name">${escapeHtml(v.name || k)}</span><span class="q-sub">${v.pausedBy ? 'поставил ' + escapeHtml(v.pausedBy) : 'сам'}</span>
+            <div class="q-row paused"><span class="q-num">⏸</span><span class="q-name">${escapeHtml(nameWithId(k, v.name))}</span><span class="q-sub">${v.pausedBy ? 'поставил ' + escapeHtml(v.pausedBy) : 'сам'}</span>
             ${admin ? `<span class="q-admin"><button class="gp-textbtn" style="color: var(--gp-success);" onclick="setQueueStatus(${escapeHtml(JSON.stringify(k))}, 'active', true)">Вернуть</button><button class="gp-textbtn" onclick="removeFromQueue(${escapeHtml(JSON.stringify(k))})">Снять</button></span>` : ''}</div>`).join('')}</div>` : '';
     }
 
@@ -7391,6 +7515,8 @@ function submitReport(isNoComment) {
     function renderSettings() {
         let sw = document.getElementById('stReminders');
         if (!sw) return;
+        let cid = document.getElementById('stCourierId');
+        if (cid && document.activeElement !== cid) cid.value = courierIdOf(myUserKey());
         let on = true;
         try { on = window.AndroidApp && window.AndroidApp.getAppRemindersEnabled ? window.AndroidApp.getAppRemindersEnabled() : localStorage.getItem('appReminders') !== 'off'; } catch (e) {}
         sw.checked = on;
