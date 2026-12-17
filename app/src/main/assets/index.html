@@ -492,6 +492,9 @@ html[data-theme="dark"] .ch-head, html[data-theme="dark"] .ch-input { border-col
 html[data-theme="dark"] .ch-msg { background: #1E293B; color: #E5E7EB; }
 html[data-theme="dark"] .ch-msg.mine { background: #2563EB; color: #fff; }
 html[data-theme="dark"] .mk-thread { background: #111A2E; border-color: #334155; color: #E5E7EB; }
+/* Очередь: у кого не включён доступ к уведомлениям */
+.q-warn { color: #B45309; font-weight: 700; }
+html[data-theme="dark"] .q-warn { color: #FBBF24; }
 /* Правила планирования */
 .pr-num { display: grid; grid-template-columns: 1fr 90px; gap: 6px 10px; align-items: center; padding: 6px 2px 12px; font-size: 14px; }
 .pr-num small { grid-column: 1 / -1; color: #64748B; font-size: 12px; }
@@ -7092,6 +7095,7 @@ function submitReport(isNoComment) {
         let me = myQueueEntry();
         let k = myUserKey();
         let upd = { [`${k}/name`]: `${currentUser.firstName} ${currentUser.lastName}`, [`${k}/status`]: 'active', [`${k}/queueTs`]: TS, [`${k}/pausedBy`]: null,
+                    [`${k}/notifAccess`]: notifAccessNow(),
                     [`_removed/${k}`]: null }; // сам встал — снятие админом больше не действует
         if (!me) upd[`${k}/joinedAt`] = TS;
         try { localStorage.removeItem('queueLeftDay'); } catch (e) {}
@@ -7106,6 +7110,19 @@ function submitReport(isNoComment) {
     // Ошибка «на полигоне один есть, а в очереди его нет»: очередь раньше пополнялась только в момент
     // нажатия «Я на линии». Кто встал на линию до 09:00, до обновления или с выключенной очередью — в неё не попадал.
     // Теперь: на линии + очередь открыта + записи нет — ставим сами (если человек не вышел сам и его не снял админ).
+    // Есть ли у телефона доступ к уведомлениям — без него заказы не двигают курьера в очереди
+    function notifAccessNow() {
+        try { return window.AndroidApp && window.AndroidApp.isNotificationAccessGranted ? !!window.AndroidApp.isNotificationAccessGranted() : null; } catch (e) { return null; }
+    }
+    // Раз в минуту и при возврате в приложение сверяем отметку в очереди с телефоном
+    function syncNotifAccessFlag() {
+        let me = myQueueEntry(), a = notifAccessNow();
+        if (!me || a === null || me.notifAccess === a) return;
+        db.ref(`${queuePath()}/${myUserKey()}/notifAccess`).set(a).catch(() => {});
+    }
+    setInterval(() => { if (currentUser.firstName) syncNotifAccessFlag(); }, 60000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && currentUser.firstName) syncNotifAccessFlag(); });
+
     function maybeAutoJoinQueue() {
         if (!currentUser.firstName || !isOnShift || !queueLoaded || myQueueEntry()) return;
         if (queueListenerDay !== getTodayDateStr() || !queueOpenNow() || queueAccess() !== 'ok') return;
@@ -7171,7 +7188,7 @@ function submitReport(isNoComment) {
             <div class="q-row${e.key === me ? ' me' : ''}">
                 <span class="q-num">${i + 1}</span>
                 <span class="q-name">${escapeHtml(nameWithId(e.key, e.name))}${e.key === me ? ' (вы)' : ''}</span>
-                <span class="q-sub">${!started ? 'Ожидает старта' : (e.lastOrderAt ? 'заказ в ' + queueTime(e.lastOrderAt) : 'ещё без заказов')}${e.orders ? ' · ' + e.orders + ' ' + geoPlural(e.orders, 'заказ', 'заказа', 'заказов') : ''}</span>
+                <span class="q-sub">${admin && e.notifAccess === false ? '<b class="q-warn">⚠️ нет доступа к уведомлениям</b> · ' : ''}${!started ? 'Ожидает старта' : (e.lastOrderAt ? 'заказ в ' + queueTime(e.lastOrderAt) : 'ещё без заказов')}${e.orders ? ' · ' + e.orders + ' ' + geoPlural(e.orders, 'заказ', 'заказа', 'заказов') : ''}</span>
                 ${admin && e.key !== me ? `<span class="q-admin"><button class="gp-textbtn" style="color: var(--gp-warn);" onclick="setQueueStatus(${escapeHtml(JSON.stringify(e.key))}, 'paused', true)">Пауза</button><button class="gp-textbtn" onclick="removeFromQueue(${escapeHtml(JSON.stringify(e.key))})">Снять</button></span>` : ''}
             </div>`).join('') : '<div class="gp-help">В очереди пока никого.</div>';
         let paused = open ? Object.entries(queueData).filter(([k, v]) => !k.startsWith('_') && v && v.status === 'paused') : [];

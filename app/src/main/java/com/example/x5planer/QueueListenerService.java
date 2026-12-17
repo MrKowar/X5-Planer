@@ -80,7 +80,11 @@ public class QueueListenerService extends NotificationListenerService {
     // ---------- Новый заказ из курьерского приложения ----------
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
-        if (sbn == null || !X5_PACKAGE.equals(sbn.getPackageName())) return;
+        if (sbn == null) return;
+        // Тестовый режим для проверки с компьютера: флаг ставится только через adb (run-as), у курьеров его нет
+        boolean shellTest = "com.android.shell".equals(sbn.getPackageName())
+                && getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("shell_test", false);
+        if (!shellTest && !X5_PACKAGE.equals(sbn.getPackageName())) return;
         Bundle ex = sbn.getNotification().extras;
         if (ex == null) return;
         String all = String.valueOf(ex.getCharSequence(Notification.EXTRA_TITLE)) + " "
