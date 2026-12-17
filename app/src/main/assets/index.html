@@ -873,6 +873,77 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
 
         .toast.red { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
         .toast.red svg { stroke: #dc2626; }
+        /* === ТЁМНАЯ ТЕМА: доводка — всё должно читаться === */
+        /* «Я на линии»: контур надписи светлее и толще, чтобы её было видно на тёмном */
+        html[data-theme="dark"] .btn-neon { --text-stroke-color: #93C5FD; -webkit-text-stroke-width: 1.4px; }
+        /* Переключатели: общий тёмный фон для input перекрывал дорожку — в выключенном виде её не было видно */
+        html[data-theme="dark"] .st-switch { background: #475569 !important; }
+        html[data-theme="dark"] .st-switch:checked { background: #3B82F6 !important; }
+        html[data-theme="dark"] .switch .slider { background-color: #475569; }
+        html[data-theme="dark"] .switch input:checked + .slider { background-color: #3B82F6; }
+        /* Цветные «подсказки» на светлом фоне — тёмные версии с читаемым текстом */
+        html[data-theme="dark"] [style*="background: #e3f2fd"], html[data-theme="dark"] [style*="background: #f0f7ff"], html[data-theme="dark"] [style*="background: #EFF6FF"] { background: #172554 !important; color: #BFDBFE !important; }
+        html[data-theme="dark"] [style*="background: #fff3e0"], html[data-theme="dark"] [style*="background: #FFF7ED"], html[data-theme="dark"] [style*="background: #FFEDD5"] { background: #2A1A0E !important; color: #FDBA74 !important; }
+        html[data-theme="dark"] [style*="background: #e8f5e9"], html[data-theme="dark"] [style*="background: #dcfce7"], html[data-theme="dark"] [style*="background: #ECFDF5"] { background: #0D2A17 !important; color: #86EFAC !important; }
+        html[data-theme="dark"] [style*="background: #ffebee"], html[data-theme="dark"] [style*="background: #fee2e2"], html[data-theme="dark"] [style*="background: #FEF2F2"], html[data-theme="dark"] [style*="background:#fdecea"] { background: #3B0D0D !important; color: #FCA5A5 !important; border-color: #7F1D1D !important; }
+        html[data-theme="dark"] [style*="background: #f3e5f5"], html[data-theme="dark"] [style*="background: #faf5ff"] { background: #2E1065 !important; border-color: #6D28D9 !important; }
+        html[data-theme="dark"] [style*="background: #F8FAFC"], html[data-theme="dark"] [style*="background: #f8fafc"], html[data-theme="dark"] [style*="background: #F1F5F9"], html[data-theme="dark"] [style*="background: #eef2f6"] { background: #16213A !important; }
+        html[data-theme="dark"] [style*="color: #6b46c1"], html[data-theme="dark"] [style*="color: #553c9a"], html[data-theme="dark"] [style*="color: #6a1b9a"] { color: #C4B5FD !important; }
+        html[data-theme="dark"] [style*="color: #2e7d32"], html[data-theme="dark"] [style*="color:#2e7d32"] { color: #86EFAC !important; }
+        html[data-theme="dark"] [style*="color: #b71c1c"], html[data-theme="dark"] [style*="color:#b71c1c"], html[data-theme="dark"] [style*="color: var(--danger)"] { color: #FCA5A5 !important; }
+        html[data-theme="dark"] [style*="color: #777"], html[data-theme="dark"] [style*="color:#777"], html[data-theme="dark"] [style*="color: #aaa"] { color: #94A3B8 !important; }
+        html[data-theme="dark"] [style*="border: 1px solid #f5c2c7"], html[data-theme="dark"] [style*="border:1px solid #f5c2c7"] { border-color: #7F1D1D !important; }
+        html[data-theme="dark"] h3, html[data-theme="dark"] h4 { color: #F1F5F9; }
+        html[data-theme="dark"] .gp-help, html[data-theme="dark"] .gp-sub { color: #94A3B8; }
+        /* Поддержка автора */
+        html[data-theme="dark"] .sub-seg { background: #0F172A; }
+        html[data-theme="dark"] .sub-seg button { color: #94A3B8; }
+        html[data-theme="dark"] .sub-seg button[aria-selected="true"] { background: #1E293B; color: #93C5FD; box-shadow: none; }
+        html[data-theme="dark"] .sub-price b { color: #F1F5F9; }
+        html[data-theme="dark"] .sub-state.on { background: #0D2A17; color: #86EFAC; }
+        html[data-theme="dark"] .sub-state.off { background: #16213A; color: #CBD5E1; border-color: #1F2A44; }
+        html[data-theme="dark"] .sub-list li i { background: #172554; color: #93C5FD; }
+        html[data-theme="dark"] .sub-list li small { color: #94A3B8; }
+        html[data-theme="dark"] .sub-paytext { background: #2A2108; color: #FDE68A; }
+        html[data-theme="dark"] .sub-dev, html[data-theme="dark"] .lf-badge { background: #431407; color: #FDBA74; }
+        html[data-theme="dark"] .sub-admin { border-top-color: #1F2A44; }
+        /* Голосование за обновления, тестеры, правила */
+        html[data-theme="dark"] .up-opt { background: #111A2E; border-color: #1F2A44; color: #E5E7EB; }
+        html[data-theme="dark"] .up-opt .up-fill { background: #172554; }
+        html[data-theme="dark"] .up-opt b { color: #93C5FD; }
+        html[data-theme="dark"] .up-opt.mine { border-color: #3B82F6; }
+        html[data-theme="dark"] .tst-row, html[data-theme="dark"] .mk-row, html[data-theme="dark"] .imp-log-row { border-color: #1F2A44; }
+        html[data-theme="dark"] .tst-row small, html[data-theme="dark"] .mk-row small, html[data-theme="dark"] .pr-num small { color: #94A3B8; }
+        html[data-theme="dark"] .geo-polysel { background: #0F172A !important; color: #E5E7EB; border-color: #334155 !important; }
+        html[data-theme="dark"] .geo-user-poly { color: #94A3B8; }
+        /* Выгода */
+        html[data-theme="dark"] .bf-today { background: #0D2A17; color: #86EFAC; }
+        html[data-theme="dark"] .bf-pay { border-color: #1F2A44; }
+        html[data-theme="dark"] .bf-pay-note { color: #CBD5E1; }
+        html[data-theme="dark"] .bf-col span { color: #94A3B8; }
+        html[data-theme="dark"] .bf-col b { color: #6EE7B7; }
+        /* Обмен сменами */
+        html[data-theme="dark"] .mk-chip { background: #111A2E; border-color: #334155; color: #CBD5E1; }
+        html[data-theme="dark"] .mk-chip.on { background: #172554; border-color: #3B82F6; color: #BFDBFE; }
+        html[data-theme="dark"] .mk-box { border-color: #1F2A44; }
+        html[data-theme="dark"] .mk-row.done { color: #86EFAC; }
+        /* Импульс */
+        html[data-theme="dark"] .imp-log { border-color: #1F2A44; }
+        html[data-theme="dark"] .imp-log-row.total { background: #16213A; }
+        html[data-theme="dark"] .imp-log-row.total b { color: #F1F5F9; }
+        html[data-theme="dark"] .imp-log-row.base, html[data-theme="dark"] .imp-log-row.base b { color: #94A3B8; }
+        /* Инструкция по очереди */
+        html[data-theme="dark"] .qa-ok { background: #0D2A17; color: #86EFAC; }
+        html[data-theme="dark"] .qa-off { background: #3B0D0D; color: #FCA5A5; }
+        html[data-theme="dark"] .qa-note { background: #2A1A0E; color: #FDBA74; }
+        html[data-theme="dark"] .qa-sub, html[data-theme="dark"] .qa-how ul { color: #CBD5E1; }
+        html[data-theme="dark"] .qa-brand { background: #16213A; }
+        html[data-theme="dark"] .qa-how { border-color: #1F2A44; }
+        html[data-theme="dark"] .qa-guide .gp-btn.q-ghost { background: #172554; color: #BFDBFE; }
+        /* Плашка блокировки */
+        html[data-theme="dark"] .lf-ico { background: #172554; color: #93C5FD; }
+        html[data-theme="dark"] .lf-overlay.lf-test .lf-ico { background: #431407; color: #FDBA74; }
+        html[data-theme="dark"] .lf-overlay.lf-block .lf-ico { background: #3B0D0D; color: #FCA5A5; }
     </style>
 </head>
 <body>
