@@ -224,7 +224,7 @@ public class GeoTrackingService extends Service {
         if (!canNotify) return;
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, MainActivity.CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_dialog_map)
-                .setContentTitle("X5 Planer · Гео+")
+                .setContentTitle("На линии · Гео+")
                 .setContentText(text)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -264,7 +264,7 @@ public class GeoTrackingService extends Service {
         if (!canNotify) return;
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, MainActivity.CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-                .setContentTitle("X5 Planer")
+                .setContentTitle("На линии")
                 .setContentText("🏁 20:10 — рабочий день окончен, вы вышли с линии")
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true);
@@ -654,7 +654,7 @@ public class GeoTrackingService extends Service {
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, SERVICE_CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-                .setContentTitle("X5 Planer")
+                .setContentTitle("На линии")
                 .setContentText(text)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setOnlyAlertOnce(true)
@@ -684,7 +684,7 @@ public class GeoTrackingService extends Service {
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, MainActivity.CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                .setContentTitle("X5 Planer")
+                .setContentTitle("На линии")
                 .setContentText("⚠️ Вы покинули рабочую зону или произошел сбой GPS")
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true);
@@ -704,7 +704,7 @@ public class GeoTrackingService extends Service {
     private Notification buildServiceNotification() {
         return new NotificationCompat.Builder(this, SERVICE_CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-                .setContentTitle("X5 Planer")
+                .setContentTitle("На линии")
                 .setContentText("Отслеживание вашего местоположения на смене")
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setOngoing(true)

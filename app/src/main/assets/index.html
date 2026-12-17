@@ -445,6 +445,30 @@
 .bk-nav button[aria-disabled="true"] { opacity: .35; cursor: default; }
 .bk-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .bk-skip { margin-top: 10px; background: none; border: 0; color: #d4d4d8; font-size: 13px; text-decoration: underline; cursor: pointer; }
+/* Выгода */
+.bf-hero { padding: 16px; border-radius: 16px; background: linear-gradient(140deg, #064e3b, #059669); color: #ecfdf5; display: grid; gap: 4px; }
+.bf-hero span { font-size: 13px; opacity: .85; }
+.bf-hero b { font-size: 38px; line-height: 1.1; letter-spacing: -.02em; }
+.bf-hero small { font-size: 12.5px; opacity: .85; line-height: 1.4; }
+.bf-today { margin-top: 12px; padding: 12px; border-radius: 12px; background: #F0FDF4; color: #166534; font-size: 14px; }
+.bf-pay { margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px solid #E2E8F0; display: grid; gap: 8px; }
+.bf-pay-row { display: flex; justify-content: space-between; font-size: 14px; }
+.bf-pay-note { font-size: 14px; color: #334155; line-height: 1.4; }
+.bf-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 120px; align-items: end; }
+.bf-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; }
+.bf-col i { width: 70%; min-height: 3px; border-radius: 6px 6px 2px 2px; background: #10B981; }
+.bf-col b { font-size: 10px; color: #047857; }
+.bf-col span { font-size: 11px; color: #64748B; }
+/* Обмен сменами */
+.mk-polys { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.mk-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid #CBD5E1; font-size: 13px; cursor: pointer; background: #fff; }
+.mk-chip.on { border-color: #2563EB; background: #EFF6FF; color: #1D4ED8; font-weight: 700; }
+.mk-chip input { width: 16px; height: 16px; }
+.mk-actions { display: grid; gap: 10px; margin-top: 12px; }
+.mk-box { padding: 12px; border-radius: 12px; border: 1px solid #E2E8F0; display: grid; gap: 6px; }
+.mk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1px solid #EEF2F7; }
+.mk-row small { display: block; color: #64748B; font-size: 12.5px; }
+.mk-row.done { color: #166534; }
 /* Правила планирования */
 .pr-num { display: grid; grid-template-columns: 1fr 90px; gap: 6px 10px; align-items: center; padding: 6px 2px 12px; font-size: 14px; }
 .pr-num small { grid-column: 1 / -1; color: #64748B; font-size: 12px; }
@@ -907,7 +931,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
             <div class="sp-avatar online">АП</div>
             <div class="sp-head-info">
                 <div class="sp-head-name">Александр Прокопенко</div>
-                <div class="sp-head-sub">Разработчик X5 Planer · поддержка</div>
+                <div class="sp-head-sub">Разработчик На линии · поддержка</div>
             </div>
             <button class="sp-close" onclick="closeSupportChat()">✕</button>
         </div>
@@ -998,8 +1022,10 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         <button id="tabSettings" class="tab inactive" onclick="switchTab('settings')" style="display:none;">Настройки</button>
         <button id="tabPolygon" class="tab inactive" onclick="switchTab('polygon')" style="display:none;">Полигон</button>
         <button id="tabPolyRequests" class="tab inactive" onclick="switchTab('polyRequests')" style="display:none;">Админы полигонов</button>
-        <button id="tabSubscription" class="tab inactive" onclick="switchTab('subscription')" style="display:none;">Подписка</button>
+        <button id="tabSubscription" class="tab inactive" onclick="switchTab('subscription')" style="display:none;">Поддержка автора</button>
         <button id="tabUpdatePoll" class="tab inactive" onclick="switchTab('updatePoll')" style="display:none;">Что добавить?</button>
+        <button id="tabBenefit" class="tab inactive" onclick="switchTab('benefit')" style="display:none;">Выгода</button>
+        <button id="tabMarket" class="tab inactive" onclick="switchTab('market')" style="display:none;">Обмен сменами</button>
     </div>
 
     <!-- Нижняя панель: главные разделы под большим пальцем, остальное — в «Ещё» -->
@@ -1298,7 +1324,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
                 <button class="gp-textbtn" style="color: var(--gp-primary);" onclick="openChangelogBook()">Открыть</button>
             </div>
             <div class="st-row" style="cursor: default;">
-                <span><b>Доступ к уведомлениям</b><small id="stAccessText">Нужен для живой очереди: X5 Planer видит только уведомление «На вас назначен новый заказ» из «X5 Курьер».</small></span>
+                <span><b>Доступ к уведомлениям</b><small id="stAccessText">Нужен для живой очереди: На линии видит только уведомление «На вас назначен новый заказ» из курьерского приложения.</small></span>
                 <button class="gp-textbtn" style="color: var(--gp-primary);" onclick="openQueueAccessGuide()">Как включить</button>
             </div>
         </section>
@@ -1309,13 +1335,35 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         <section class="card gp-card" aria-labelledby="subTitle">
             <header class="gp-head">
                 <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h4"/></svg></span>
-                <div class="gp-head-text"><h3 id="subTitle">Подписка</h3><p id="subSubtitle">Без подписки доступно только планирование смены</p></div>
+                <div class="gp-head-text"><h3 id="subTitle">Поддержка автора</h3><p id="subSubtitle">Планирование смены — бесплатно. Поддержите автора — откроются дополнительные функции</p></div>
             </header>
             <div class="sub-seg" role="tablist" aria-label="Тариф">
-                <button type="button" role="tab" id="subSegMain" aria-selected="true" onclick="setSubView('main')">Обычная</button>
-                <button type="button" role="tab" id="subSegGeo" aria-selected="false" onclick="setSubView('geo')">Гео+</button>
+                <button type="button" role="tab" id="subSegMain" aria-selected="true" onclick="setSubView('main')">Поддержка</button>
+                <button type="button" role="tab" id="subSegGeo" aria-selected="false" onclick="setSubView('geo')">+ Гео+</button>
             </div>
             <div id="subBody"></div>
+        </section>
+    </div>
+
+    <!-- ВЫГОДА -->
+    <div id="benefitTab" style="display: none;">
+        <section class="card gp-card" aria-labelledby="bfTitle">
+            <header class="gp-head">
+                <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.1-1.6M12 6.5v1.5M12 16v1.5"/></svg></span>
+                <div class="gp-head-text"><h3 id="bfTitle">Выгода</h3><p>Сколько вы сохранили с «Поддержкой + Гео+»</p></div>
+            </header>
+            <div id="benefitBody"></div>
+        </section>
+    </div>
+
+    <!-- ОБМЕН СМЕНАМИ -->
+    <div id="marketTab" style="display: none;">
+        <section class="card gp-card" aria-labelledby="mkTitle">
+            <header class="gp-head">
+                <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span>
+                <div class="gp-head-text"><h3 id="mkTitle">Обмен сменами</h3><p>Отдать смену или выйти на другом полигоне</p></div>
+            </header>
+            <div id="marketBody"></div>
         </section>
     </div>
 
@@ -1524,7 +1572,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
 
     function startShift(skipShiftQuestion) {
         if (isShiftBlocked()) { onBlockedShiftTap(); return; }
-        if (!hasMainSub()) { openSubscription('main'); return; }
+        if (!hasGeoPlus()) { openSubscription('geo'); return; }
         if (isAfterDayEnd()) {
             // После 20:10 гео не отслеживается, но очередь работает до 21:00
             if (queueOpenNow()) { joinQueue(); showToast('После 20:10 гео не отслеживается — вы в очереди до 21:00', 'blue'); }
@@ -1595,7 +1643,8 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         let userKey = currentUser.firstName + '_' + currentUser.lastName;
         let today = getTodayDateStr();
         let inList = list => !!(list && list[today] && list[today].includes(userKey));
-        return inList(globalSchedule.approved) || inList(globalSchedule.unplanned);
+        let extra = (((globalUsersData || {})[userKey] || {}).extraShifts || {})[today];
+        return inList(globalSchedule.approved) || inList(globalSchedule.unplanned) || !!extra;
     }
 
     function askOnShiftToday() {
@@ -1733,9 +1782,9 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         ov.className = 'lf-overlay lf-' + kind + (reason.compact ? ' lf-compact' : '');
         ov.innerHTML = `<div class="lf-card" role="note">
             <div class="lf-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${LF_ICONS[kind] || LF_ICONS.pay}</svg></div>
-            <div>${reason.badge ? `<span class="lf-badge">${escapeHtml(reason.badge)}</span>` : ''}<div class="lf-title">${escapeHtml(reason.title || 'Оплатите подписку')}</div></div>
+            <div>${reason.badge ? `<span class="lf-badge">${escapeHtml(reason.badge)}</span>` : ''}<div class="lf-title">${escapeHtml(reason.title || 'Поддержите автора')}</div></div>
             ${reason.text ? `<div class="lf-text">${escapeHtml(reason.text)}</div>` : ''}
-            ${reason.button === false ? '' : `<button type="button" class="lf-btn" onclick="lfClick('${id}', event)">${escapeHtml(reason.button || 'Оформить подписку')}</button>`}
+            ${reason.button === false ? '' : `<button type="button" class="lf-btn" onclick="lfClick('${id}', event)">${escapeHtml(reason.button || 'Поддержать автора')}</button>`}
         </div>`;
         el.classList.add('lf-host');
     }
@@ -1751,7 +1800,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         if (f) f(); else switchTab('subscription');
     }
 
-    // Кнопка «Я на линии» живёт в «сцене»: на неё навешивается плашка — штраф от админа или «Оплатите подписку»
+    // Кнопка «Я на линии» живёт в «сцене»: на неё навешивается плашка — штраф от админа или «Поддержите автора»
     function initShiftLockLayer() {
         let btn = document.getElementById('startShiftBtn');
         if (!btn || document.getElementById('shiftLockWrap')) return;
@@ -1786,10 +1835,10 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
             return;
         }
         clearInterval(shiftLockTimer); shiftLockTimer = null;
-        if (currentUser.firstName && !hasMainSub()) {
-            if (isOnShift) { endShift(true); showToast('Подписка закончилась — «Я на линии» выключен', 'blue'); }
-            lockFeature(stage, { kind: 'pay', compact: true, title: 'Оплатите подписку',
-                text: `«Я на линии» входит в подписку «Обычная» — ${subPrice('main')} ₽`, button: 'Оформить подписку' });
+        if (currentUser.firstName && !hasGeoPlus()) {
+            if (isOnShift) { endShift(true); showToast('Срок поддержки закончился — «Я на линии» выключен', 'blue'); }
+            lockFeature(stage, { kind: 'pay', compact: true, title: 'Поддержите автора',
+                text: `«Я на линии» — в «Поддержке + Гео+», ${subPrice('geo')} ₽`, button: 'Подробнее', onButton: () => openSubscription('geo') });
             wrap.classList.add('locked');
             return;
         }
@@ -1904,7 +1953,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
     let rainyDays = [];
     let profitableDays = {};
     const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
-    const APP_VERSION = 28
+    const APP_VERSION = 29
     ; // Обновлена версия для вызова модалки
         function saveOfflineCache(key, data) {
         try {
@@ -2279,15 +2328,15 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
                         <header class="gp-head">
                             <span class="gp-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M16 7l3 3M14 9l2 2"/></svg></span>
                             <div class="gp-head-text">
-                                <h3 id="gpKeysTitle">Ключи подписки</h3>
-                                <p>Курьер вводит ключ в разделе «Подписка»</p>
+                                <h3 id="gpKeysTitle">Ключи поддержки</h3>
+                                <p>Курьер вводит ключ в разделе «Поддержка автора»</p>
                             </div>
                         </header>
                         <div class="gp-field" style="margin-top:0;">
                             <label id="gpTierLabel">Что открывает ключ</label>
                             <div class="gp-seg" role="group" aria-labelledby="gpTierLabel" id="geoKeyTierSeg" style="grid-template-columns: 1fr 1fr;">
-                                <button type="button" data-tier="main" aria-pressed="true" onclick="setGeoKeyTier('main')">Обычная · LIN</button>
-                                <button type="button" data-tier="geo" aria-pressed="false" onclick="setGeoKeyTier('geo')">Гео+ · GEO</button>
+                                <button type="button" data-tier="main" aria-pressed="true" onclick="setGeoKeyTier('main')">Поддержка · LIN</button>
+                                <button type="button" data-tier="geo" aria-pressed="false" onclick="setGeoKeyTier('geo')">Поддержка + Гео+ · GEO</button>
                             </div>
                         </div>
                         <div class="gp-field">
@@ -2390,6 +2439,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
             updateGeoPlusFromUsers();
             renderImpulseCard();
             syncImpulseNative();
+            syncMarketNative();
             resolveFifthShiftQueue();
         });
 
@@ -2428,7 +2478,11 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         // «Мои сбои» — у всех, включая админов: только свои сбои и опубликованный топ
         document.getElementById('tabMyGeo').style.display = 'block';
         document.getElementById('tabGeoTop').style.display = 'block'; // «Топ сбоев» — у всех, публикуют только админы
-        ['tabQueue', 'tabImpulse', 'tabSettings', 'tabSubscription', 'tabUpdatePoll'].forEach(id => document.getElementById(id).style.display = 'block');
+        ['tabQueue', 'tabImpulse', 'tabSettings', 'tabSubscription', 'tabUpdatePoll', 'tabBenefit', 'tabMarket'].forEach(id => document.getElementById(id).style.display = 'block');
+        marketListening = false; listenMarket();
+        setTimeout(() => { autoGeoTops(); if (hasGeoPlus()) loadBenefit(); syncMarketNative(); }, 15000);
+        // Открыли из уведомления «Отдают смену» — сразу на нужную вкладку
+        setTimeout(() => { try { let t = window.AndroidApp && window.AndroidApp.takeOpenTab ? window.AndroidApp.takeOpenTab() : ''; if (t) switchTab(t); } catch (e) {} }, 900);
         listenAppConfig();
         listenUpdatePoll();
         document.getElementById('tabPolygon').style.display = isAdmin ? 'block' : 'none';
@@ -2455,6 +2509,12 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
     // Здесь только изменения ЭТОЙ версии — старые пункты удаляем при каждом выпуске.
     // История версий: первая — текущая. Каждая версия — своя страница книжки.
     const CHANGELOG = [
+        { v: 29, date: '17.12', items: [
+            ['🟢', 'Теперь мы «На линии»', 'Новое название приложения. Всё остальное — на своих местах.'],
+            ['💛', 'Поддержка автора', 'Планирование — бесплатно. За поддержку: очередь и Импульс, с Гео+ — всё остальное.'],
+            ['💰', 'Выгода', 'Сколько вы сохранили: каждое возвращение гео — не потерянное место в очереди.'],
+            ['🔄', 'Обмен сменами', 'Отдайте смену или выйдите на другом полигоне — придёт уведомление.'],
+            ['🏆', 'Топ сбоев сам', 'Каждый день в 21:00 и по воскресеньям — за неделю.'] ] },
         { v: 28, date: '07.12', items: [
             ['🗓', 'Без лимитов по умолчанию', 'Мест в день и смен в неделю не ограничено. Ограничения может включить админ полигона.'],
             ['⚡', 'Импульс → заявки', 'Отмеченные рабочие дни сами попадают в заявки и встают в слот.'],
@@ -2471,12 +2531,12 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
             ['🗺', 'Границы полигонов', 'Можно заходить на соседние — они видны серым.'],
             ['🧪', 'Тестовые версии', 'Обновление сначала проверяет главный админ.'] ] },
         { v: 23, date: '03.12', items: [
-            ['💳', 'Подписки', '«Обычная» и «Гео+». Без подписки — планирование смены.'],
+            ['💛', 'Поддержка автора', 'За поддержку — дополнительные функции. Планирование смены — бесплатно.'],
             ['✋', '«Выпал заказ»', 'Кнопка в очереди, а кто на линии — встаёт в очередь сам.'],
             ['⭐', 'Что добавить?', 'Голосование за следующее обновление.'],
             ['🔐', 'Защита', 'Вход и данные защищены лучше.'] ] },
         { v: 22, date: '02.12', items: [
-            ['👥', 'Живая очередь', 'По уведомлениям «X5 Курьер»: заказ — и вы в конце.'],
+            ['👥', 'Живая очередь', 'По уведомлениям курьерского приложения: заказ — и вы в конце.'],
             ['⚡', 'Импульс', 'Волны, цель и норма заказов на день.'],
             ['⚙️', 'Настройки', 'Можно выключить напоминания.'] ] },
         { v: 21, date: '26.11', items: [
@@ -3044,7 +3104,7 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
 
     function switchTab(tab) {
         let tabs = ['personalTab', 'generalTab', 'vacationsTab', 'votingTab', 'employeesTab', 'reportsTab', 'analyticsTab', 'aiAdminTab', 'myGeoTab', 'geoTopTab',
-                    'impulseTab', 'queueTab', 'polygonTab', 'polyRequestsTab', 'settingsTab', 'subscriptionTab', 'updatePollTab'];
+                    'impulseTab', 'queueTab', 'polygonTab', 'polyRequestsTab', 'settingsTab', 'subscriptionTab', 'updatePollTab', 'benefitTab', 'marketTab'];
         if (document.getElementById('supportAdminTab')) tabs.push('supportAdminTab');
         if (document.getElementById('superadminDashboardTab')) tabs.push('superadminDashboardTab');
         tabs.forEach(t => { if(document.getElementById(t)) document.getElementById(t).style.display = 'none'; });
@@ -3071,6 +3131,8 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         if (tab === 'polyRequests') renderPolyRequests();
         if (tab === 'subscription') renderSubscription();
         if (tab === 'updatePoll') renderUpdatePoll();
+        if (tab === 'benefit') loadBenefit();
+        if (tab === 'market') renderMarket();
         if (tab !== 'myGeo') stopSkyLoop();
         applyFeatureLocks();
         updateBottomNav(tab);
@@ -3085,7 +3147,9 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
     const BOTTOM_TABS = ['personal', 'general', 'myGeo', 'geoTop'];
     const MORE_SECTIONS = [
         { title: 'Для всех', items: [
-            ['subscription', 'tabSubscription', 'Подписка', '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h4"/>'],
+            ['subscription', 'tabSubscription', 'Поддержка автора', '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h4"/>'],
+            ['benefit', 'tabBenefit', 'Выгода', '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.1-1.6M12 6.5v1.5M12 16v1.5"/>'],
+            ['market', 'tabMarket', 'Обмен сменами', '<path d="M4 8h13l-3-3M20 16H7l3 3"/>'],
             ['queue', 'tabQueue', 'Очередь', '<path d="M4 6h16M4 12h16M4 18h10"/>'],
             ['impulse', 'tabImpulse', 'Импульс', '<path d="M3 12h4l3-8 4 16 3-8h4"/>'],
             ['vacations', 'tabVacations', 'Отпуски', '<path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/>'],
@@ -4571,7 +4635,7 @@ function submitReport(isNoComment) {
     function myUserKey() { return currentUser.firstName + '_' + currentUser.lastName; }
     // ---------- ПОДПИСКИ ----------
     // «Обычная» (ключ LIN-…, users_schedules/<u>/subMain = { key, until }): «Я на линии», Мои сбои, Топ сбоев, Импульс, отчёты, аналитика.
-    // «Гео+»   (ключ GEO-…, users_schedules/<u>/geoPlus = { key, until }): всё из «Обычной» + Гео+ и живая очередь.
+    // «Гео+»   (ключ GEO-…, users_schedules/<u>/geoPlus = { key, until }): всё из «Поддержки» + Гео+ и живая очередь.
     // Без подписки — только планирование смены. Бесплатно всё — только у главного администратора.
     // Цены и текст об оплате: app_config/pricing = { main, geoExtra, payText } — меняет главный админ.
     let subMainUntil = 0, subMainExpired = false;
@@ -4645,7 +4709,7 @@ function submitReport(isNoComment) {
                 <div class="gp-teaser-blur"><div class="gp-teaser-map"></div><div class="gp-teaser-rows"><div></div><div></div></div></div>
                 <div class="gp-teaser-lock"><span><svg viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>Доступно с Гео+</span></div>
             </div>
-            ${geoPlusExpired ? '<div class="gp-expired"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Срок Гео+ закончился — продлите подписку</div>' : ''}
+            ${geoPlusExpired ? '<div class="gp-expired"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Срок Гео+ закончился — продлите поддержку</div>' : ''}
             <ul class="gp-features">
                 <li>${ico('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>')}<div><b>Спокойная проверка</b><small>Сначала перепроверка через 10 секунд, перезапуск — только если гео правда пропало</small></div></li>
                 <li>${ico('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>')}<div><b>Карта проблемных зон</b><small>Места, где у курьеров пропадало гео, и время сбоев</small></div></li>
@@ -4719,7 +4783,7 @@ function submitReport(isNoComment) {
                     else { geoPlusUntil = k.until; geoPlusExpired = false; }
                     onGeoPlusChanged();
                     renderSubscription();
-                    showToast(`${tier === 'main' ? 'Подписка «Обычная»' : 'Гео+'} включена до ${formatBlockTime(k.until)} 🎉`, 'green');
+                    showToast(`${tier === 'main' ? '«Поддержка автора»' : 'Гео+'} включена до ${formatBlockTime(k.until)} 🎉`, 'green');
                 }).catch(e => fail('Не удалось сохранить: ' + e.message));
             });
         }).catch(e => fail(/permission/i.test(e.message || '') ? 'Ключ не подошёл' : 'Нет связи с сервером — проверьте интернет и попробуйте ещё раз'));
@@ -4757,7 +4821,7 @@ function submitReport(isNoComment) {
                 <div class="gp-ticket">
                     <code>${key}</code>
                     <button class="gp-fab" onclick="copyGeoKey('${key}')" aria-label="Скопировать ключ"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
-                    <small>${geoKeyTier === 'main' ? '«Обычная» («Я на линии»)' : 'Гео+'} на ${days === 365 ? '1 год' : days + ' дн.'} · отправьте его курьеру</small>
+                    <small>${geoKeyTier === 'main' ? '«Поддержка» («Я на линии»)' : '«Поддержка + Гео+»'} на ${days === 365 ? '1 год' : days + ' дн.'} · отправьте его курьеру</small>
                 </div>`;
             copyGeoKey(key, true);
         });
@@ -4786,13 +4850,13 @@ function submitReport(isNoComment) {
                 else if (k.until > Date.now()) { chip = '<span class="gp-chip on">Активен</span>'; sub = `${who} · до ${formatBlockTime(k.until)}`; }
                 else { chip = '<span class="gp-chip exp">Истёк</span>'; sub = `${who} · ${formatBlockTime(k.until)}`; }
                 let btn = k.revoked ? '' : `<button class="gp-textbtn" onclick="revokeGeoPlusKey(${escapeHtml(JSON.stringify(key))})">Отозвать</button>`;
-                return `<div class="gp-keyrow"><code>${escapeHtml(key)}</code>${chip}<span class="gp-keyrow-sub">${keyTier(k) === 'main' ? 'Обычная' : 'Гео+'} · ${sub}</span>${btn}</div>`;
+                return `<div class="gp-keyrow"><code>${escapeHtml(key)}</code>${chip}<span class="gp-keyrow-sub">${keyTier(k) === 'main' ? 'Поддержка' : 'Поддержка + Гео+'} · ${sub}</span>${btn}</div>`;
             }).join('');
         });
     }
 
     function revokeGeoPlusKey(key) {
-        if (!confirm(`Отозвать ключ ${key}? Подписка у сотрудника сразу выключится.`)) return;
+        if (!confirm(`Отозвать ключ ${key}? Поддержка у сотрудника сразу выключится.`)) return;
         let ref = db.ref(`${GEO_PLUS_KEYS_PATH}/${key}`);
         ref.once('value').then(s => {
             let k = s.val() || {};
@@ -6187,7 +6251,8 @@ function submitReport(isNoComment) {
     // =====================================================================
     // ПОДПИСКА: экран с двумя вкладками, плашки на платных разделах, цены, тестеры очереди
     // =====================================================================
-    const TAB_TIER = { myGeo: 'main', geoTop: 'main', impulse: 'main', reports: 'main', analytics: 'main', queue: 'queue' };
+    // «Поддержка»: планирование (бесплатно всем), очередь, Импульс. «Поддержка + Гео+»: всё остальное.
+    const TAB_TIER = { myGeo: 'geo', geoTop: 'geo', benefit: 'geo', impulse: 'main', reports: 'geo', analytics: 'geo', queue: 'queue' };
     let subView = 'main';
 
     function listenAppConfig() {
@@ -6209,7 +6274,7 @@ function submitReport(isNoComment) {
         let tester = !!(appConfig.testers || {})[myUserKey()];
         if (tester) return 'ok';
         if (!appConfig.queuePublic) return 'test';
-        return hasGeoPlus() ? 'ok' : 'pay';
+        return hasMainSub() ? 'ok' : 'pay';
     }
 
     function lockReasonFor(tier) {
@@ -6217,12 +6282,14 @@ function submitReport(isNoComment) {
             let a = queueAccess();
             if (a === 'test') return { kind: 'test', badge: 'В тестировании', title: 'Живая очередь пока тестируется',
                                         text: 'Скоро откроется для всех. Сейчас ей пользуются только тестеры.', button: false };
-            if (a === 'pay') return { kind: 'pay', title: 'Очередь — в подписке Гео+', text: `Гео+ — ${subPrice('geo')} ₽: всё из «Обычной», карта сбоев и живая очередь`,
-                                       button: 'Оформить Гео+', onButton: () => openSubscription('geo') };
+            if (a === 'pay') return { kind: 'pay', title: 'Поддержите автора', text: `Очередь открывается за «Поддержку автора» — ${subPrice('main')} ₽`,
+                                       button: 'Поддержать автора', onButton: () => openSubscription('main') };
             return null;
         }
-        if (tier === 'main' && !hasMainSub()) return { kind: 'pay', title: 'Оплатите подписку',
-            text: `Раздел входит в подписку «Обычная» — ${subPrice('main')} ₽`, button: 'Оформить подписку', onButton: () => openSubscription('main') };
+        if (tier === 'main' && !hasMainSub()) return { kind: 'pay', title: 'Поддержите автора',
+            text: `Раздел открывается за «Поддержку автора» — ${subPrice('main')} ₽`, button: 'Поддержать автора', onButton: () => openSubscription('main') };
+        if (tier === 'geo' && !hasGeoPlus()) return { kind: 'pay', title: 'Это в «Поддержке + Гео+»',
+            text: `«Я на линии», сбои, топ, карта и «Выгода» — ${subPrice('geo')} ₽`, button: 'Подробнее', onButton: () => openSubscription('geo') };
         return null;
     }
 
@@ -6249,29 +6316,30 @@ function submitReport(isNoComment) {
         let isMain = subView === 'main';
         document.getElementById('subSegMain').setAttribute('aria-selected', String(isMain));
         document.getElementById('subSegGeo').setAttribute('aria-selected', String(!isMain));
-        document.getElementById('subSegMain').textContent = `Обычная · ${subPrice('main')} ₽`;
-        document.getElementById('subSegGeo').textContent = `Гео+ · ${subPrice('geo')} ₽`;
+        document.getElementById('subSegMain').textContent = `Поддержка · ${subPrice('main')} ₽`;
+        document.getElementById('subSegGeo').textContent = `+ Гео+ · ${subPrice('geo')} ₽`;
         let sa = isSuperadminUser();
         let now = Date.now();
         let state;
         if (sa) state = '<div class="sub-state on">У главного администратора всё включено бесплатно</div>';
-        else if (isMain) state = subMainUntil > now ? `<div class="sub-state on">Подписка активна до ${formatBlockTime(subMainUntil)}</div>`
+        else if (isMain) state = subMainUntil > now ? `<div class="sub-state on">Поддержка активна до ${formatBlockTime(subMainUntil)}</div>`
             : (geoPlusUntil > now ? `<div class="sub-state on">Входит в ваш Гео+ (до ${formatBlockTime(geoPlusUntil)})</div>`
-            : `<div class="sub-state off">${subMainExpired ? 'Срок подписки закончился' : 'Подписка не оформлена'}</div>`);
+            : `<div class="sub-state off">${subMainExpired ? 'Срок поддержки закончился' : 'Вы ещё не поддержали автора'}</div>`);
         else state = geoPlusUntil > now ? `<div class="sub-state on">Гео+ активен до ${formatBlockTime(geoPlusUntil)}</div>`
             : `<div class="sub-state off">${geoPlusExpired ? 'Срок Гео+ закончился' : 'Гео+ не оформлен'}</div>`;
         let li = (ico, title, sub, cls) => `<li class="${cls || ''}"><i aria-hidden="true">${ico}</i><span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span></li>`;
         let qTest = !appConfig.queuePublic;
         let features = isMain ? [
-            li('✓', '«Я на линии»', 'Проверка, что вы в зоне доставки, и учёт сбоев гео'),
-            li('✓', 'Мои сбои и Топ сбоев', 'Свои сбои за день и рейтинг полигона'),
-            li('✓', 'Импульс', 'Норма заказов на каждый день и напоминание в 20:00'),
-            li('✓', 'Планирование смены', 'Бесплатно — и без подписки')
+            li('✓', 'Планирование смены и обмен сменами', 'Бесплатно для всех'),
+            li('✓', 'Живая очередь' + (qTest ? '<span class="sub-dev">В разработке</span>' : ''), 'Кто следующий на заказ — по времени последнего заказа'),
+            li('✓', 'Импульс', 'Норма заказов на каждый рабочий день и напоминание в 20:00')
         ] : [
-            li('★', 'Всё из «Обычной»', '«Я на линии», сбои, Импульс'),
+            li('★', 'Всё из «Поддержки»', 'Планирование, очередь, Импульс'),
+            li('✓', '«Я на линии»', 'Проверка, что вы в зоне доставки, и учёт сбоев гео'),
             li('✓', 'Спокойная проверка гео', 'Перепроверка через 10 секунд — перезапуск только при настоящем сбое'),
+            li('✓', 'Мои сбои и Топ сбоев', 'Свои сбои за день и рейтинг полигона'),
             li('✓', 'Карта проблемных зон и спутники', 'Где пропадает гео и куда отойти'),
-            li('✓', 'Живая очередь' + (qTest ? '<span class="sub-dev">В тестировании</span>' : ''), 'Кто следующий на заказ — по времени последнего заказа'),
+            li('💰', '«Выгода»', 'Сколько вы сохранили: каждое возвращение гео — не потерянное место в очереди'),
             li('…', 'Авто-планирование<span class="sub-dev">В разработке</span>', 'Приложение само предложит смены', 'dev')
         ];
         let price = isMain ? `<div class="sub-price"><b>${subPrice('main')} ₽</b><span>в месяц</span></div>`
@@ -6280,23 +6348,24 @@ function submitReport(isNoComment) {
         let p = appConfig.pricing || {};
         body.innerHTML = `${state}${price}<ul class="sub-list">${features.join('')}</ul>
             ${isMain ? '' : `<button class="gp-btn q-ghost auto-plan-btn" onclick="showToast('Авто-планирование ещё в разработке — скоро будет', 'blue')">Авто-планирование <span class="sub-dev">В разработке</span></button>`}
-            ${sa ? '' : `<div class="gp-sub">Как оплатить</div><div class="sub-paytext">${escapeHtml(payText)}</div>
+            ${sa ? '' : `<div class="gp-sub">Как поддержать</div><div class="sub-paytext">${escapeHtml(payText)}</div>
             <div class="gp-field">
                 <label for="geoPlusKeyInput">Ключ доступа</label>
                 <input type="text" id="geoPlusKeyInput" class="gp-key-input" placeholder="${isMain ? 'LIN' : 'GEO'}-XXXX-XXXX" maxlength="13"
                        autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
                        aria-describedby="geoPlusKeyHelp geoPlusKeyError" oninput="formatGeoKeyInput(this)" onkeydown="if(event.key==='Enter') activateGeoPlusKey()">
-                <span class="gp-help" id="geoPlusKeyHelp">LIN-… — «Обычная», GEO-… — «Гео+». Если подписка ещё идёт, срок прибавится.</span>
+                <span class="gp-help" id="geoPlusKeyHelp">LIN-… — «Поддержка», GEO-… — «Поддержка + Гео+». Если поддержка ещё идёт, срок прибавится.</span>
                 <span class="gp-error" id="geoPlusKeyError" role="alert"></span>
             </div>
             <button class="gp-btn" id="geoPlusActivateBtn" onclick="activateGeoPlusKey()">Активировать</button>`}
             ${sa ? `<div class="sub-admin">
                 <div class="gp-sub" style="margin:0;">Цены и текст для всех (видно каждому)</div>
                 <div class="row2">
-                    <label class="gp-field" style="margin:0;"><span class="gp-help">«Обычная», ₽</span><input type="number" inputmode="numeric" min="1" id="subPriceMain" class="gp-input" value="${+p.main > 0 ? +p.main : 100}"></label>
+                    <label class="gp-field" style="margin:0;"><span class="gp-help">«Поддержка», ₽</span><input type="number" inputmode="numeric" min="1" id="subPriceMain" class="gp-input" value="${+p.main > 0 ? +p.main : 100}"></label>
                     <label class="gp-field" style="margin:0;"><span class="gp-help">Доплата за Гео+, ₽</span><input type="number" inputmode="numeric" min="0" id="subPriceGeo" class="gp-input" value="${+p.geoExtra > 0 ? +p.geoExtra : 50}"></label>
                 </div>
-                <label class="gp-field" style="margin:0;"><span class="gp-help">Как оплатить (номер для перевода, кому писать)</span>
+                <label class="gp-field" style="margin:0;"><span class="gp-help">«Выгода»: ₽ за одно возвращение гео</span><input type="number" inputmode="numeric" min="1" id="subPerReturn" class="gp-input" value="${+p.perReturn > 0 ? +p.perReturn : 150}"></label>
+                <label class="gp-field" style="margin:0;"><span class="gp-help">Как поддержать (номер для перевода, кому писать)</span>
                     <textarea id="subPayText" class="gp-input" rows="3" style="height:auto; padding-top:10px;">${escapeHtml(p.payText || '')}</textarea></label>
                 <button class="gp-btn" style="margin:0;" onclick="saveSubPricing()">Сохранить цены</button>
             </div>` : ''}`;
@@ -6307,7 +6376,8 @@ function submitReport(isNoComment) {
         let main = parseInt(document.getElementById('subPriceMain').value, 10);
         let extra = parseInt(document.getElementById('subPriceGeo').value, 10);
         if (!(main > 0) || !(extra >= 0)) { showToast('Цены — целые числа больше нуля', 'red'); return; }
-        db.ref('app_config/pricing').set({ main, geoExtra: extra, payText: document.getElementById('subPayText').value.trim().slice(0, 600) })
+        let perReturn = parseInt(document.getElementById('subPerReturn').value, 10) || 150;
+        db.ref('app_config/pricing').set({ main, geoExtra: extra, perReturn, payText: document.getElementById('subPayText').value.trim().slice(0, 600) })
             .then(() => showToast('Цены сохранены — все увидят их сразу', 'green'))
             .catch(e => showToast('Не удалось сохранить: ' + e.message, 'red'));
     }
@@ -6390,8 +6460,303 @@ function submitReport(isNoComment) {
     }
 
     // =====================================================================
+    // ВЫГОДА: сколько человек сохранил с «Поддержкой + Гео+».
+    // Каждый раз, когда гео пропало и приложение вернуло курьера в зону (сбой закрыт — resolved),
+    // он не потерял место в очереди: это считается как сохранённые деньги (по умолчанию 150 ₽, меняет главный админ).
+    // Считаем за последние 30 дней и сравниваем с ценой поддержки: «обошлась в …» → «окупилась и сверху …».
+    // =====================================================================
+    function perReturnRub() { let v = +(appConfig.pricing || {}).perReturn; return v > 0 ? v : 150; }
+    let benefitLoadId = 0;
+    function loadBenefit() {
+        let box = document.getElementById('benefitBody');
+        if (!box || !currentUser.firstName) return;
+        box.innerHTML = '<p style="color:#888;">Считаем...</p>';
+        let me = myUserKey(), today = getTodayDateStr(), loadId = ++benefitLoadId;
+        let days = []; for (let i = 29; i >= 0; i--) days.push(geoAddDays(today, -i));
+        Promise.all(days.map(d => db.ref(getPolyPath(currentUser.polygon, `geo_incidents/${d}`))
+                .orderByKey().startAt(me + '_').endAt(me + '_').once('value')
+                .then(s => ({ d, items: normalizeGeoItems(Object.values(s.val() || {}).filter(it => it && it.userKey === me)) }))))
+            .then(res => {
+                if (loadId !== benefitLoadId) return;
+                // Сбои подряд (разрыв < 3 мин) — одно возвращение; считаем только те, после которых гео вернулось
+                let perDay = res.map(r => ({ d: r.d, n: mergeGeoIncidents(r.items).filter(m => m.resolved).length }));
+                renderBenefit(perDay);
+            })
+            .catch(e => { if (loadId === benefitLoadId) box.innerHTML = `<p style="color:var(--danger);">Не удалось посчитать: ${escapeHtml(e.message)}</p>`; });
+    }
+    function renderBenefit(perDay) {
+        let box = document.getElementById('benefitBody');
+        let rub = perReturnRub(), price = subPrice('geo');
+        let today = perDay[perDay.length - 1].n;
+        let total = perDay.reduce((s, x) => s + x.n, 0);
+        let saved = total * rub, todaySaved = today * rub;
+        let left = Math.max(0, price - saved), extra = Math.max(0, saved - price);
+        let pct = Math.min(100, Math.round(saved / price * 100));
+        let has = hasGeoPlus();
+        let week = perDay.slice(-7);
+        let maxN = Math.max(1, ...week.map(x => x.n));
+        box.innerHTML = `
+            <div class="bf-hero">
+                <span>За 30 дней вы сохранили</span>
+                <b>${rub_(saved)}</b>
+                <small>${total} ${geoPlural(total, 'возвращение', 'возвращения', 'возвращений')} в зону · ${rub_(rub)} за каждое — вы не потеряли место в очереди</small>
+            </div>
+            <div class="bf-today">${today
+                ? `Сегодня приложение вернуло вас <b>${today} ${geoPlural(today, 'раз', 'раза', 'раз')}</b> — это <b>+${rub_(todaySaved)}</b>`
+                : 'Сегодня сбоев не было — спокойной смены 🙌'}</div>
+            <div class="bf-pay">
+                <div class="bf-pay-row"><span>Поддержка + Гео+</span><b>${rub_(price)}</b></div>
+                <div class="imp-bar"><i style="width:${pct}%"></i></div>
+                <div class="bf-pay-note">${saved >= price
+                    ? `✅ <b>Поддержка окупилась</b> и сверху вы сохранили <b>${rub_(extra)}</b>`
+                    : `Теперь она обошлась вам всего в <b>${rub_(left)}</b> — ещё ${Math.ceil(left / rub)} ${geoPlural(Math.ceil(left / rub), 'возвращение', 'возвращения', 'возвращений')}, и окупится`}</div>
+            </div>
+            <div class="gp-sub">Последние 7 дней</div>
+            <div class="bf-week">${week.map(x => `<div class="bf-col"><i style="height:${Math.round(x.n / maxN * 100)}%"></i><b>${x.n ? '+' + (x.n * rub) : ''}</b><span>${geoDayLabel(x.d).replace(/\s.*/, '')}</span></div>`).join('')}</div>
+            <div class="gp-help" style="margin-top:10px;">Считаются сбои, после которых гео вернулось и вы остались на линии. Несколько сбоев подряд — одно возвращение.</div>
+            ${has ? '' : `<button class="gp-btn" onclick="openSubscription('geo')">Поддержать автора — ${rub_(price)}</button>`}`;
+        // На главной — короткая карточка
+        renderBenefitCard(todaySaved, saved, price);
+    }
+    function rub_(n) { return (Math.round(n) || 0).toLocaleString('ru-RU') + ' ₽'; }
+    function renderBenefitCard(todaySaved, saved, price) {
+        let host = ensureHomeCards();
+        if (!host) return;
+        let box = document.getElementById('benefitCard');
+        if (!box) { host.insertAdjacentHTML('beforeend', '<div id="benefitCard" class="card hc" style="display:none;"></div>'); box = document.getElementById('benefitCard'); }
+        if (!hasGeoPlus() || !saved) { box.style.display = 'none'; return; }
+        box.style.display = '';
+        box.innerHTML = `<div class="hc-row" onclick="switchTab('benefit')"><span class="hc-ico">💰</span><span><b>Сохранено за 30 дней: ${rub_(saved)}</b>
+            <small>${todaySaved ? `Сегодня +${rub_(todaySaved)} · ` : ''}${saved >= price ? 'поддержка окупилась ✅' : `поддержка обошлась в ${rub_(price - saved)}`}</small></span></div>`;
+    }
+    setInterval(() => { if (currentUser.firstName && hasGeoPlus()) loadBenefit(); }, 10 * 60000);
+
+    // =====================================================================
+    // АВТО-ТОП СБОЕВ: каждый день в 21:00 — топ дня, в воскресенье в 21:00 — топ недели. На каждом полигоне.
+    // Сервера нет, поэтому публикует первое открытое приложение после 21:00 (или утром — за вчера).
+    // Кто опубликовал — отмечено в geo_tops/auto, повторно никто не публикует.
+    // =====================================================================
+    function autoGeoTops() {
+        if (!currentUser.firstName) return;
+        let m = moscowMinuteOfDay(Date.now()), today = getTodayDateStr();
+        let day = m >= 21 * 60 ? today : geoAddDays(today, -1);
+        let polys = isSuperadminUser() ? activePolygonNames() : [currentUser.polygon];
+        // Воскресенье дня `day` — значит, пора и недельный
+        let [y, mo, d] = day.split('-').map(Number);
+        let isSunday = new Date(Date.UTC(y, mo - 1, d)).getUTCDay() === 0;
+        polys.forEach(p => {
+            autoTopFor(p, 'day', [day], day).then(() => {
+                if (isSunday) autoTopFor(p, 'week', [0, 1, 2, 3, 4, 5, 6].map(i => geoAddDays(day, i - 6)), 'w' + day);
+            });
+        });
+    }
+    function autoTopFor(poly, period, days, flag) {
+        let ref = db.ref(getPolyPath(poly, `geo_tops/auto/${flag}`));
+        return new Promise(resolve => {
+            ref.transaction(cur => cur ? undefined : { at: firebase.database.ServerValue.TIMESTAMP, by: myUserKey() }, (err, committed) => {
+                if (err || !committed) { resolve(); return; }
+                fetchGeoIncidents([poly], days).then(items => {
+                    let rows = groupGeoByUser(items).sort((a, b) => b.count - a.count || b.sec - a.sec)
+                        .map(u => ({ name: u.name, key: u.key, count: u.count, sec: u.sec })).slice(0, 10);
+                    return db.ref(getPolyPath(poly, 'geo_tops/latest')).set({ period, label: geoTopLabel(days), rows, by: 'Автоматически в 21:00', at: Date.now(), auto: true });
+                }).catch(() => ref.remove()).then(resolve, resolve);
+            });
+        });
+    }
+    setInterval(autoGeoTops, 5 * 60000);
+
+    // =====================================================================
+    // ОБМЕН СМЕНАМИ между полигонами.
+    // shift_market/<id> = { type: 'give' | 'want', poly, polys[], date, userKey, name, status: open|taken|closed, takenBy, takenName, createdAt }
+    //   give — «отдаю смену» на своём полигоне: видят и получают уведомление те, кто отметил этот полигон.
+    //   want — «могу выйти» в день date на полигонах polys[]: видят те, у кого смена на одном из этих полигонов.
+    // users_schedules/<u>/market = { polys: { <полигон>: true }, notify } — где я готов работать.
+    // users_schedules/<u>/extraShifts/<date> = <полигон> — смены, взятые на чужом полигоне.
+    // =====================================================================
+    let marketData = {}, marketListening = false;
+    function myMarket() { return ((globalUsersData || {})[myUserKey()] || {}).market || { polys: {}, notify: true }; }
+    function listenMarket() {
+        if (marketListening) return;
+        marketListening = true;
+        attachListener(db.ref('shift_market').orderByChild('date').startAt(geoAddDays(getTodayDateStr(), -1)), 'value', snap => {
+            marketData = snap.val() || {};
+            reconcileMarket();
+            if (currentTabName === 'market') renderMarket();
+            renderMarketCard();
+        });
+    }
+    function marketOffers(filter) {
+        let today = getTodayDateStr();
+        return Object.entries(marketData).map(([id, o]) => Object.assign({ id }, o))
+            .filter(o => o && o.date >= today && filter(o)).sort((a, b) => a.date.localeCompare(b.date));
+    }
+    function myShiftDates() {
+        let me = myUserKey(), today = getTodayDateStr(), out = [];
+        ['approved', 'unplanned'].forEach(k => Object.entries((globalSchedule || {})[k] || {}).forEach(([d, list]) => {
+            if (d >= today && (list || []).includes(me) && !out.includes(d)) out.push(d);
+        }));
+        return out.sort();
+    }
+    function mkKey(p) { return String(p || '').replace(/[.#$\[\]\/]/g, '_'); }
+    function myMarketPolys() { return Object.values(myMarket().polys || {}).filter(v => typeof v === 'string'); }
+    function relevantGive(o) { return o.type === 'give' && o.status === 'open' && o.userKey !== myUserKey() && myMarketPolys().includes(o.poly); }
+    function relevantWant(o) { return o.type === 'want' && o.status === 'open' && o.userKey !== myUserKey() && (o.polys || []).includes(currentUser.polygon) && myShiftDates().includes(o.date); }
+
+    function renderMarket() {
+        let box = document.getElementById('marketBody');
+        if (!box) return;
+        let m = myMarket(), me = myUserKey();
+        let polys = activePolygonNames();
+        let gives = marketOffers(relevantGive), wants = marketOffers(relevantWant);
+        let mine = marketOffers(o => o.userKey === me && o.status === 'open');
+        let taken = marketOffers(o => o.status === 'taken' && (o.userKey === me || o.takenBy === me));
+        let myDates = myShiftDates();
+        let dayL = d => `${geoDayLabel(d)}, ${['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][new Date(d + 'T12:00:00').getDay()]}`;
+        box.innerHTML = `
+            <div class="gp-sub" style="margin-top:0;">Где я готов работать</div>
+            <div class="mk-polys">${polys.map(p => `<label class="mk-chip${myMarketPolys().includes(p) ? ' on' : ''}"><input type="checkbox" ${myMarketPolys().includes(p) ? 'checked' : ''} onchange="setMarketPoly(${escapeHtml(JSON.stringify(p))}, this.checked)">${escapeHtml(p)}${p === currentUser.polygon ? ' (мой)' : ''}</label>`).join('')}</div>
+            <label class="st-row" for="mkNotify"><span><b>Присылать уведомления</b><small>Когда на этих полигонах отдают смену</small></span>
+                <input type="checkbox" id="mkNotify" class="st-switch" ${m.notify !== false ? 'checked' : ''} onchange="setMarketNotify(this.checked)"></label>
+
+            <div class="mk-actions">
+                <div class="mk-box"><b>Отдать свою смену</b>
+                    ${myDates.length ? `<select id="mkGiveDate" class="gp-input">${myDates.map(d => `<option value="${d}">${dayL(d)}</option>`).join('')}</select>
+                    <button class="gp-btn" style="margin:8px 0 0;" onclick="postGive()">Отдать</button>` : '<div class="gp-help">У вас нет смен на ближайшие дни.</div>'}</div>
+                <div class="mk-box"><b>Могу выйти на смену</b>
+                    <input type="date" id="mkWantDate" class="gp-input" min="${getTodayDateStr()}" value="${geoAddDays(getTodayDateStr(), 1)}">
+                    <div class="gp-help" style="margin-top:4px;">Увидят на отмеченных выше полигонах</div>
+                    <button class="gp-btn" style="margin:8px 0 0;" onclick="postWant()">Предложить</button></div>
+            </div>
+
+            <div class="gp-sub">Отдают смены</div>
+            ${gives.length ? gives.map(o => `<div class="mk-row"><span><b>${dayL(o.date)}</b><small>${escapeHtml(o.poly)} · ${escapeHtml(o.name || '')}</small></span>
+                <button class="gp-btn" style="margin:0; width:auto;" onclick="takeShift('${o.id}')">Взять</button></div>`).join('')
+                : `<div class="gp-help">${myMarketPolys().length ? 'Пока никто не отдаёт смены на ваших полигонах.' : 'Отметьте полигоны выше — здесь появятся смены, которые отдают.'}</div>`}
+
+            ${wants.length ? `<div class="gp-sub">Готовы выйти в ваши дни</div>${wants.map(o => `<div class="mk-row"><span><b>${dayL(o.date)}</b><small>${escapeHtml(o.name || '')} хочет взять смену</small></span>
+                <button class="gp-btn q-ghost" style="margin:0; width:auto;" onclick="giveToWant('${o.id}')">Отдать ему</button></div>`).join('')}` : ''}
+
+            ${mine.length ? `<div class="gp-sub">Мои объявления</div>${mine.map(o => `<div class="mk-row"><span><b>${dayL(o.date)}</b><small>${o.type === 'give' ? 'Отдаю смену · ' + escapeHtml(o.poly) : 'Могу выйти · ' + escapeHtml((o.polys || []).join(', '))}</small></span>
+                <button class="gp-textbtn" onclick="closeOffer('${o.id}')">Снять</button></div>`).join('')}` : ''}
+
+            ${taken.length ? `<div class="gp-sub">Договорились</div>${taken.map(o => {
+                let iTook = o.takenBy === me;
+                return `<div class="mk-row done"><span><b>${dayL(o.date)}</b><small>${iTook ? `Вы работаете на «${escapeHtml(o.poly)}» вместо ${escapeHtml(o.name || '')}` : `Вашу смену взял(а) ${escapeHtml(o.takenName || '')}`}</small></span><span>✅</span></div>`;
+            }).join('')}` : ''}`;
+    }
+    function saveMarket(upd) {
+        return db.ref(`users_schedules/${myUserKey()}/market`).update(upd).then(syncMarketNative).catch(e => showToast('Не удалось: ' + e.message, 'red'));
+    }
+    function setMarketPoly(p, on) { saveMarket({ [`polys/${mkKey(p)}`]: on ? p : null }); }
+    function setMarketNotify(on) { saveMarket({ notify: !!on }); }
+
+    function postGive() {
+        let date = document.getElementById('mkGiveDate').value;
+        if (!date) return;
+        if (marketOffers(o => o.userKey === myUserKey() && o.date === date && o.type === 'give' && o.status === 'open').length) { showToast('Эта смена уже выставлена', 'blue'); return; }
+        db.ref('shift_market').push({ type: 'give', poly: currentUser.polygon, date, userKey: myUserKey(), name: `${currentUser.firstName} ${currentUser.lastName}`,
+                                      status: 'open', createdAt: firebase.database.ServerValue.TIMESTAMP })
+            .then(() => showToast('Смена выставлена — её увидят те, кто готов работать на вашем полигоне', 'green'));
+    }
+    function postWant() {
+        let date = document.getElementById('mkWantDate').value;
+        let polys = myMarketPolys();
+        if (!date) return;
+        if (!polys.length) { showToast('Сначала отметьте полигоны, где готовы работать', 'blue'); return; }
+        db.ref('shift_market').push({ type: 'want', polys, date, userKey: myUserKey(), name: `${currentUser.firstName} ${currentUser.lastName}`,
+                                      status: 'open', createdAt: firebase.database.ServerValue.TIMESTAMP })
+            .then(() => showToast('Готово — у кого смена в этот день на этих полигонах, увидят вас', 'green'));
+    }
+    function closeOffer(id) { db.ref(`shift_market/${id}/status`).set('closed'); }
+
+    // Передача смены: объявление → «занято», в графике полигона один человек меняется на другого
+    function transferShift(id, offer, giverKey, takerKey, takerName, poly) {
+        return new Promise((resolve, reject) => {
+            db.ref(`shift_market/${id}`).transaction(o => {
+                if (!o || o.status !== 'open') return;
+                o.status = 'taken'; o.takenBy = takerKey; o.takenName = takerName; o.takenAt = Date.now();
+                if (o.type === 'want') { o.poly = poly; o.giverKey = giverKey; } // «могу выйти» — смену отдал тот, кто нажал
+                return o;
+            }, (err, committed) => {
+                if (err) { reject(err); return; }
+                if (!committed) { reject(new Error('Эту смену уже забрали')); return; }
+                db.ref(getPolyPath(poly, 'final_schedule')).transaction(s => {
+                    s = s || {}; s.approved = s.approved || {}; s.unplanned = s.unplanned || {};
+                    let d = offer.date;
+                    let wasApproved = (s.approved[d] || []).includes(giverKey);
+                    s.approved[d] = (s.approved[d] || []).filter(w => w !== giverKey);
+                    s.unplanned[d] = (s.unplanned[d] || []).filter(w => w !== giverKey);
+                    if (!s.approved[d].includes(takerKey) && !s.unplanned[d].includes(takerKey)) (wasApproved ? s.approved[d] : s.unplanned[d]).push(takerKey);
+                    return s;
+                }, e2 => e2 ? reject(e2) : resolve());
+            });
+        });
+    }
+    function takeShift(id) {
+        let o = marketData[id];
+        if (!o) return;
+        if (!confirm(`Взять смену ${geoDayLabel(o.date)} на полигоне «${o.poly}»?`)) return;
+        transferShift(id, o, o.userKey, myUserKey(), `${currentUser.firstName} ${currentUser.lastName}`, o.poly)
+            .then(() => showToast(`Смена ваша: ${geoDayLabel(o.date)}, «${o.poly}»`, 'green'))
+            .catch(e => showToast(e.message, 'red'));
+    }
+    function giveToWant(id) {
+        let o = marketData[id];
+        if (!o) return;
+        if (!confirm(`Отдать свою смену ${geoDayLabel(o.date)} — ${o.name}?`)) return;
+        transferShift(id, o, myUserKey(), o.userKey, o.name, currentUser.polygon)
+            .then(() => showToast(`Смену ${geoDayLabel(o.date)} забирает ${o.name}`, 'green'))
+            .catch(e => showToast(e.message, 'red'));
+    }
+    // Каждый правит только свою запись: отдал — убираю день из своих заявок, взял — записываю чужую смену себе
+    function reconcileMarket() {
+        let me = myUserKey();
+        let rec = (globalUsersData || {})[me] || {};
+        Object.values(marketData).forEach(o => {
+            if (!o || o.status !== 'taken') return;
+            let giver = o.giverKey || o.userKey;
+            if (o.type === 'want') giver = o.giverKey;
+            if (giver === me && o.poly === currentUser.polygon && (currentUser.selectedDates || []).includes(o.date)) {
+                currentUser.selectedDates = currentUser.selectedDates.filter(d => d !== o.date);
+                db.ref(`users_schedules/${me}/selectedDates`).set(currentUser.selectedDates);
+                renderCalendar();
+            }
+            let taker = o.type === 'want' ? o.userKey : o.takenBy;
+            if (taker === me && o.poly) {
+                if (o.poly === currentUser.polygon) {
+                    // Смена на своём полигоне — просто день в моих заявках
+                    if (!(currentUser.selectedDates || []).includes(o.date)) {
+                        currentUser.selectedDates = (currentUser.selectedDates || []).concat(o.date);
+                        db.ref(`users_schedules/${me}/selectedDates`).set(currentUser.selectedDates);
+                        renderCalendar();
+                    }
+                } else if ((rec.extraShifts || {})[o.date] !== o.poly) {
+                    db.ref(`users_schedules/${me}/extraShifts/${o.date}`).set(o.poly);
+                }
+            }
+        });
+    }
+    function renderMarketCard() {
+        let host = ensureHomeCards();
+        if (!host) return;
+        let box = document.getElementById('marketCard');
+        if (!box) { host.insertAdjacentHTML('beforeend', '<div id="marketCard" class="card hc" style="display:none;"></div>'); box = document.getElementById('marketCard'); }
+        let n = marketOffers(relevantGive).length + marketOffers(relevantWant).length;
+        if (!n) { box.style.display = 'none'; return; }
+        box.style.display = '';
+        box.innerHTML = `<div class="hc-row" onclick="switchTab('market')"><span class="hc-ico">🔄</span><span><b>Обмен сменами: ${n} ${geoPlural(n, 'предложение', 'предложения', 'предложений')}</b><small>Отдают смены или готовы выйти в ваш день</small></span>
+            <button class="gp-textbtn" style="color: var(--gp-primary);">Открыть</button></div>`;
+    }
+    // Телефону — где человек готов работать, чтобы присылать уведомления, даже когда приложение закрыто
+    function syncMarketNative() {
+        if (!(window.AndroidApp && window.AndroidApp.setMarketPrefs)) return;
+        let m = myMarket();
+        try { window.AndroidApp.setMarketPrefs(JSON.stringify(myMarketPolys()), currentUser.polygon || '', myUserKey(), m.notify !== false, JSON.stringify(myShiftDates())); } catch (e) {}
+    }
+
+    // =====================================================================
     // ГОЛОСОВАНИЕ «ЧТО ДОБАВИТЬ ДАЛЬШЕ»: update_poll = { createdAt, closed, options: { o1: { text } }, votes: { <userKey>: 'o1' } }
-    // Главный админ пишет варианты, каждый голосует один раз. Голосуют все, даже без подписки.
+    // Главный админ пишет варианты, каждый голосует один раз. Голосуют все, даже без поддержки.
     // =====================================================================
     let updatePoll = null;
     function listenUpdatePoll() {
@@ -6519,7 +6884,7 @@ function submitReport(isNoComment) {
     }
 
     function joinQueue(silent) {
-        if (queueAccess() !== 'ok') { if (!silent) showToast(queueAccess() === 'test' ? 'Живая очередь пока в тестировании' : 'Очередь — в подписке Гео+', 'blue'); return; }
+        if (queueAccess() !== 'ok') { if (!silent) showToast(queueAccess() === 'test' ? 'Живая очередь пока в тестировании' : 'Очередь — в «Поддержке + Гео+»', 'blue'); return; }
         if (!queueOpenNow()) { if (!silent) showToast('Очередь работает с 09:00 до 21:00', 'blue'); return; }
         listenQueue();
         let TS = firebase.database.ServerValue.TIMESTAMP;
@@ -6622,7 +6987,7 @@ function submitReport(isNoComment) {
         try { ok = window.AndroidApp.isNotificationAccessGranted(); } catch (e) {}
         box.innerHTML = ok ? '<div class="qa-ok">✅ Доступ к уведомлениям включён — очередь двигается сама</div>'
             : `<div class="gp-expired" style="margin: 0 0 12px; display:grid; gap: 8px;">
-            <span>Чтобы очередь двигалась сама, разрешите X5 Planer видеть уведомления. Читается только «На вас назначен новый заказ» из «X5 Курьер».</span>
+            <span>Чтобы очередь двигалась сама, разрешите На линии видеть уведомления. Читается только «На вас назначен новый заказ» из курьерского приложения.</span>
             <button class="gp-btn" style="margin:0;" onclick="openQueueAccessGuide()">Как включить — по шагам</button></div>`;
     }
 
@@ -6633,7 +6998,7 @@ function submitReport(isNoComment) {
         try { let [sdk, man] = (window.AndroidApp.getDeviceInfo() || '').split('|'); return { sdk: +sdk || 0, man: (man || '').toLowerCase() }; }
         catch (e) { return { sdk: 0, man: '' }; }
     }
-    function openAppDetails() { try { window.AndroidApp.openAppDetailsSettings(); } catch (e) { showToast('Откройте: Настройки → Приложения → X5 Planer', 'blue'); } }
+    function openAppDetails() { try { window.AndroidApp.openAppDetailsSettings(); } catch (e) { showToast('Откройте: Настройки → Приложения → На линии', 'blue'); } }
     function openQueueAccessGuide() {
         let m = document.getElementById('qaGuide');
         if (!m) {
@@ -6659,26 +7024,26 @@ function submitReport(isNoComment) {
             <div class="${ok ? 'qa-ok' : 'qa-off'}">${ok ? '✅ Включено — всё готово' : '❌ Пока выключено'}</div>
             ${qa === 'test' ? '<div class="qa-note">Очередь сейчас в тестировании. Если вы тестер, а видите «В тестировании» — попросите главного администратора отметить вас в «Сотрудники» → «Тестеры очереди».</div>' : ''}
             <ol class="qa-steps">
-                <li><b>Откройте доступ к уведомлениям</b> и включите переключатель <b>X5 Planer</b>, затем «Разрешить».
+                <li><b>Откройте доступ к уведомлениям</b> и включите переключатель <b>На линии</b>, затем «Разрешить».
                     <button class="gp-btn" onclick="openNotifAccess()">Открыть доступ к уведомлениям</button></li>
                 ${restricted ? `<li><b>Переключатель серый или написано «Ограниченная настройка»?</b> Так Android защищает приложения не из Google Play. Сделайте так:
-                    <span class="qa-sub">1) Нажмите кнопку ниже — откроется «О приложении» X5 Planer.<br>2) В правом верхнем углу нажмите <b>⋮</b> (три точки) → <b>«Разрешить ограниченные настройки»</b>, подтвердите отпечатком или PIN.<br>3) Вернитесь сюда и снова нажмите «Открыть доступ к уведомлениям».</span>
+                    <span class="qa-sub">1) Нажмите кнопку ниже — откроется «О приложении» На линии.<br>2) В правом верхнем углу нажмите <b>⋮</b> (три точки) → <b>«Разрешить ограниченные настройки»</b>, подтвердите отпечатком или PIN.<br>3) Вернитесь сюда и снова нажмите «Открыть доступ к уведомлениям».</span>
                     <button class="gp-btn q-ghost" onclick="openAppDetails()">Открыть «О приложении»</button></li>` : ''}
                 ${brand === 'xiaomi' ? '<li class="qa-brand"><b>Xiaomi / Redmi / POCO:</b> в «О приложении» включите <b>«Автозапуск»</b>, а в «Контроль активности» выберите <b>«Нет ограничений»</b> — иначе MIUI выключает доступ сам.</li>' : ''}
                 ${brand === 'samsung' ? '<li class="qa-brand"><b>Samsung:</b> в «О приложении» → «Батарея» выберите <b>«Без ограничений»</b>, иначе доступ может отключаться ночью.</li>' : ''}
-                ${brand === 'huawei' ? '<li class="qa-brand"><b>Huawei / Honor:</b> Настройки → Батарея → «Запуск приложений» → X5 Planer → <b>«Управлять вручную»</b>, включите все три переключателя.</li>' : ''}
+                ${brand === 'huawei' ? '<li class="qa-brand"><b>Huawei / Honor:</b> Настройки → Батарея → «Запуск приложений» → На линии → <b>«Управлять вручную»</b>, включите все три переключателя.</li>' : ''}
                 ${brand === 'oppo' ? '<li class="qa-brand"><b>Realme / OPPO / OnePlus:</b> в «О приложении» → «Использование батареи» включите <b>«Разрешить фоновую активность»</b> и <b>«Разрешить автозапуск»</b>. Если доступ к уведомлениям серый — там же ⋮ → «Разрешить ограниченные настройки».</li>' : ''}
-                ${brand === 'vivo' ? '<li class="qa-brand"><b>Vivo / iQOO:</b> Настройки → Батарея → «Фоновое энергопотребление» → X5 Planer → <b>«Разрешить»</b>. В «i Менеджер» → «Автозапуск» включите X5 Planer.</li>' : ''}
-                ${brand === 'transsion' ? '<li class="qa-brand"><b>Tecno / Infinix / itel:</b> откройте «Phone Master» → «Автозапуск» и включите X5 Planer. В «О приложении» → «Батарея» выберите <b>«Не оптимизировать»</b> / «Без ограничений».</li>' : ''}
+                ${brand === 'vivo' ? '<li class="qa-brand"><b>Vivo / iQOO:</b> Настройки → Батарея → «Фоновое энергопотребление» → На линии → <b>«Разрешить»</b>. В «i Менеджер» → «Автозапуск» включите На линии.</li>' : ''}
+                ${brand === 'transsion' ? '<li class="qa-brand"><b>Tecno / Infinix / itel:</b> откройте «Phone Master» → «Автозапуск» и включите На линии. В «О приложении» → «Батарея» выберите <b>«Не оптимизировать»</b> / «Без ограничений».</li>' : ''}
                 ${brand === 'other' ? '<li class="qa-brand"><b>Чтобы доступ не выключался сам:</b> в «О приложении» → «Батарея» выберите <b>«Без ограничений»</b> (или «Не оптимизировать»).</li>' : ''}
-                <li><b>Проверьте:</b> вернитесь в приложение — вверху загорится ✅. С 09:00 нажмите «Я на линии» — вы появитесь в очереди. Пришёл заказ в «X5 Курьер» — уйдёте в конец сами (или нажмите «Выпал заказ»).</li>
+                <li><b>Проверьте:</b> вернитесь в приложение — вверху загорится ✅. С 09:00 нажмите «Я на линии» — вы появитесь в очереди. Пришёл заказ в курьерском приложении — уйдёте в конец сами (или нажмите «Выпал заказ»).</li>
             </ol>
             <details class="qa-how" open>
                 <summary>Как работает очередь</summary>
                 <ul>
                     <li><b>Кто первый:</b> тот, кто дольше всех без заказа. Очередь идёт по времени последнего заказа.</li>
                     <li><b>Как встать:</b> нажмите «Я на линии» — вы в очереди своего полигона. Работает с 09:00 до 21:00, в 21:00 список очищается.</li>
-                    <li><b>Пришёл заказ:</b> когда «X5 Курьер» присылает «На вас назначен новый заказ», вы сами уходите в конец. Уведомление не пришло — нажмите «Выпал заказ».</li>
+                    <li><b>Пришёл заказ:</b> когда курьерское приложение присылает «На вас назначен новый заказ», вы сами уходите в конец. Уведомление не пришло — нажмите «Выпал заказ».</li>
                     <li><b>«Вы следующий!»</b> — придёт уведомление, когда вы станете вторым.</li>
                     <li><b>Пауза:</b> отошли — нажмите «Пауза», вас не будет видно. «Вернуться» — встанете в конец.</li>
                     <li><b>После 20:10</b> гео не проверяется, но в очереди вы остаётесь до 21:00.</li>
@@ -6832,7 +7197,7 @@ function submitReport(isNoComment) {
     function renderImpulse() {
         let body = document.getElementById('impulseBody');
         if (!body) return;
-        if (!hasMainSub()) { body.innerHTML = '<div style="height: 300px;"></div>'; return; } // поверх — плашка «Оплатите подписку»
+        if (!hasMainSub()) { body.innerHTML = '<div style="height: 300px;"></div>'; return; } // поверх — плашка «Поддержите автора»
         let saved = myImpulse();
         if (!impDraft) {
             let today = getTodayDateStr();

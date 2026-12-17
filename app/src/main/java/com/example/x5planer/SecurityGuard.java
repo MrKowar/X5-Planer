@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit;
 //    чужим ключом, у неё другой отпечаток — такая копия не запускается.
 // 2) ensureSignedIn — анонимный вход в Firebase. Без него база (после включения правил) не пустит ни читать, ни писать.
 final class SecurityGuard {
-    // SHA-256 сертификата, которым подписываются все выпуски X5 Planer
+    // SHA-256 сертификата, которым подписываются все выпуски На линии
     private static final String RELEASE_CERT_SHA256 = "39cf320ca294a15b36a5c96994022aa8db918fca8cd4fe5c9d074459acdc292e";
 
     private SecurityGuard() {}

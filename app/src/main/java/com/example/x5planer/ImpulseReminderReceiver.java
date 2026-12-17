@@ -40,7 +40,7 @@ public class ImpulseReminderReceiver extends BroadcastReceiver {
             PendingIntent pi = PendingIntent.getActivity(context, 61, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             NotificationCompat.Builder b = new NotificationCompat.Builder(context, MainActivity.CHANNEL_ID)
                     .setSmallIcon(android.R.drawable.ic_dialog_info)
-                    .setContentTitle("X5 Planer · Импульс")
+                    .setContentTitle("На линии · Импульс")
                     .setContentText("Не забудь внести общее количество заказов по Импульсу")
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setContentIntent(pi)

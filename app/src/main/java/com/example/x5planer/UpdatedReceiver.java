@@ -12,7 +12,7 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
 // Приложение только что обновилось. Android не открывает его сам после установки,
-// поэтому показываем уведомление: одно нажатие — и человек снова в X5 Planer
+// поэтому показываем уведомление: одно нажатие — и человек снова в На линии
 public class UpdatedReceiver extends BroadcastReceiver {
 
     private static final int UPDATED_NOTIFICATION_ID = 5100;
@@ -32,7 +32,7 @@ public class UpdatedReceiver extends BroadcastReceiver {
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, MainActivity.CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
-                .setContentTitle("X5 Planer обновлён ✅")
+                .setContentTitle("«На линии» обновлено ✅")
                 .setContentText("Нажмите, чтобы открыть приложение")
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(pi)

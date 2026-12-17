@@ -33,7 +33,7 @@ import java.util.Map;
 import java.util.TimeZone;
 
 // Живая очередь полигона.
-// 1) Слушает уведомления только приложения «X5 Курьер» (com.x5.courierapp) и реагирует только на фразу
+// 1) Слушает уведомления только приложения курьерского приложения (com.x5.courierapp) и реагирует только на фразу
 //    «На вас назначен новый заказ» — тогда курьер уходит в конец очереди своего полигона.
 // 2) Пока курьер в очереди, держит в памяти очередь полигона: стал вторым — «Вы следующий!».
 // 3) Кэширует последнюю очередь: пропала связь — в шторке «Вы после <имя>».
@@ -77,7 +77,7 @@ public class QueueListenerService extends NotificationListenerService {
         super.onDestroy();
     }
 
-    // ---------- Новый заказ из «X5 Курьер» ----------
+    // ---------- Новый заказ из курьерского приложения ----------
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
         if (sbn == null || !X5_PACKAGE.equals(sbn.getPackageName())) return;

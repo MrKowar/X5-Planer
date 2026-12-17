@@ -60,15 +60,17 @@ import org.json.JSONObject;
 import java.util.Calendar;
 
 public class MainActivity extends AppCompatActivity {
+    private static volatile String pendingOpenTab = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         currentRef = new java.lang.ref.WeakReference<>(this);
+        pendingOpenTab = getIntent() != null ? getIntent().getStringExtra("open_tab") : null;
 
         // 0. Защита: APK пересобран чужим ключом (например, вырезали проверку подписки) — не запускаемся
         if (!SecurityGuard.isGenuine(this)) {
-            Toast.makeText(this, "Эта копия X5 Planer изменена. Установите приложение заново.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Эта копия На линии изменена. Установите приложение заново.", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -132,7 +134,7 @@ public class MainActivity extends AppCompatActivity {
         if (pm != null && !pm.isIgnoringBatteryOptimizations(packageName)) {
             new AlertDialog.Builder(this)
                     .setTitle("Нужно разрешение")
-                    .setMessage("Чтобы отслеживание зоны и напоминания работали даже при закрытом приложении, отключите для X5 Planer оптимизацию батареи.")
+                    .setMessage("Чтобы отслеживание зоны и напоминания работали даже при закрытом приложении, отключите для На линии оптимизацию батареи.")
                     .setPositiveButton("Открыть настройки", (d, w) -> {
                         Intent intent = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
                         intent.setData(Uri.parse("package:" + packageName));
@@ -455,7 +457,7 @@ public class MainActivity extends AppCompatActivity {
             boolean test = pendingUpdateMessage != null && pendingUpdateMessage.startsWith("Тестовая");
             renderUpdateSheet("🚀", test ? "Тестовая версия" : "Доступно обновление",
                     test ? "Новая версия " + pendingVersionCode + " пока только у вас.\nУстановите, проверьте и нажмите в приложении «Протестировано — выпустить всем»."
-                         : "Новая версия X5 Planer готова.\nНажмите «Обновить» — приложение всё сделает само.",
+                         : "Новая версия На линии готова.\nНажмите «Обновить» — приложение всё сделает само.",
                     -1, "Обновить", this::startUpdate, false);
         });
     }
@@ -476,10 +478,10 @@ public class MainActivity extends AppCompatActivity {
     private void downloadAndInstallApk(String url, String expectedSha256) {
         if (updateInProgress || url == null) return;
 
-        // Android 8+: нужно разрешение "Установка неизвестных приложений" для X5 Planer
+        // Android 8+: нужно разрешение "Установка неизвестных приложений" для На линии
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
             renderUpdateSheet("🔓", "Одно разрешение",
-                    "Android попросит разрешить X5 Planer устанавливать обновления.\n"
+                    "Android попросит разрешить На линии устанавливать обновления.\n"
                             + "Включите переключатель и вернитесь назад — обновление продолжится само.",
                     -1, "Разрешить", () -> {
                         waitingInstallPermission = true;
@@ -872,7 +874,7 @@ public class MainActivity extends AppCompatActivity {
 
         @android.webkit.JavascriptInterface
         public void openNotificationAccessSettings() {
-            // Android 11+: сразу экран переключателя именно X5 Planer, а не общий список
+            // Android 11+: сразу экран переключателя именно На линии, а не общий список
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 try {
                     Intent i = new Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS);
@@ -889,7 +891,7 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        // «О приложении» X5 Planer — там в меню ⋮ есть «Разрешить ограниченные настройки» (Android 13+)
+        // «О приложении» На линии — там в меню ⋮ есть «Разрешить ограниченные настройки» (Android 13+)
         @android.webkit.JavascriptInterface
         public void openAppDetailsSettings() {
             try {
@@ -906,6 +908,18 @@ public class MainActivity extends AppCompatActivity {
         }
 
         // ---------- Импульс: напоминание в 20:00 ----------
+        // Обмен сменами: где человек готов работать — для уведомлений при закрытом приложении
+        @android.webkit.JavascriptInterface
+        public void setMarketPrefs(String polysJson, String ownPoly, String userKey, boolean notify, String myDatesJson) {
+            ShiftMarketWorker.configure(MainActivity.this, polysJson, ownPoly, userKey, notify, myDatesJson);
+        }
+
+        // Открыли приложение из уведомления — какую вкладку показать
+        @android.webkit.JavascriptInterface
+        public String takeOpenTab() {
+            String t = pendingOpenTab; pendingOpenTab = null; return t == null ? "" : t;
+        }
+
         @android.webkit.JavascriptInterface
         public void setImpulseWorkDays(String jsonArray) {
             getSharedPreferences(ImpulseReminderReceiver.PREFS, MODE_PRIVATE).edit()

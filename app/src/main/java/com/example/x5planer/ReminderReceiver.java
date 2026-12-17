@@ -29,7 +29,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (MainActivity.appRemindersEnabled(context) && hasShiftOn(prefs, shiftDate) && !sentDate.equals(shiftDate)) {
             NotificationCompat.Builder builder = new NotificationCompat.Builder(context, MainActivity.CHANNEL_ID)
                     .setSmallIcon(android.R.drawable.ic_dialog_info) // Стандартная системная иконка
-                    .setContentTitle("X5 Planer")
+                    .setContentTitle("На линии")
                     .setContentText("Не забудьте отправить отчет за смену!")
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setAutoCancel(true);
