@@ -408,6 +408,7 @@
 .bk-x { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgb(255 255 255 / .16); color: #fff; font-size: 18px; cursor: pointer; }
 .bk-ver { display: flex; align-items: baseline; justify-content: space-between; gap: 3cqw; padding-bottom: 3cqw; border-bottom: 1px solid rgb(37 99 235 / .35); }
 .bk-ver b { font-size: 7.4cqw; font-weight: 800; letter-spacing: -.01em; }
+.bk-ver small { font-size: 4cqw; color: #94a3b8; font-weight: 700; }
 .bk-ver span { font-size: 3.8cqw; color: #2563eb; font-weight: 700; }
 .bk-items { margin-top: 5cqw; display: grid; gap: 5cqw; }
 .bk-item { display: grid; grid-template-columns: 9cqw 1fr; gap: 3cqw; align-items: start; }
@@ -2599,10 +2600,15 @@ html[data-theme="dark"] .lf-text { color: #CBD5E1; }
         let cur = CHANGELOG.find(c => c.v === APP_VERSION) || CHANGELOG[0];
         let pages = [`<div class="bk-cover"><div class="bk-cover-ico">🚀</div><div class="bk-cover-title">Что нового?</div>
             <div class="bk-cover-sub">Версия ${APP_VERSION}</div><div class="bk-hint">Перелистни →</div></div>`];
-        CHANGELOG.filter(c => c.v <= APP_VERSION).forEach((c, i) => pages.push(`<div class="bk-page">
-            <div class="bk-ver"><b>Версия ${c.v}</b><span>${c.v === cur.v ? 'сейчас у вас' : c.date}</span></div>
-            <div class="bk-items">${c.items.map(([ico, t, x]) => `<div class="bk-item"><span class="bk-item-ico">${ico}</span><div><b>${escapeHtml(t)}</b><p>${escapeHtml(x)}</p></div></div>`).join('')}</div>
-            <div class="bk-foot">${i === 0 ? 'Дальше — прошлые версии · перелистни →' : 'перелистни →'}</div></div>`));
+        // Больше 3 пунктов не влезает на страницу — версия продолжается на следующей
+        CHANGELOG.filter(c => c.v <= APP_VERSION).forEach((c, i) => {
+            let chunks = [];
+            for (let k = 0; k < c.items.length; k += 3) chunks.push(c.items.slice(k, k + 3));
+            chunks.forEach((items, j) => pages.push(`<div class="bk-page">
+            <div class="bk-ver"><b>Версия ${c.v}${chunks.length > 1 ? ` <small>${j + 1}/${chunks.length}</small>` : ''}</b><span>${c.v === cur.v ? 'сейчас у вас' : c.date}</span></div>
+            <div class="bk-items">${items.map(([ico, t, x]) => `<div class="bk-item"><span class="bk-item-ico">${ico}</span><div><b>${escapeHtml(t)}</b><p>${escapeHtml(x)}</p></div></div>`).join('')}</div>
+            <div class="bk-foot">${j < chunks.length - 1 ? 'продолжение →' : (i === 0 ? 'Дальше — прошлые версии · перелистни →' : 'перелистни →')}</div></div>`));
+        });
         pages.push(`<div class="bk-cover bk-back"><div class="bk-cover-title" style="font-size:9cqw;">Вот и всё!</div>
             <div class="bk-cover-sub" style="text-transform:none; letter-spacing:0;">Хорошей смены 🙌</div>
             <button class="bk-close" onclick="closeChangelog()">Закрыть</button></div>`);
